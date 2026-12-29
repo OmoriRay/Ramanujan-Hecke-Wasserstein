@@ -8,8 +8,8 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const title = 'Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra';
 const author = 'omoriray';
-const pages = 33;
-const version = '1.0.0';
+const pages = 30;
+const version = '2.0.0';
 const date = '2026-12-29';
 const editions = ['main', 'tlms-submission'];
 const diagnostics = /(?:warning|error)(?:\s*\([^)]*\))?:|(?:LaTeX|Class \S+|Package \S+) Warning|Overfull|Underfull|Missing character|undefined (?:citations?|references?)|duplicate destination|^!/im;
@@ -50,7 +50,7 @@ for (const list of [labels, bib]) assert.equal(list.length, new Set(list).size);
 for (const key of values(/\\(?:eqref|ref)\*?\s*\{([^}]+)\}/g)) assert.ok(labels.includes(key), key);
 const cited = values(/\\cite\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}/g).flatMap(s => s.split(/\s*,\s*/));
 assert.deepEqual(new Set(cited), new Set(bib));
-for (const key of ['AL', 'Deligne', 'GLL', 'Kesten', 'LPS', 'McKay', 'MS', 'Nilli', 'Serre', 'ST', 'STcorr']) {
+for (const key of ['AL', 'C', 'Deligne', 'GP', 'GLL', 'JS', 'Kesten', 'LPS', 'McKay', 'MS', 'MMRS', 'Nilli', 'R1', 'R2', 'Serre', 'SHJK', 'S', 'ST', 'STcorr']) {
   assert.ok(bib.includes(key), key);
 }
 assert.match(main, /\\renewcommand\s*\{\\thetheorem\}\s*\{\\Alph\{theorem\}\}/);

@@ -2,11 +2,11 @@
   "title": "Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "publication_date": "2026-12-29",
   "creators": [{"name": "omoriray"}],
   "license": "MIT",
-  "description": "This preprint determines sharp worst-case Wasserstein rates under finite Kesten-McKay moment constraints and exact exterior mass bounds for matching moments. It applies the estimates to regular graphs and Hecke spectra. Classical inputs and context include Deligne (1974) on Ramanujan-Petersson bounds, Serre (1997) on Hecke equidistribution, and Lubotzky-Phillips-Sarnak (LPS, 1988) on Ramanujan graphs. The sole human author, omoriray, directed the research framing, dependency policy, audit gates, and final acceptance. OpenAI (gpt-6.3-astra via Codex CLI) and Gemini/Antigravity assisted with proof exploration, adversarial audits, typesetting, and verification scripting.",
+  "description": "For exact Kesten-McKay moment matching, a parity kernel gives the exact tail transport supremum. For fixed q >= 2 and p ~ c*sqrt(M), the scaled worst-case trace Wasserstein distance tends to max(pi, 2c^2/e^2). The minimum equal-weight node count has order M(1+kappa M)^2 uniformly for q >= 1, where kappa = 1-1/q. Applications include regular graphs, Hecke upper bounds for compatible odd and even weights, and arithmetic lower bounds along newspace subsequences using Jung-Sardari. The sole human author, omoriray, takes responsibility for the work. OpenAI and Gemini/Antigravity assisted with proof exploration, review, typesetting and verification code.",
   "keywords": [
     "Kesten-McKay distribution",
     "Wasserstein distance",

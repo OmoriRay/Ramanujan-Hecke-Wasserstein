@@ -1,10 +1,12 @@
 """Finite certificates and numerical diagnostics. Run with Python 3.10+."""
+import sys
 from cmath import exp as cexp
 from collections import Counter, deque
 from decimal import Decimal, localcontext
 from fractions import Fraction as F
 from functools import lru_cache
 from math import acos, atan2, comb, cos, cosh, exp, gcd, hypot, isqrt, pi, sin, sqrt
+from math import ceil, e, expm1, fsum, log, sinh, tan, tanh
 from pathlib import Path
 
 
@@ -237,6 +239,10 @@ def gegenbauer(t, m, j):
 def trace_character(conductor, x):
     if conductor == 1:
         return 1
+    if conductor == 4:
+        return (0, 1, 0, -1)[x % 4]
+    if conductor == 7:
+        return (0, 1, 1, -1, 1, -1, -1)[x % 7]
     if conductor == 5:
         return (0, 1, -1, -1, 1)[x % 5]
     return (0, 1, 0, -1, 0, -1, 0, 1)[x % 8]
@@ -244,15 +250,16 @@ def trace_character(conductor, x):
 
 @lru_cache(None)
 def trace(k, level, m, conductor=1):
-    require(conductor in (1, 5, 8) and level % conductor == 0, "test character")
+    require(conductor in (1, 4, 5, 7, 8) and level % conductor == 0, "test character")
 
     def chi(x):
         return trace_character(conductor, x)
 
-    require(k % 2 == 0 and k >= 2 and gcd(m, level) == 1, "trace input")
+    require(chi(-1) == (-1)**k, "weight parity")
+    require(k >= 2 and gcd(m, level) == 1, "trace input")
     total = F(0)
     if isqrt(m) ** 2 == m:
-        total += chi(isqrt(m)) * F((k - 1) * psi(level) * m ** (k // 2 - 1), 12)
+        total += chi(isqrt(m)) * F((k - 1) * psi(level) * isqrt(m) ** (k - 2), 12)
     bound = isqrt(4 * m - 1)
     for t in range(-bound, bound + 1):
         disc = 4 * m - t * t
@@ -302,16 +309,16 @@ def check_hecke():
     forms = [(12, 1, {1: 24}), (2, 11, {1: 2, 11: 2}),
              (2, 14, {1: 1, 2: 1, 7: 1, 14: 1}),
              (2, 27, {3: 2, 9: 2}), (2, 32, {4: 2, 8: 2}), (2, 36, {6: 4})]
-    count = 0
+    euler_good_index_count = 0
     for k, level, powers in forms:
         coeff = eta_product(powers, 125)
-        for m in list(range(1, 42)) + [49, 64, 81, 121, 125]:
+        for m in range(1, 126):
             if gcd(m, level) != 1:
                 continue
             expected = coeff[m]
             require(trace(k, level, m) == new_trace(k, level, m) == expected,
                     ("eta coefficient", k, level, m, expected, trace(k, level, m)))
-            count += 1
+            euler_good_index_count += 1
             if level == 11 and m % 2:
                 require(trace(2, 22, m) == 2 * expected, ("old", m))
                 require(new_trace(2, 22, m) == 0, ("new", m))
@@ -321,7 +328,7 @@ def check_hecke():
             for j in (2, 3):
                 require(coeff[prime ** j] == gegenbauer(
                     coeff[prime], prime ** (k - 1), j), ("recurrence", level))
-    require(count >= 183, "eta coverage")
+    require(euler_good_index_count == 482, "eta coverage")
     for m in range(1, 42):
         require(trace(2, 1, m) == 0, ("empty", m))
     require([trace(12, 1, m) for m in (2, 3, 4, 8, 9)] ==
@@ -1062,6 +1069,624 @@ def check_scales():
 
 
 
+def basis(x, b, m):
+    vals = [type(x)(1)]
+    if m:
+        vals.append(2*x)
+    for j in range(2, m+1):
+        vals.append(2*x*vals[-1] - (1+b if j == 2 else 1)*vals[-2])
+    return vals
+
+
+def kernel_coeffs(z, b, m):
+    return [v / (1+b if i else 1) if (m-i) % 2 == 0 else Decimal(0)
+            for i, v in enumerate(basis(z, b, m))]
+
+
+def slope(z, b, m):
+    # Derivative of log B from the diagonal sum.
+    vals = basis(z, b, m)
+    deriv = [Decimal(0), Decimal(2)]
+    for j in range(2, m+1):
+        deriv.append(2*vals[j-1]+2*z*deriv[-1]-deriv[-2])
+    a = kernel_coeffs(z, b, m)
+    return 2*dot(a, deriv)/dot(a, vals)
+
+
+def bisect_root(fun, lo, hi):
+    sign = fun(lo) > 0
+    for _ in range(212):
+        mid = (lo+hi)/2
+        value = fun(mid)
+        if not value or mid == lo or mid == hi:
+            return mid
+        if (value > 0) == sign:
+            lo = mid
+        else:
+            hi = mid
+    return (lo+hi)/2
+
+
+def solve_weights(xs, b):
+    # Interpolate in even X_i on nonnegative nodes (combined pair masses).
+    n = len(xs)
+    rows = list(zip(*(basis(x, b, 2*n-2)[::2] for x in xs)))
+    a = [list(row)+[Decimal(i == 0)] for i, row in enumerate(rows)]
+    for i in range(n):
+        k = max(range(i, n), key=lambda j: abs(a[j][i]))
+        a[i], a[k] = a[k], a[i]
+        a[i] = [v/a[i][i] for v in a[i]]
+        for j in range(n):
+            if j != i:
+                a[j] = [x-a[j][i]*y for x, y in zip(a[j], a[i])]
+    return [row[-1] for row in a]
+
+
+def tail(q, M, p):
+    m, b = M//2, 1/q
+    R = (q+1)/(2*q.sqrt())
+
+    def station(x):
+        return (x-1)*slope(x, b, m)-p
+
+    z = R if station(R) <= 0 else bisect_root(station, Decimal(1), R)
+    require(station(z) < Decimal("1e-55") and
+            (z == R or abs(station(z)) < Decimal("1e-55")), "tail optimizer")
+    coeff = kernel_coeffs(z, b, m)
+
+    def kernel(x):
+        return dot(coeff, basis(x, b, m))
+
+    B = kernel(z)
+    boundary = dot(kernel_coeffs(R, b, m), basis(R, b, m))
+    require(abs(boundary-sum(q**i for i in range(m+1))) < Decimal("1e-58"), "boundary kernel")
+    roots = [Decimal(0)] if m % 2 else []
+    left = Decimal("1e-15")
+    for i in range(1, 129):
+        right = Decimal(i)/128
+        if kernel(left)*kernel(right) < 0:
+            roots.append(bisect_root(kernel, left, right))
+        elif not kernel(right):
+            roots.append(right)
+        left = right
+    require(len(roots) == (m+1)//2 and all(0 <= x < 1 for x in roots), "tail roots")
+    require(all(abs(kernel(x)) < Decimal("1e-54") for x in roots), "kernel zeros")
+    xs = roots+[z]
+    w = solve_weights(xs, b)
+    require(min(w) > 0 and abs(w[-1]*B-1) < Decimal("1e-52"), "pair masses")
+    signed = [(s*x, a/2) for x, a in zip(xs, w) if x for s in (-1, 1)]
+    if m % 2:
+        signed.append((Decimal(0), w[0]))
+    require(len(signed) == m+2, "signed size")
+    for j, col in enumerate(zip(*(basis(x, b, M) for x, _ in signed))):
+        require(abs(dot(col, [a for _, a in signed])-int(j == 0)) < Decimal("1e-51"), "signed moments")
+    deriv = sum((1/(z-x) for x, _ in signed if abs(x) < 1), Decimal(0))
+    require(abs(2*deriv-slope(z, b, m)) < Decimal("1e-52"), "log derivative")
+    # Scaled by (R-1)^p so even near q=1 the LP has a useful objective.
+    scale = R-1 if R > 1 else Decimal(1)
+    top = ((z-1)/scale)**p
+    target = top/B
+
+    # Primal and dual certificates for the finite LP on the augmented grid.
+    # The signed rule is feasible. Integrate the dual square by orthogonality.
+    primal = sum(a*((x-1)/scale)**p for x, a in zip(xs, w) if x >= 1)
+    dual = top*sum(c*c*(1+b if i else 1) for i, c in enumerate(coeff))/B**2
+    tol = Decimal("1e-50")
+    require(abs(primal-target) < tol and abs(dual-target) < tol, "tail equality")
+    grid = xs + [R*i/300 for i in range(301)] + [1+(R-1)*i/100 for i in range(101)]
+    require(all(top*(kernel(x)/B)**2 + tol >= (max(x-1, 0)/scale)**p
+                for x in grid), "dual majorant")
+    return z < R
+
+
+def check_tail():
+    with localcontext() as ctx:
+        ctx.prec = 76
+        cases = [tail(Decimal(q), M, Decimal(p))
+                 for q in ("1", "1.01", "2", "5", "13", "100")
+                 for M in (1, 2, 3, 4, 6, 7, 8, 11, 12, 15, 16)
+                 for p in ("1", "1.5", "3", "8")]
+        require(len(cases) == 264 and sum(cases) == 81, "tail coverage")
+
+
+def log_kernel(q, M, u):
+    # Full finite sum in closed form, scaled by exp(-2*m*u).
+    b, m = 1/q, M//2
+    L = (m+1)//2
+    A = (1+b+(1-b)/tanh(u))/2
+    B = 1+b-A
+    geom = expm1(-4*L*u)/expm1(-4*u)
+    small = exp(-2*m*u)
+    low = 1 if m % 2 else 2
+    total = (geom*(A*A+B*B*exp(-2*(m+low)*u))+2*L*A*B*small)/(1+b)
+    return 2*m*u+log(total+(0 if m % 2 else small))
+
+
+def scaled_tail(q, M, c):
+    p = c*sqrt(M)
+    U = log(q)/2
+
+    def objective(x):
+        u = x/sqrt(M)
+        return 2*M*sinh(u/2)**2*exp(-log_kernel(q, M, u)/p)
+
+    lo, hi = .001, U*sqrt(M)
+    for _ in range(64):
+        step = (hi-lo)/3
+        if objective(lo+step) < objective(hi-step):
+            lo += step
+        else:
+            hi -= step
+    x = (lo+hi)/2
+    require(abs(x-2*c) < .1, "tail location")
+    u, b = x/sqrt(M), 1/q
+    lead = 2*(M//2)*u-3*log(u)+log((1-b)**2/(16*(1+b)))
+    require(abs(log_kernel(q, M, u)-lead) < 9*u, "kernel asymptotic")
+    return objective(x)
+
+
+def cms(q, M, tau):
+    # Stream the roots of X_(l+1) - tau X_l. Compensate the cumulative
+    # sum so rounding stays below the O(M^-2) midpoint tolerance.
+    b, l = 1/q, M//2
+    d = l+1
+    mass = correction = first = last = peak = midpoint = 0.
+    spacing = weight_error = residual = previous = 0.
+    for i in range(d):
+        phase = pi*(i+.5)
+        v = phase/d
+        for step in range(3):
+            s, t = sin(v), cos(v)
+            den = (1-b)**2+4*b*s*s
+            err = (d*v-atan2((1-b)*t, (1+b)*s)
+                   + atan2(tau*s, 1-tau*t)-phase)
+            speed = d+(1-b*b)/den+tau*(t-tau)/(1-2*tau*t+tau*tau)
+            if step < 2:
+                v -= err/speed
+        residual = max(residual, abs(err))
+        f = 2*(1+b)*s*s/(pi*den)
+        w = pi*f/speed
+        if w <= 0 or v <= previous:
+            raise AssertionError("positive ordered rule")
+        y = w-correction
+        total = mass+y
+        correction = (total-mass)-y
+        mass = total
+        first += w*t
+        last += w*cos(2*l*v)
+        error = mass-cdf(q, v)
+        midpoint = max(midpoint, abs(error-w/2))
+        if .2 < v < pi-.2:
+            if previous > .2:
+                spacing = max(spacing, abs(v-previous-pi/l))
+            weight_error = max(weight_error, abs(w-pi*f/l))
+            peak = max(peak, M*s*max(abs(error), abs(error-w))/f)
+        previous = v
+    require(residual < 1e-9 and previous < pi, "phase roots")
+    require(abs(mass-1) < 2e-13 and abs(first) < 1e-13, "phase weights")
+    require(abs(last+(1-b)*b**(l-1)/2) < 1e-9, "highest cosine")
+    require(max(spacing, weight_error)*l*l < 35, "interior spacing and weights")
+    require(midpoint*M*M < 50, "CDF midpoint")
+    return peak
+
+
+def central_lower(q, M, c):
+    p, d = c*sqrt(M), M//2+1
+    d += 1-d % 2
+    require(d % 2 and 2*d-1 >= M, "central degree")
+    mass = 1/(1+(d-1)*(1+1/q)/2)
+    v = angle(q, .5+(1-1/p)*mass/2)
+    return -M*cos(v)*exp(log(mass/p)/p)
+
+
+def prescribed_nodes():
+    # Isolate Jacobi eigenvalues by sign variations of leading minors.
+    # Recover the first eigenvector component from the orthogonal basis.
+    for M in (126, 127, 128, 129):
+        n = M//2
+        for v in (.31, .8, pi/2, 2.35):
+            X = [float(x) for x in basis(Decimal(str(cos(v))), Decimal(".5"), n+1)]
+            l = n if abs(X[n]) >= abs(X[n-1]) else n-1
+            tau = X[l+1]/X[l]
+            nodes, weights = [], []
+            for i in range(l+1):
+                lo, hi = -2-abs(tau), 2+abs(tau)
+                for _ in range(56):
+                    x = (lo+hi)/2
+                    prev, cur = 1., 2*x
+                    changes = int(cur < 0)
+                    negative = cur < 0
+                    for j in range(2, l+2):
+                        prev, cur = cur, (2*x-(tau if j == l+1 else 0))*cur-(
+                            1.5 if j == 2 else 1)*prev
+                        if cur:
+                            changes += (cur < 0) != negative
+                            negative = cur < 0
+                    if changes > i:
+                        lo = x
+                    else:
+                        hi = x
+                nodes.append(x)
+                vals = basis(x, .5, l)[1:]
+                weights.append(1/(1+dot(vals, vals)/1.5))
+            idx = min(range(l+1), key=lambda i: abs(nodes[i]-cos(v)))
+            require(abs(nodes[idx]-cos(v)) < 1e-14, "prescribed node")
+            require(abs(sum(weights)-1) < 1e-12 and
+                    abs(1/weights[idx]-1-dot(X[1:l+1], X[1:l+1])/1.5) < 1e-8,
+                    "prescribed weight")
+            mid = sum(weights[:idx])+weights[idx]/2
+            require(abs(mid-cdf(2, v)) < 5/n**2, "prescribed midpoint")
+            require(abs(tau) <= 1.1 or max(map(abs, nodes)) > 1, "exterior node")
+
+
+def check_transition(q=2):
+    critical = e*sqrt(pi/2)
+    # Bracket the crossing using the finite objectives at the largest degree.
+    below, above = .99*critical, 1.01*critical
+    require(central_lower(q, 1000000, below) > scaled_tail(q, 1000000, below) and
+            central_lower(q, 1000000, above) < scaled_tail(q, 1000000, above),
+            "critical threshold")
+    for M in (11, 12):
+        for u in (.02, .3):
+            z, b = Decimal(str(cosh(u))), 1/Decimal(q)
+            B = dot(kernel_coeffs(z, b, M//2), basis(z, b, M//2))
+            require(abs(log(float(B))-log_kernel(q, M, u)) < 1e-11, "finite kernel")
+    for M in (10000, 1000000):
+        for c in (2, critical, 5):
+            tail_value, core = scaled_tail(q, M, c), central_lower(q, M, c)
+            target = 2*c*c/e**2
+            tol = .09 if M == 10000 else .016
+            require(abs(tail_value/target-1) < tol and abs(core/pi-1) < tol,
+                    "transition witnesses")
+            require(abs(max(core, tail_value)/max(target, pi)-1) < tol, "phase limit")
+        sample = max(cms(q, M, tau) for tau in (-.7, 0., .6))
+        require(abs(sample-pi) < 35/M, "core displacement")
+    if q == 5:
+        for M in (9999, 10001):
+            require(abs(cms(5, M, .25)-pi) < 35/M and
+                    abs(central_lower(5, M, critical)/pi-1) < .09, "odd transition")
+
+
+@lru_cache(None)
+def legendre(n):
+    # Gauss-Legendre nodes and weights on [0,1].
+    rule = []
+    for i in range(n):
+        x = cos(pi*(i+.75)/(n+.5))
+        for _ in range(8):
+            a, b = 1., x
+            for j in range(2, n+1):
+                a, b = b, ((2*j-1)*x*b-(j-1)*a)/j
+            derivative = n*(a-x*b)/(1-x*x)
+            x -= b/derivative
+        rule.append(((1+x)/2, 1/((1-x*x)*derivative**2)))
+    return rule
+
+
+def linear_solve(rows):
+    # The Gram matrix is positive definite.
+    for i, row in enumerate(rows):
+        if row[i] <= 0:
+            raise AssertionError("sine Gram pivot")
+        for lower in rows[i+1:]:
+            ratio = lower[i]/row[i]
+            for j in range(i+1, len(row)):
+                lower[j] -= ratio*row[j]
+    answer = [0.]*len(rows)
+    for i in reversed(range(len(rows))):
+        answer[i] = (rows[i][-1]-dot(rows[i], answer))/rows[i][i]
+    return answer
+
+
+def cosine_mean(b, j):
+    return 0 if j % 2 else -(1-b)*b**(j//2-1)/2
+
+
+def equal_weights(M, q, perturb):
+    b = 1/q
+    scale = M*(1+(1-b)*M)**2
+    N = ceil(6*scale)
+    size = M+(1-b)**2*M**3
+    require(6*size <= N+1e-10 and N <= 12*size+1, "node count")
+    L = 3+M
+
+    def mass(x):
+        correction = (sin(L*x)/(2*L)-sin((L-2)*x)/(4*(L-2))
+                      - sin((L+2)*x)/(4*(L+2)))
+        return cdf(q, x)+perturb*correction
+
+    def g(x):
+        return density(q, x)+perturb*sin(x)**2*cos(L*x)
+
+    edges, lengths, angles = [0.], [], []
+    for i in range(1, N+1):
+        lo, hi = edges[-1], pi
+        rank = i/N
+        x = min(pi, lo+lengths[-1]) if lengths else pi/2
+        if i == N:
+            x = pi
+        else:
+            for _ in range(55):
+                err = mass(x)-rank
+                if abs(err) < 2e-15:
+                    break
+                if err < 0:
+                    lo = x
+                else:
+                    hi = x
+                trial = x-err/g(x)
+                x = trial if lo < trial < hi else (lo+hi)/2
+        left = edges[-1]
+        h = x-left
+        lengths.append(h)
+        edges.append(x)
+        total = moment = 0.
+        for u, w in legendre(32):
+            y = left+h*u
+            weight = w*g(y)
+            total += weight
+            moment += y*weight
+        angles.append(moment/total)
+    require(max(abs(mass(x)-i/N) for i, x in enumerate(edges)) < 1e-13, "cell ranks")
+    require(.1 < max(lengths)/(1/N+((1-b)**2/N)**(1/3)) < 5, "cell scale")
+    degrees = range(1, M+1)
+
+    def moment_residual():
+        return [cosine_mean(b, j)-fsum(cos(j*x) for x in angles)/N for j in degrees]
+
+    for _ in range(10):
+        residual = moment_residual()
+        if max(map(abs, residual)) < 1e-13:
+            break
+        # Product-to-sum forms the normal equations in O(N M).
+        squares = [h*h for h in lengths]
+        C = [sum(w*cos(j*x) for w, x in zip(squares, angles)) for j in range(2*M+1)]
+        rows = [[(C[abs(i-j)]-C[i+j])/2 for j in degrees]
+                + [-N*residual[i-1]/i] for i in degrees]
+        coeff = linear_solve(rows)
+        angles = [x+w*sum(a*sin(j*x) for j, a in enumerate(coeff, 1))
+                  for x, w in zip(angles, squares)]
+        require(all(edges[i] < x < edges[i+1] for i, x in enumerate(angles)), "cell margins")
+    residual = moment_residual()
+    require(max(map(abs, residual)) < 2e-13, "equal moments")
+    require(angles[0] < 4*pi/M and all(edges[i] < x < edges[i+1]
+                                       for i, x in enumerate(angles)), "ordered nodes")
+    if perturb:
+        # CDF slicing in the trace coordinate.
+        cuts = [0.]+angles+[pi]
+        trace_cost = 0.
+        for i, (left, right) in enumerate(zip(cuts, cuts[1:])):
+            for u, w in legendre(32):
+                x = left+(right-left)*u
+                trace_cost += (right-left)*w*abs(cdf(q, x)-i/N)*sin(x)
+        require(M*trace_cost > .01 and
+                sum(cos(L*x) for x in angles)/N-cosine_mean(b, L) > .02, "equal witness")
+    h = max(1, M//4)
+    ix = range((h+1)//2, h+1)
+    values = [mode(q, j, angles[0]) for j in ix]
+    require(min(x/(1+(1-b)*j) for x, j in zip(values, ix)) > .5, "edge modes")
+    lower = sum(values)**2/((1+b)*len(ix))
+    empirical_square = fsum(sum(mode(q, j, x) for j in ix)**2 for x in angles)/N
+    require(abs(empirical_square-(1+b)*len(ix)) < 1e-10 and
+            abs(lower*empirical_square-sum(values)**2) < 1e-8, "square integral")
+    require(.0001*scale < lower <= N+1e-12, "necessity square")
+
+
+def check_equal(M=4, q=5):
+    count = 0
+    for perturb in (0, .08):
+        equal_weights(M, q, perturb)
+        count += 1
+    return count
+
+
+def check_odd():
+    product = eta_product({1: 3, 7: 3}, 20)
+    for m in range(1, 21):
+        if m % 7:
+            require(trace(3, 7, m, 7) == new_trace(3, 7, m, 7) == product[m],
+                    "odd eta coefficient")
+    for k in (3, 5, 7, 9, 11):
+        for m in (1, 3, 5, 9, 11):
+            require(new_trace(k, 8, m, 4) == 0, "odd cancellation")
+    for N, conductor in ((4, 4), (8, 4), (7, 7)):
+        for k in (3, 5, 7, 9, 11):
+            for m in range(1, 21):
+                if gcd(m, N) != 1:
+                    continue
+                r = isqrt(m)
+                main = (F(trace_character(conductor, r)*(k-1)*psi(N)*r**(k-2), 12)
+                        if r*r == m else 0)
+                error = abs(trace(k, N, m, conductor)-main)
+                require(error/m**((k-1)/2) <= 162*m**3*sqrt(N)*len(divisors(N)),
+                        "odd trace error")
+                if k != 3:
+                    continue
+                for t in range(-isqrt(4*m-1), isqrt(4*m-1)+1):
+                    disc = 4*m-t*t
+                    for f in range(1, isqrt(disc)+1):
+                        delta, rem = divmod(disc, f*f)
+                        if rem or delta % 4 not in (0, 3):
+                            continue
+                        g = gcd(f, N)
+                        lifts = {x % N for x in range(g*N) if not (x*x-t*x+m) % (g*N)}
+                        require(set(elliptic(N, g, t, m)) == lifts, "odd lifts")
+                for a in divisors(m):
+                    d = m//a
+                    for c in divisors(N):
+                        h = gcd(c, N//c)
+                        if (a-d) % h or (N//conductor) % h:
+                            continue
+                        ys = [x for x in range(N) if (x-a) % c == (x-d) % (N//c) == 0]
+                        require(len(ys) == h and len({trace_character(conductor, x)
+                                                      for x in ys}) == 1, "odd cusp")
+    for r in (2, 3, 5, 7):
+        for h in range(1, 8):
+            for a in range(h+1):
+                factor = sum(t*(r**(h-i)+r**(h-i-1) if h > i else 1)
+                             for i, t in enumerate((1, -2, 1)) if i <= h-a)
+                if r == 2 and h == a+1 and a:
+                    require(factor == 0, "local cancellation")
+                else:
+                    require(factor*(h+1)**2 >= r**h, "local lower bound")
+
+
+def matrix_product(A, B):
+    columns = list(zip(*B))
+    return [[dot(row, col) for col in columns] for row in A]
+
+
+def level_one_spectrum(k, j, gap):
+    # Triangular basis Delta^i E4^((k-12i)/4), truncated through q^(2d).
+    d = k//12
+    size = 2*d+1
+    eisenstein = [1]+[240*sum(r**3 for r in divisors(i)) for i in range(1, size)]
+    delta = eta_product({1: 24}, size-1)
+    forms = []
+    for i in range(1, d+1):
+        f = [1]
+        for factor in [delta]*i+[eisenstein]*((k-12*i)//4):
+            f = mul(f, factor)[:size]
+        forms.append(f)
+    coeff = list(zip(*forms))
+    Q = 2**(k-1)
+    action = []
+    for i in range(1, d+1):
+        require(coeff[i][i-1] == 1, "triangular basis")
+        action.append([coeff[2*i][r]+(Q*coeff[i//2][r] if i % 2 == 0 else 0)
+                       - sum(coeff[i][h]*row[r] for h, row in enumerate(action))
+                       for r in range(d)])
+    identity = [[int(i == r) for i in range(d)] for r in range(d)]
+    prev, now = identity, action
+    for _ in range(1, j):
+        prev, now = now, [[x-Q*y for x, y in zip(A, B)]
+                          for A, B in zip(matrix_product(action, now), prev)]
+    power = 2**((k-1)*j//2)
+    require(abs(F(sum(now[i][i] for i in range(d)), d*power)-F(1, 2**(j//2))) == gap,
+            "prime power trace")
+    # Newton identities followed by sign isolation in normalized trace.
+    powers, matrix = [d], identity
+    for _ in range(d):
+        matrix = matrix_product(matrix, action)
+        powers.append(sum(matrix[i][i] for i in range(d)))
+    poly = [1]
+    for r in range(1, d+1):
+        num = -sum(poly[r-i]*powers[i] for i in range(1, r+1))
+        require(num % r == 0, "Newton identities")
+        poly.append(num//r)
+    poly = [v/2**((k+1)*i/2) for i, v in enumerate(poly)][::-1]
+    angles = []
+    for i in range(-1024, 1024):
+        lo, hi = i/1024, (i+1)/1024
+        if value(poly, lo)*value(poly, hi) < 0:
+            angles.append(acos(bisect_root(lambda x: value(poly, x), lo, hi)))
+    angles.reverse()
+    require(len(angles) == d, "real spectrum")
+    J = j+1
+    moment = sum(sin(J*x)/sin(x) for x in angles)/d
+    require(abs(abs(moment-2**(-j/2))-float(gap)) < 1e-10, "spectral gap")
+    samples = []
+    for i, x in enumerate(angles):
+        lo, hi = angle(2, i/d), angle(2, (i+1)/d)
+        zero = min(hi, max(lo, x))
+        for left, right in ((lo, zero), (zero, hi)):
+            if left == right:
+                continue
+            for u, w in legendre(96):
+                v = left+(right-left)*u
+                samples.append((v, x, density(2, v)*(right-left)*w))
+    require(abs(sum(w for v, x, w in samples)-1) < 1e-13, "spectral integration")
+    for a in (1, 2):
+        distances = [(abs(v-x) if a == 1 else abs(cos(v)-cos(x)), w, min(J, 1/sin(v))**a)
+                     for v, x, w in samples]
+        lip = J**2//2 if a == 1 else j*J*(j+2)//3
+        w1 = sum(y*w for y, w, f in distances)
+        require(lip*w1 >= gap, "spectral Lipschitz")
+        for p in (3/(3-a), 4):
+            s = p/(p-1)
+            wp = sum(w*y**p for y, w, f in distances)**(1/p)
+            norm = sum(w*f**s for y, w, f in distances)**(1/s)
+            require(wp >= w1 and 4*J*norm*wp >= gap, "spectral Holder")
+
+
+def check_arithmetic():
+    for j in (4, 6, 8, 10, 12):
+        m, z = 2**j, 2**(j//2)
+        K, radius = int(4*pi*z), ceil(m**(1/6))
+        discrepancies = []
+        for k in range(K-radius, K+radius+1):
+            if k % 2:
+                continue
+            dim = k//12-(k % 12 == 2)
+            gap = abs(F(new_trace(k, 1, m), dim*z**(k-1))-F(1, z))
+            discrepancies.append((float(gap)*k**(1/3), k, gap))
+        scaled, k, gap = max(discrepancies)
+        require(scaled > .05, "arithmetic window")
+        if j in (4, 6):
+            require(k == (48 if j == 4 else 100), "spectral weight")
+            level_one_spectrum(k, j, gap)
+
+
+def check_two_point():
+    small = [10**(-5+4*i/39) for i in range(40)]
+    angles = ([0.]+small+[.11+(pi-.22)*i/199 for i in range(200)]
+              + [pi-x for x in reversed(small)]+[pi])
+    previous_norm = {}
+    for j in (1, 2, 9, 32, 127, 512):
+        J = j+1
+        freq = range(-j, J, 2)
+        require(sum(i*i for i in freq) == j*J*(j+2)//3, "trace derivative")
+        values = [fsum(cos(h*x) for h in freq) for x in angles]
+        for a, coords in ((1, angles), (2, list(map(cos, angles)))):
+            for v, x, g in zip(angles[1:-1], coords[1:-1], values[1:-1]):
+                factor = 4*J*min(J, 1/sin(v))**a
+                require(all(abs(g-h) <= factor*abs(x-y)+1e-9
+                            for h, y in zip(values, coords)), "two point")
+            if j < 32:
+                continue
+            critical_p = 3/(3-a)
+            critical_s = critical_p/(critical_p-1)
+            exponent = a/3
+            # The critical integral over [1/J,1] is log J. Taking the
+            # conjugate norm gives the log-log power when J ~ log k.
+            require(critical_p == (1.5 if a == 1 else 3) and
+                    abs(log(J)**(1/critical_s)-log(J)**exponent) < 1e-13,
+                    "critical logarithm")
+            samples = []
+            derivative = gap = 0.
+            step = pi/(64*J)
+            for i in range(64*J):
+                v = (i+.5)*step
+                w = density(2, v)*step
+                deriv = (J*cos(J*v)-sin(J*v)/tan(v))/sin(v)**a
+                derivative += w*(abs(deriv)/J)**critical_s
+                # Monotone transport with atoms at both endpoints.
+                y = min(pi, max(0., 1.4*v-.5))
+                gy = J if y == 0 else (-1)**j*J if y == pi else sin(J*y)/sin(y)
+                gap += w*abs(sin(J*v)/sin(v)-gy)
+                delta = abs(v-y) if a == 1 else abs(cos(v)-cos(y))
+                samples.append((w, delta, min(J, 1/sin(v))**a))
+            require(.1 < derivative/log(J) < 20, "critical derivative")
+            # Estimate the log power from successive norms of the derivative
+            # divided by J. Allow for finite-degree bias in the slope.
+            norm = derivative**(1/critical_s)
+            if a in previous_norm:
+                prev_J, prev_norm = previous_norm[a]
+                slope = log(norm/prev_norm)/log(log(J)/log(prev_J))
+                require(abs(slope-exponent) < .2*slope, "critical logarithm")
+            previous_norm[a] = J, norm
+            for p in (1, critical_p, 4, float("inf")):
+                s = float("inf") if p == 1 else 1 if p == float("inf") else p/(p-1)
+
+                def weighted_norm(index, order):
+                    if order == float("inf"):
+                        return max(row[index] for row in samples)
+                    return sum(row[0]*row[index]**order for row in samples)**(1/order)
+
+                bound = 4*J*weighted_norm(1, p)*weighted_norm(2, s)
+                require(gap <= bound, "endpoint Holder")
+
+
 # Mutation cases
 # Each replacement must be unique in the implementation. Recompile in a
 # separate namespace so cached traces and the baseline counter stay isolated.
@@ -1110,6 +1735,17 @@ def mutation_tests():
          check_graphs, "switch residual"),
         ("if v > pi/2:", "if q == 2: return v/pi\n    if v > pi/2:",
          check_angles, "interior CDF"),
+        ("z = R if station(R) <= 0", "z = R if station(R) >= 0", check_tail, "tail optimizer"),
+        ("target = top/B", "target = top/B**2", check_tail, "tail equality"),
+        ("top*(kernel(x)/B)**2", "top*(kernel(x)/B)**4", check_tail, "dual majorant"),
+        ("critical = e*sqrt(pi/2)", "critical = e*sqrt(pi)", check_transition, "critical threshold"),
+        ("target = 2*c*c/e**2", "target = c*c/e**2", check_transition, "transition witnesses"),
+        ("scale = M*(1+(1-b)*M)**2", "scale = M", check_equal, "node count"),
+        ("lower = sum(values)**2", "lower = sum(values)**4", check_equal, "square integral"),
+        ("(0, 1, 1, -1, 1, -1, -1)", "(0, 1, 1, -1, 1, -1, 1)", check_odd, "weight parity"),
+        ("new_trace(k, 8, m, 4)", "trace(k, 8, m, 4)", check_odd, "odd cancellation"),
+        ("factor = 4*J*min", "factor = .1*J*min", check_two_point, "two point"),
+        ("exponent = a/3", "exponent = a/2", check_two_point, "critical logarithm"),
     ]
     for before, after, test, expected in cases:
         require(source.count(before) == 1 and before != after, ("mutation target", before))
@@ -1126,7 +1762,39 @@ def mutation_tests():
     return len(cases)
 
 
+def run_worker(task):
+    if task == "equal":
+        equal_weight_count = 0
+        for M in (4, 9, 16):
+            for q in (1, 1.01, 1+1/M, 1.5, 2, 5, 13):
+                equal_weight_count += check_equal(M, q)
+        require(equal_weight_count == 42, "equal-weight coverage")
+    elif task == "tail":
+        check_tail()
+        prescribed_nodes()
+    else:
+        check_transition(int(task))
+    print(checks)
+
+
+def worker_count(task):
+    # Anonymous subprocess pipes also work where named pipes are restricted.
+    from subprocess import check_output
+    return int(check_output([sys.executable, "-I", "-S", "-W", "error", "-B",
+                             __file__, "--worker", task]))
+
+
 def main():
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        counts = pool.map(worker_count, ("2", "5", "13", "equal", "tail"))
+        rejected = run_serial()
+        total = checks+sum(counts)
+    print(f"PASS {total} checks including {rejected} rejected mutations")
+
+
+def run_serial():
     check_basis()
     check_rules()
     check_reflection()
@@ -1141,9 +1809,14 @@ def main():
     check_edge()
     check_linear()
     check_scales()
-    rejected = mutation_tests()
-    print(f"PASS {checks} checks including {rejected} rejected mutations")
+    check_odd()
+    check_arithmetic()
+    check_two_point()
+    return mutation_tests()
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 3 and sys.argv[1] == "--worker":
+        run_worker(sys.argv[2])
+    else:
+        main()
