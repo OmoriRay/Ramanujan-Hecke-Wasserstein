@@ -1,0 +1,11 @@
+/fontconfig-cache/
+__pycache__/
+*.pyc
+/paper/*.log
+/paper/*.aux
+/paper/*.out
+/paper/*.xdv
+/paper/*.synctex.gz
+/draft/
+/audit/
+/scripts/scratch_*.py

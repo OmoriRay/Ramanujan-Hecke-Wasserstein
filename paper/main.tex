@@ -1,0 +1,2210 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amsthm,amssymb,microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\setlength{\textwidth}{5.85in}
+\setlength{\textheight}{8.85in}
+\calclayout
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\DeclareMathOperator{\arcosh}{arcosh}
+\newcommand{\papertitle}{Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra}
+\hypersetup{pdftitle={\papertitle},pdfauthor={omoriray}}
+\title[Kesten-McKay moment bounds and Wasserstein transport]{\papertitle}
+\author{omoriray}
+\date{December 29, 2026 (v1.0.0)}
+\subjclass[2020]{Primary 60B10; Secondary 05C50, 11F25, 11F72, 41A55, 49Q22}
+\keywords{Kesten-McKay distribution, Wasserstein distance, non-backtracking polynomials, Ramanujan graphs, Moore bound, Hecke operators, Eichler-Selberg trace formula}
+\begin{document}
+\begin{abstract}
+We determine sharp orders for suprema of Wasserstein distances over
+classes defined by Kesten-McKay moment constraints.
+Matching through degree $M$ gives order $M^{-1}$ on the core
+simultaneously for $1\le p\le\infty$. We give uniform rates for
+constant, linear and exponential error budgets. For $q\ge2$,
+constant errors $\eta$ give trace noise of order
+$\eta\min(p,1+\log(1/\eta))$ for $0<\eta<1$. The angular
+critical order is $3$, also the critical order in both coordinates
+for linear errors. At fixed positive exponential growth the noise
+scale is inverse logarithmic. At exact moment matching, the reciprocal
+of a parity-restricted Christoffel kernel gives the exact two-sided
+tail mass and one-sided extrema recover both Moore bounds.
+At exact moment matching, the worst ambient tail competes with the
+core at $p\asymp\sqrt M$ for any fixed degree at least three.
+Discrepancy alone has critical orders $3/2$ in angle and $3$ in
+trace, with corresponding equal-weight lower bounds.
+For regular graphs the transition from Ramanujan to non-Ramanujan
+spectra after trimming is governed by the norm of the remaining gaps.
+We treat the Lubotzky--Phillips--Sarnak families and give quantitative
+semicircle estimates for growing degree. For good $T_\ell$ on full
+and new cusp spaces of even weight $k\ge2$ and arbitrary level $N$,
+including nonsquarefree levels, rotation by a character phase gives
+$O(\min(1,\log\ell/\log(kN)))$ in both normalized metrics at every
+order. We identify a forced empty newspace and normalize only
+nonempty spaces.
+\end{abstract}
+\maketitle
+\tableofcontents
+
+\section{Introduction and normalization}\label{sec:intro}
+\subsection{Methodology and AI Assistance Disclosure}
+The sole human author, omoriray, selected the topic, defined the
+problem and set the criteria for relying on classical results.
+The author directed the review of proofs and audit findings, approved
+the work for publication and takes full responsibility for all
+mathematical claims and conclusions.
+
+OpenAI's gpt-6.3-astra via Codex CLI assisted with proof exploration,
+drafting complete proofs, two isolated rounds of adversarial referee
+review, \LaTeX{} typesetting and independent verification scripting.
+Gemini via Antigravity coordinated workflow planning, checks for
+overlap with prior literature, reuse of existing materials and
+release acceptance checks.
+
+We used exact integer and rational arithmetic to check quadrature
+certificates, graph-walk identities and Hecke traces. In-memory
+mutation tests checked that the suite rejected deliberate changes.
+These finite computations verify particular instances and cannot
+establish asymptotic theorems. The public release repository includes
+the complete source and standalone verification suite.
+
+\subsection{The problem}
+How much mass can a spectral law move if its first $M$ polynomial
+averages are known? For the Kesten-McKay law
+\cite{Kesten,McKay}, the answer depends on where the mass moves.
+The change from angle to trace compresses the endpoints. Beyond
+them a single eigenvalue may determine the highest transport orders.
+This distinction connects the distributional question to the
+spectral edge studied in the Alon--Boppana problem \cite{Nilli}.
+
+Theorem~\ref{thm:A} controls the core by estimating the distribution
+of local errors before passing to quantiles. Theorem~\ref{thm:B}
+isolates the exterior contribution by positive polynomial tests.
+Theorem~\ref{thm:C} measures what is lost if one keeps only a
+discrepancy estimate. Theorems~\ref{thm:D} and~\ref{thm:E} apply
+these comparisons to walk counts and Hecke traces.
+
+Serre \cite[Theorems 1, 2 and 4]{Serre} treats vertical distribution
+on full spaces, newspaces and full character spaces. Murty and Sinha
+\cite[Theorem 2, p.~682]{MS} give an interval error of order
+$\log\ell/\log(kN)$ relative to the full dimension. We obtain this
+upper order even at infinite transport order by retaining individual
+moments. Our oldspace calculation extends the classical setting
+of \cite{AL} to induced characters. For random regular graphs we
+quantify the finite-order convergence in \cite[Theorem 4.1]{GLL}.
+
+\newpage
+\subsection{Notation table}
+\begin{center}
+\normalsize
+\begin{tabular}{@{}l p{3.65in}@{}}
+\hline
+Symbol & Meaning or local convention\\ \hline
+$q,d,b,\kappa$ & Branching parameter, $q+1$, $1/q$, $1-b$\\
+$x,y,t$ & Raw trace, $x/\sqrt q$, $y/2$\\
+$R,U,\theta,r$ & Ambient radius, $\arcosh R$, core angle, distance to nearer angular endpoint\\
+$\mu,f,\lambda,\lambda^c$ & Reference law, angular density, tested law, clamped law\\
+$D,W_p^{\mathrm{tr}},W_p^{\mathrm{ang}}$ & CDF supremum distance and transport in $t$ and $\theta$\\
+$T_j,U_j,X_j$ & Two Chebyshev families and the moment basis\\
+$M,h,J,\eta w_j$ & Cutoff, reciprocal cutoff, last even degree and error bound\\
+$K_m,K_m^{[m]},H_*$ & Full and parity kernels, closed-tail mass scale\\
+$C_p,T_p,Z_p$ & Clamped cost, gap norm and extremal gap scale in Section~\ref{sec:ambient}\\
+$n,g,A_j,\tau_0,\tau$ & Graph order, girth, walk matrices, initial and removed trivial fractions\\
+$N,k,\chi,F,\ell$ & From Section~\ref{sec:arithmetic}, level, weight, character, conductor and good prime. Earlier $N$ counts equal weights\\
+$T_m,\mathcal{T}_S,D_S$ & Hecke operator, trace and space dimension in Sections~\ref{sec:arithmetic}--\ref{sec:derivation}\\
+\hline
+\end{tabular}
+\end{center}
+Local variables in integrals and arithmetic sums are specified at use.
+Write CDF for cumulative distribution function and KM for Kesten-McKay.
+For a function $P$, $\lambda P$ means its integral against $\lambda$.
+
+\subsection{Reference measure and transport}
+
+Sharp rates below are suprema over probability laws. The reference law
+passes every moment test, so no positive lower bound holds for each law.
+We give separate individual comparisons, empirical witnesses, graph
+examples and arithmetic upper bounds. The two external inputs are the infinite LPS family theorem and
+holomorphic Ramanujan--Petersson support. The transport proofs use no discrepancy,
+quadrature or transport theorem as a black box.
+
+Throughout $q\ge1$. Write $b=1/q,\ \kappa=1-b,\ d=q+1,\ t=x/(2\sqrt q),\ y=2t$,
+$R=d/(2\sqrt q)=\cosh U,\ U=(\log q)/2$. We include $1\le q<2$ to
+describe the singular limit. Trace distances below use $t$. Multiply by
+2 for $y$ and by $2\sqrt q$ for $x$, including the outlier distances.
+For ambient support $[-R,R]$ write $\lambda^c$ for clamping to $[-1,1]$.
+Use angle $\theta=\arccos t$ only on the core or after clamping.
+$D$ denotes Kolmogorov distance. Reversing order exchanges right and
+left limits and preserves $D$. Constants in $\lesssim,\asymp$ are
+absolute, including in the order $p$, unless explicitly qualified.
+These are rate equivalences, not claims of best numerical constants.
+
+The KM law $\mu$ has densities in $x$ on the core and in angle
+\[
+ \frac{d\sqrt{4q-x^2}}{2\pi(d^2-x^2)},\qquad
+ f(\theta)=\frac{2(1+b)}{\pi}
+ \frac{\sin^2\theta}{\kappa^2+4b\sin^2\theta}.
+\]
+Put $r=\min(\theta,\pi-\theta)$, $A(r)=r/(r+\kappa)$ (1 if $\kappa=0$).
+Then $f\asymp A(r)^2$, by separating $b\ge1/2$ and $\kappa\ge1/2$.
+An interval starting at $\theta$ in either available direction of length
+$s$ has mass comparable to $s A(r+s)^2$ and cosine length comparable
+to $s(r+s)$. Indeed the distance to the boundary is at most $r+s$
+and at least $c(r+s)$ on half the interval. For $s\le r/2$ use the
+whole interval, otherwise discard two end strips of width $s/4$.
+
+Use $U_n=\sin((n+1)\theta)/\sin\theta$, $T_n=\cos n\theta$ at $\cos\theta$.
+\[
+\begin{gathered} X_0=1,\quad X_1=2t,\quad X_n=U_n-bU_{n-2}\ (n\ge2),\\
+ X_n=(1+b)\cos n\theta+\kappa\cot\theta\sin n\theta\ (n\ge1).\end{gathered}
+\]
+For $n\ge1$,
+\[
+ f X_n/(1+b)=\frac{2}{\pi}\Re(e^{in\theta}a(\theta)),\quad
+ a=\frac{1-e^{2i\theta}}{2(1-b e^{2i\theta})}
+ =\tfrac12(1-\kappa\sum_{j\ge1}b^{j-1}e^{2ij\theta}).
+\]
+At $n=0$ the right hand side is $f$. For $b=1$ take $a=1/2$.
+Hence mass is 1, lower cosine frequencies are orthogonal to $X_n$,
+and the top cosine coefficient of $X_n$ is 2. Thus the squared norms
+are 1 at zero and $1+b$ at every positive index. Divide by the square
+root to orthonormalize. Telescoping gives
+$\mu U_n=\mathrm{1}_{2\mid n}b^{n/2}$.
+
+We define $W_p$ as the infimum, over joint laws with the prescribed
+marginals, of the $L^p$ norm of the coordinate difference, using
+essential supremum at infinity and $1/\infty=0$.
+For $Q(u)=\inf\{x:F(x)\ge u\}$, $0<u<1$, the distance is
+$\|Q_1-Q_2\|_{L^p}$. Indeed convexity gives the uncrossing inequality
+$|a-c|^p+|b-d|^p\le |a-d|^p+|b-c|^p$ for $a\le b,c\le d$.
+For finite couplings transfer crossed mass to the first available
+row-column pair until one is exhausted, then continue. This gives
+common ranks. Rounding both coordinates to a mesh changes costs in
+norm and the paired quantiles by at most twice the mesh, proving the
+compact case. Take $p\to\infty$ against every coupling. Horizontal
+slicing gives $W_1=\int|F_1-F_2|$. For density $g\asymp f$ the
+displacement $s$ from $v$ of $g$ to its rank in $f$ satisfies
+$|F_g(v)-F_f(v)|\asymp s A(r(v)+s)^2$. In particular
+$s\gtrsim |F_g-F_f|/A(r)^2$ whenever this quotient is $O(r)$,
+by considering $s\le r$ and $s>r$ separately.
+
+\section{The core rate table}\label{sec:rates}
+
+For a probability on $[-R,R]$, take integer $M\ge1$, $h=1/M$,
+$\eta\ge0$ and nonnegative nondecreasing weights $w_j$. Impose
+\[
+ |\lambda X_j|=\left|\int X_j\,d(\lambda-\mu)\right|\le\eta w_j,
+ \quad 1\le j\le M.
+\]
+Use the supremum of the indicated distance to $\mu$. All lower
+examples here are core supported. All upper bounds hold also for the
+clamped ambient law. Section~\ref{sec:ambient} gives the missing ambient term.
+Use $\min(\eta,1)$ for the core rates. At zero error set all noise
+terms, including $B_p,J_p$ in the rates and $H,G$ below, to zero
+without evaluating logarithms or solving a root equation.
+For $\eta>0$ put $L=1+\log(1/\eta)$, $B_p=\eta\min(p,L)$ and
+\[
+ J_p(c;l,u)=\left(p c\int_l^u s^{p-4}\,ds\right)^{1/p}.
+\]
+For $u>l,c>0$, $J_\infty=u$. Empty ranges contribute zero. The integral
+is $(u^{p-3}-l^{p-3})/(p-3)$ or $\log(u/l)$ at 3.
+
+Write $a=\eta^{2/3}$, $u_t=\sqrt\eta$ and
+$u_a=\max(u_t,(\kappa\eta)^{1/3})$. Put
+\[
+ E_p=J_p(\kappa\eta^3;\eta,\sqrt{\kappa\eta}),\qquad
+ L_p(u)=\max(a,J_p(\eta^2;a,u)).
+\]
+\begin{theorem}[Core rates]\label{thm:A}
+For $q\ge1$ and $1\le p\le\infty$, the three suprema are comparable
+to the entries below, uniformly in all parameters.
+\[
+\begin{array}{c|ccc}
+ w_j & W_p^{\mathrm{tr}} & W_p^{\mathrm{ang}} & D\\ \hline
+ 1 & \max(h,B_p)&\max(h,B_p,E_p)&\max(h,B_\infty)\\
+ j+1 & \max(h,L_p(u_t))&\max(h,L_p(u_a))&\max(h,\sqrt\eta)
+\end{array}
+\]
+For $w_j=e^{\beta j}$ with $\beta>0$, $0<\eta<1$, take $V(s)=1$ in
+trace, $V(s)=A(s)$ in angle. Set
+\[
+ H=\min(1,\beta/L),\qquad
+ G=\min(1,\text{positive root of }sV(s)=\eta e^{\beta/s}).
+\]
+The left side increases strictly from zero to infinity and the
+right side decreases strictly to $\eta$. At $\eta\ge1$ all core
+suprema have order one.
+Adjoin to the uniform answer by maximum
+$H$ and $G[G V(G)^2]^{1/p}$. For $D$ adjoin trace $G$.
+If $\beta\ge\beta_0>0$ all answers simplify to $\max(h,H)$ with
+constants depending only on $\beta_0$. For tests at every degree
+take $h=0$. For finite $M$ the lower orders hold even on $N$
+distinct equally weighted nodes whenever $N\ge CM^3$.
+\end{theorem}
+
+\subsection{Reading the rates}
+The fixed-order simplifications below allow $p$-dependent constants.
+Keep $J_p$ for uniformity as $p\to3$, since a long power integral
+can introduce a factor $|p-3|^{-1/p}$.
+
+Interior CDFs are unchanged by clamping and limits bound both exterior
+discrepancies, so $D$ is unchanged. For $q\ge2$ and fixed $p$ below, at and above 3, respectively,
+the uniform angular noise has orders $\eta,\eta L^{1/3},
+\eta^{1/2+3/(2p)}$. Uniform trace has only the bulk transition $p\asymp L$.
+Linear noise has orders $\eta^{2/3},\eta^{2/3}L^{1/3}$ through 3.
+Above 3 its orders are $\eta^{1/2+1/(2p)}$ in trace and
+$\eta^{1/3+1/p}$ in angle. These follow by evaluating $J_p$. At exact
+matching all answers are $h$. Section~\ref{sec:discrepancy} explains the distinct exponent
+$3/2$. As $q\downarrow1$ the uniform angular edge range disappears for
+$\kappa\le\eta$ and the extra linear range for $\kappa\le\sqrt\eta$.
+There is no new core transition at infinity.
+
+For the simplification with $\beta\ge\beta_0$, observe that $B_\infty,\sqrt\eta
+\lesssim_{\beta_0} H$, and if $G>4H$ then $G^2/2\le e^{1-3L/4}$.
+This includes $q^{\alpha j}$ for fixed $\alpha>0,q\ge2$. At
+$\eta\ge1$ use the uniform lower examples and the diameter. Infinite
+budgets (all indices tested) follow with $h=0$ by taking limits of
+upper bounds and using the all-frequency noise witnesses below.
+
+Sections~\ref{sec:local}--\ref{sec:finite} prove Theorem~\ref{thm:A}, first by localization,
+then by matching constructions and discretization.
+
+\section{Local estimates}\label{sec:local}
+
+\subsection{Endpoint polynomials}\label{sec:endpoint}
+
+For $u\ge0$ write $\rho_j=1-\exp(-u-1/j)\asymp\min(1,u+1/j)$,
+$D_j=1+\kappa/\rho_j$, $z=\cosh u$. Directly
+\[
+ X_j(z)=(1+b)\cosh(ju)+\kappa\coth u\sinh(ju)\asymp e^{ju}D_j
+\]
+by $1-e^{-2ju}\asymp\min(1,ju)$. Use limits at zero. Put
+$K_m(z,t)=\sum_{i=0}^m X_i(z)X_i(t)/\|X_i\|_2^2$.
+Then $K_m(z,z)\asymp e^{2mu}D_{2m}^2/\rho_{2m}$ by summing a
+truncated reversed geometric series, using only the last half for the
+lower bound. For $i\ge j\ge1$ the product $X_iX_j$ has coefficient
+1 at $i+j$, $\kappa$ at $i+j-2,\ldots,i-j+2$ in steps of two,
+and 1 at $i-j$ if $i>j$, $1+b$ if equal. This follows by inserting
+$U_iU_j=\sum_{\ell=0}^j U_{i+j-2\ell}$ (multiply the geometric series)
+into the four terms of the product and collecting successive differences.
+The coefficient sum is $O(1+\kappa j)$.
+
+For integer $K\ge1$, fixed $C_0\ge0$ and $m=\lceil(C_0+4)K\rceil$, $2m\le M$,
+\[
+ \int_{|t|>1} e^{C_0 K \operatorname{arcosh}|t|}\,d\lambda
+ \lesssim K^{-1} A(1/K)^2+\eta w_{2m} A(1/K).                 \tag{1}\label{eq:1}
+\]
+Square $\sum_{m/2\le i\le m}X_i$ and average with its reflection.
+On the tails the last quarter alone gives at least
+$c m^2(1+\kappa m)^2 e^{mu}$ since $D_i\gtrsim
+(1+\kappa m)/(1+mu)$ and the spare exponential absorbs the denominator.
+The reference integral is $O(m)$ and coefficient sum $O(m^2(1+\kappa m))$.
+Divide to obtain \eqref{eq:1} for nondecreasing weights.
+
+\subsection{A local CDF bound valid for ambient measures}\label{sec:cdf}
+
+Let $s=1/K$, $K\ge 4$, and require $C_*K\le M$ for a sufficiently
+large fixed integer $C_*$. Suppose the first $C_*K$ errors are at
+most $a_0+a_1 n$. Write $F$ for the signed angular CDF of the clamped
+law minus $\mu$. For either one-sided value and $s\le r$ we have
+\[
+ |F(v)|\lesssim s A(r)^2+A(r)(E_0(v)+E_1(v)),                 \tag{2}\label{eq:2}
+\]
+where the nonnegative functions satisfy, for shells $R_0\le r\le2R_0$,
+$R_0\ge s$ (truncate at the middle),
+\[
+\begin{gathered} \|E_0\|_\infty\lesssim a_0(1+\log(R_0/s)),
+ |\{E_0>z\}\cap\text{shell}|\le C R_0 e^{-c z/a_0},\\
+ \|E_1\|_\infty\lesssim a_1 K,\quad \|E_1\|_2\lesssim a_1\sqrt K. \end{gathered}\tag{3}\label{eq:3}
+\]
+Here norms and lengths use angular Lebesgue measure.
+The last two estimates are global. Zero parameters give zero functions.
+
+Here are details of the polynomial bracketing. Work on the circle with
+arc distance $|v|_*$ from 0. Put
+$B(v)=(\sin(Kv/2)/(K\sin(v/2)))^2$.
+Its Fourier series is the squared modulus of the normalized sum of
+$K$ consecutive exponentials. Thus $B\le C(1+K|v|_*)^{-2}$.
+Moreover $B(v)^3+B(v+\pi/K)^3+B(v-\pi/K)^3\asymp
+(1+K|v|_*)^{-6}$, since at least one numerator before squaring has
+magnitude $\ge1/\sqrt2$ and the denominators are $O(1+K|v|_*)$.
+Call this even sum $J(v)$. Normalize $B^5$ to integral one, obtaining
+$P$ (the normalizing factor is comparable to $K$ by the bound and
+$|v|\le1/K$). Convolve the indicator of $[-v,v]$ with $P$. The
+difference from either step value at $w$ is at most
+$C\sum_\pm(1+K|w\pm v|_*)^{-9}$ by integrating the kernel tail.
+Adding or subtracting $C\sum_\pm J(w\pm v)$ gives even majorants
+and minorants, polynomials in $\cos w$ of degree $\le 5K$.
+
+For complex $w=x+iy$ the bound for $B$ acquires a factor $C e^{2K|y|}$.
+Use the exponential sum when $K|x|_*\le1$ and the sine quotient
+otherwise. For $x=0,\pi$ the convolved step differs from its value
+as an indicator there by at most $C e^{10K|y|}(1+Kr)^{-9}$,
+integrating over the opposite arc and using $\int P(w-t)\,dt=1$
+over a period. Thus the cost of using these brackets on the ambient
+tails relative to their clamped indicator is at most
+\[
+ C(1+Kr)^{-6}[s A(s)^2+(a_0+C_*K a_1)A(s)]
+\]
+by \eqref{eq:1}, say $C_*=40$. After division by $A(r)$ this is allowed by
+\eqref{eq:2}-\eqref{eq:3} since $\|(1+Kr)^{-6}\|_2\lesssim K^{-1/2}$.
+
+Inside polynomial integrals against $\lambda-\mu$ we may substitute
+the signed density
+\[
+ g(w)=\frac{2}{\pi}\Re\left(a(w)\sum_{n=1}^{5K}e_n e^{inw}\right),
+ \qquad e_n=\lambda X_n ,
+\]
+by orthogonality. This substitution is for the whole polynomial,
+including its values outside the core. Split each $e_n$ into pieces
+bounded by $a_0$ and $a_1 n$ by truncation. Replacing brackets by
+the actual step against $f$ costs $O(s A(r)^2)$ since
+$A(r(w))/A(r(v))\le1+K|w-v|$ for $r(v)\ge s$, with the reflected
+distance also allowed. Against $g$ the cost divided by $A(r)$ is
+bounded by convolution of the absolute exponential sum with
+$C(1+K|\cdot|_*)^{-5}$, using its even absolute value.
+The kernel integral is $O(s)$. The sup bounds on the sums are
+$O(a_0 K)$ and $O(a_1 K^2)$, and the second sum has $L^2$ norm
+$O(a_1 K^{3/2})$ by integrating exponentials. Integrating translated
+norms gives the required bounds.
+
+It remains to estimate $\int_0^v g$ divided by $A(r)$. Reflect the
+right half, multiplying coefficients by $(-1)^n$ and reversing the
+primitive since $g$ has zero integral. On the left,
+$|a|\asymp A(v)$ and $|a^{(j)}(v)|\lesssim
+\kappa/(\kappa+v)^{1+j}$ for $j=1,2$ by differentiation (derivatives
+vanish at $\kappa=0$). For linear coefficients put
+$Z(v)=\sum e_n e^{inv}/(in)$. Its sup and $L^2$ bounds are
+$C a_1 K$ and $C a_1\sqrt K$. For $v\le\kappa$, integration by
+parts bounds the quotient by $C(|Z(v)|+v^{-1}\int_0^v |Z|)$.
+The averaging term has $L^2$ norm at most $2\|Z\|_2$ by integrating
+$Z(tv)$ in absolute value for $0<t<1$ and using $\int_0^1t^{-1/2}dt=2$.
+For $v>\kappa$, $A(v)\asymp1$. For either coefficient piece, with the lower limit fixed at zero,
+the real primitive has no additive constant. Explicitly,
+\[
+ \int_0^v g(w)\,dw=\frac1\pi\sum_{n=1}^{5K} e_n\left(\frac{\sin nv}{n}-\kappa\sum_{j\ge1}b^{j-1}
+                 \frac{\sin((n+2j)v)}{n+2j}\right).            \tag{4}\label{eq:4}
+\]
+Each shifted sum has both norm bounds by $n/(n+2j)\le1$ and
+orthogonality. The positive shift weights sum to at most 1.
+
+For uniform coefficients on a shell $R_0\le v\le 2R_0$, indices
+$n\le1/R_0$ cost $O(a_0)$ after division by $A(v)$, by direct
+integration. For larger indices the primitive equals the real part
+of $(2/\pi)a(v)Z_{>1/R_0}(v)$ up to $O(a_0 A(v))$. Indeed, for
+$v\le\kappa$ two integrations by parts leave
+$O(1/(\kappa n^2))$ per unit coefficient, and summing gives
+$O(R_0/\kappa)$. For $v>\kappa>0$ use that same bound on
+$n>1/\kappa$. For $1/R_0<n\le1/\kappa$ replace the shifted
+denominators in \eqref{eq:4} by $n$. The sum of the original shifted terms
+in absolute value is bounded by
+$C\kappa\sum_{n\le1/\kappa}(1+\log(1/(\kappa n)))=O(1)$
+by splitting the $j$ sum at $1/\kappa$. For the replacement terms
+the geometric sum has magnitude $\le C\kappa/v$, giving at most
+$C(\kappa/v)(1+\log(v/\kappa))$. At $\kappa=0$ the formula is exact
+after taking the real part. For $Z_{>1/R_0}$ the harmonic sum proves
+the claimed maximum. Keeping $n\le e^m/R_0$ costs $C a_0(1+m)$,
+and the remaining squared integral is at most $C a_0^2 R_0 e^{-m}$.
+Chebyshev's inequality with $m$ proportional to $z/a_0$ proves \eqref{eq:3}.
+This completes the bracket proof.
+
+\subsection{From local estimates to quantile tails}
+
+Use $v$ distributed with density $f$ and denote its paired angular
+displacement by $D_a$ and cosine displacement by $D_t$. If $D_a>d_0$,
+test the CDF at $w=v\pm d_0/2$ in the direction of travel. Then
+$r(w)\ge d_0/2$, $r(w)\asymp r(v)+d_0$ and
+$|F(w)|\gtrsim d_0 A(r(w))^2$ by rank ordering and Section~\ref{sec:intro}.
+The probability of test points in a set is at most $C\int A(r)^2$
+over it, by the two translations. Take $K=\lceil C/d_0\rceil$
+with $C$ sufficiently large to absorb the deterministic term in \eqref{eq:2}.
+This works for $d_0\ge C' h$. For trace, $D_t>d_0$ implies
+$D_a>d_0$ and at the same test point $|F(w)|\gtrsim d_0 A(r(w))^2$
+but this alone loses a factor near an end. Instead use the following
+refinement. On a dyadic band $l<D_a\le2l$, test at $v\pm l/2$.
+Then $D_t\asymp l r(w)$, so the normalized error must exceed
+$c l A(r(w))\gtrsim D_t$. We may also use the single
+$K=\lceil C/d_0\rceil$ on all these bands if $D_t>d_0$.
+
+For uniform errors the angular probability above $d_0\ge C'h$ is
+at most
+\[
+ C e^{-c d_0/\eta}+
+ C\min(\kappa,\kappa\eta^3/d_0^3).                            \tag{5}\label{eq:5}
+\]
+In \eqref{eq:5}, shells $r\ge\kappa$ give the first term by summing their
+lengths. For $d_0/2\le r\le\kappa$ sum
+$C r^3\kappa^{-2}\exp(-c d_0 r/(\kappa\eta))$ over dyadic $r$.
+Below $r=\kappa\eta/d_0$ sum a geometric progression and above
+it sum a geometrically increasing power times exponential decay.
+Also \eqref{eq:3} forces $d_0 A(r)\lesssim\eta(1+\log(2r/d_0))$ up to
+absolute changes inside the logarithm. Thus $d_0\lesssim B_\infty$
+when $r\ge\kappa$ and $d_0^2\lesssim\kappa\eta$ otherwise, since
+$(1+\log x)/x$ is bounded for $x=2r/d_0\ge1$. For trace one can avoid even
+a band sum. Fix $K=\lceil C/\max(hC',d_0)\rceil$ for $d_0\ge C'h$,
+and test at angular distance $l(v)=c d_0/(r(v)+\sqrt{d_0})$ towards
+the paired point. For small fixed $c$, the cosine length to this
+point is less than $d_0/2$ and it is within half the travel by the
+interval estimate. Its two possible maps have derivatives between
+$1-c$ and $1+c$, and $r(w)\asymp r(v)+l(v)$.
+The error threshold is $\gtrsim l(v)A(r(w))\gtrsim d_0$.
+This yields $C e^{-c' d_0/\eta}$ and $d_0\lesssim B_\infty$.
+Integrating $p d_0^{p-1}$ against these bounds proves the uniform
+row. In this integration an exponential tail gives $O(p\eta)$
+by bounding $x^{p-1}e^{-x/2}$ by its maximum, and the maximum
+cutoff gives the other bound. Constant factors on the endpoints
+of $J$ are harmless by rescaling $d_0$ first and bounding the
+bottom interval by its length in distance units.
+
+For linear errors the angular test and global $L^2$ bound yield
+$\Pr(D_a>d_0)\lesssim\eta^2/d_0^3$. The sup forces
+$d_0^2 A(d_0)\lesssim\eta$. In trace use $D_t\le D_a$
+for the probability and the variable test for the cap
+$d_0^2\lesssim\eta$. This proves the linear row by integration
+starting at $\eta^{2/3}$. Finally $D\le C W_\infty^{\mathrm{tr}}$
+holds for core laws when $q\ge2$ by bounded trace density.
+For general $q$ use \eqref{eq:2} at $s\asymp\max(h,\eta)$ or
+$s\asymp\max(h,\sqrt\eta)$ respectively, absorbing constants into
+$s$ for the cutoff. For $r<s$ bound by monotonicity using the
+adjacent test at $s$ and the reference mass $O(s)$. This proves
+both discrepancy bounds even for $q=1$.
+
+For the exponential row take $K=\lceil C/d_0\rceil$ and split the
+budgets by convexity on $[0,C_*K]$ into $a_0=\eta$ and
+$a_1=\eta(e^{\beta C_*K}-1)/(C_*K)$. Use the preceding uniform
+bounds for the first part, with half the required threshold.
+For the linear part the probability is bounded by
+$C\eta^2 e^{C_1\beta/d_0}/d_0$ by the angular test. In trace
+use the variable test and $l(v)\ge c d_0$ in the weighted $L^2$
+estimate. Its sup forces $d_0 V(d_0)\lesssim\eta e^{C_1\beta/d_0}$.
+After dividing distances by a sufficiently large absolute constant
+we therefore integrate at most
+$\min(1,\eta^2 e^{2\beta/s}/s)$ up to $G$. If $H$ or $G$ is
+bounded below by an absolute constant use the diameter and the
+corresponding lower witness. Otherwise start at
+$a=\max(\eta,8H)$, dropping the integral if $a\ge G$. For $p\ge2$
+the integrand against $d\log s$ apart from $p$ is
+$Y(s)=\eta^2 s^{p-1}e^{2\beta/s}$. Its logarithmic derivative is
+$p-1-2\beta/s$. Outside $1/2\le 2\beta/(s(p-1))\le2$ integrate
+from the appropriate endpoint using slope at least $(p-1)/2$
+in absolute value. The middle has log length at most $\log4$ and
+is bounded by the larger endpoint by convexity in $\log s$.
+Thus the norm is $O(\max(a,G[G V(G)^2]^{1/p}))$ since
+$\eta^2 e^{2\beta/a}/a\lesssim1$. For $p<2$ use the $p=2$
+bound on the auxiliary random variable with tail 1 below $a$,
+$\min(1,\eta^2 e^{2\beta/s}/s)$ from $a$ to $G$, and zero
+above $G$. This is a decreasing tail, so its quantile defines
+such a variable, independently of how exceptional sets move.
+Here $G\sqrt{G V(G)^2}\lesssim a$. If $G>8a$ then
+$G V(G)\le C\eta^{7/8}$ and $G\le C\eta^{7/16}$, giving the claim.
+For discrepancy use \eqref{eq:2} at $s$ a sufficiently large multiple of
+$\max(h,G_{\mathrm{tr}})$ so the extra linear sup is $O(s)$.
+
+\section{Core witnesses}\label{sec:witnesses}
+
+All perturbations below have zero integral and can be multiplied by
+one small absolute constant so that the resulting density lies between
+$f/2$ and $3f/2$. A finite number of parameter ranges bounded away
+from zero can be covered by reducing the noise to a fixed small
+constant. In reading dyadic constructions, the following elementary
+rule keeps constants uniform in $p$. If disjoint sets of masses
+$\gtrsim c/s^3$ have displacement $\gtrsim s$ at each geometrically
+spaced $s$ from $l$ through $u$ (up to constant factors), their
+norm dominates $J_p(c;l,u)$ up to a constant. Integrate on each
+geometric interval using its larger endpoint for the displacement
+and smaller one for the inverse cube. The factor $p^{1/p}$ is bounded.
+A bounded ratio $u/l$ needs only the bottom scale if $c\le l^3$.
+
+\textbf{Cutoff.} Add $c\sin^2\theta\cos((M+3)\theta)$ to $f$.
+No frequency $\le M$ occurs. On a fixed middle interval the primitive
+is $c\sin^2\theta\sin((M+3)\theta)/(M+3)+O(c/(M+3)^2)$ by two
+integrations by parts. Its magnitude exceeds $c'/M$ on a fixed
+positive length for large $M$. For the finitely many smaller $M$
+use the same construction with $M$ replaced by a fixed larger cutoff.
+This gives both $W_1$ lower bounds and $D$.
+
+\textbf{Uniform bulk.} Around $v=\pi/2$ add
+$c\eta/(\theta-v)$ for $\eta<|\theta-v|<1/4$, zero elsewhere.
+To bound each $X_n$ integral by $O(c\eta)$, freeze the smooth
+multipliers $1+b,\kappa\cot\theta$ at $v$, bounding the remainder
+by its Lipschitz constant times $|\theta-v|$, and use the bounded
+integrals of $\sin(nz)/z$ (split at $1/n$ and integrate by parts
+above it). The primitive has absolute value
+$c\eta\log((1/4)/\max(\eta,|\theta-v|))$ in the window.
+On length $\gtrsim e^{-m}$ it exceeds $c'\eta m$ for
+$m=\min(p,L/2)$ at small $\eta$. Section~\ref{sec:intro} gives $B_p$ in both
+metrics and the maximum gives $B_\infty$ for $D$.
+
+\textbf{Uniform edge.} When $\kappa\gg\eta$ add
+$c\eta/\kappa$ on $[\sqrt{\kappa\eta},\kappa/4]$ and compensate
+its mass on a fixed middle interval with a bounded constant density
+change. Positivity follows from $f\gtrsim\eta/\kappa$ on the first
+interval. The cosine terms cost $O(c\eta)$ and the cotangent term
+uses the same sine integral since $\cot v-1/v=O(v)$ there.
+On shells $2\sqrt{\kappa\eta}\le r\le\kappa/4$ at the left the
+primitive is comparable to $c\eta r/\kappa$. Displacement is
+$\gtrsim\eta\kappa/r$ on mass $\asymp r^3/\kappa^2$. This is the
+dyadic rule with $s=\eta\kappa/r$. If the range is short, $B_p$
+covers it.
+
+\textbf{Linear bulk.} Fix a real smooth function $\phi$ supported inside
+$(0,1)$ with $\int\phi=\int v\phi(v)\,dv=0$ and a nonzero primitive,
+for instance the second derivative of a smooth bump. For dyadic
+$s$ from $\eta^{2/3}$ to $\sqrt\eta$ choose a power of two
+$N_s\asymp\eta^2/s^4$ and place $N_s$ successive intervals of length
+$s$ in the middle of the domain. They fit after increasing the
+bottom endpoint by a fixed factor since $\sum N_s s\lesssim
+\sum\eta^2/s^3$. In each interval of left endpoint $v_j$ add
+$c\epsilon_j\phi((v-v_j)/s)$.
+The signs are coefficients of $P_m$ with $2^m=N_s$ in
+$P_0=Q_0=1$,
+$P_{m+1}=P_m+z^{2^m}Q_m,\ Q_{m+1}=P_m-z^{2^m}Q_m$.
+On the unit circle the sum of squared moduli doubles, so the full
+polynomials are bounded by $\sqrt{2N_s}$. Any prefix splits recursively
+into at most one translated signed full block at each smaller size,
+giving $C\sqrt{N_s}$ by a geometric sum.
+
+For each smooth multiplier $b_0(v)=1+b$ or $\kappa\cot v$ on the
+middle interval, put
+$I(x)=\int\phi(u)b_0(x+su)e^{insu}\,du$.
+Both $I,I'$ are $O(\min((ns)^2,1))$ by Taylor's formula through
+order one and bounded derivatives up to order three, or by direct
+integration. Summation by parts using the prefix bounds on
+$\epsilon_j e^{inv_j}$ costs
+$C c s\sqrt{N_s}\min((ns)^2,1)\lesssim c\eta n\min(ns,1/(ns))$.
+The dyadic series is bounded. On a fixed fraction of each interval
+the primitive has size $\gtrsim c s$, so the dyadic rule gives the
+linear trace range in both metrics, the bottom term and the claimed
+$D$ from the largest interval.
+
+\textbf{Additional linear angular range.} For dyadic $s$ between
+$C\sqrt\eta$ and $c_1(\kappa\eta)^{1/3}$ put $r=\eta\kappa/s^2$.
+Choose $C$ large and $c_1$ small so $r\le\kappa/8$ and $s\le r/8$.
+Insert one bump $c(r/\kappa)^2\phi((v-r)/s)$ on each $[r,r+s]$.
+The intervals are disjoint. On $v\asymp r$,
+$|X_n|\le C\kappa/r$ and $|X_n''|\le C n^2\kappa/r$.
+For $nr\ge1$ differentiate the cotangent formula, using
+$r^{-1}\le n$. For $nr<1$ use
+$X_n=2T_n+\kappa U_{n-2}$ for $n\ge2$, the exponential sum for
+$U_{n-2}$ with $n-1$ terms, and $X_1=2T_1$.
+Thus cancellation through first order bounds the moment by
+$C c s (r/\kappa)\min((ns)^2,1)=C c\eta n\min(ns,1/(ns))$.
+The primitive forces angular displacement $\gtrsim s$ on mass
+$\asymp s(r/\kappa)^2=\eta^2/s^3$. This supplies the remaining
+range, with constant-factor gaps covered by the adjoining scales.
+
+\textbf{Exponential witnesses.} For $H$ repeat the cutoff construction
+at integer frequency $\lceil C/H\rceil+3$. All nonzero errors
+occur where $\eta e^{\beta n}\ge1$ and are bounded by an absolute
+constant times the perturbation amplitude, by orthogonality and
+the density comparison. For $G$, put $K=\lceil C/G\rceil$ and
+use $B$ from Section~\ref{sec:cdf}. For trace add
+\[
+ c\sin^2 v\, [B(v-\pi/2)^4+B(v+\pi/2)^4]\cos(12Kv)
+\]
+and for angle add
+\[
+ c\,\frac{\sin^2 v}{(\kappa+1/K)^2} B(v)^4\cos(12Kv).
+\]
+These are even, have no frequencies below $K$, and are $O(cf)$
+by the kernel decay. In trace the absolute integral against $X_n$
+is $O(c/K)$ since $|\sin^2 v X_n|\lesssim1$. For angle it is
+$O(c K^{-1} A(1/K))$ by integrating
+$C c (v^2+\kappa v)(1+Kv)^{-8}/(\kappa+1/K)^2$ on the left,
+with $|\sin^2 v X_n|\lesssim1$ on the right. These fit the budget
+by the defining inequality at $G$, including saturation at 1.
+On an interval of length $c'/K$ at distance $\asymp1/K$ from the
+peak the cosine has a constant sign and magnitude at least $1/2$
+and $B$ is bounded below (take $Kv$ or $K(v-\pi/2)$ near $\pi/12$).
+There the primitive changes by $\gtrsim K^{-1} V(1/K)^2$, with
+derivative bounded by $C V(1/K)^2$. Thus on a subinterval of
+comparable length it has at least a fixed fraction of this magnitude.
+The rank bound gives the stated norm and trace discrepancy. If the
+primitive quotient exceeds $r$, the same conclusion follows from
+the interval mass bound at length $c'/K$.
+
+\section{Finite equal weights}\label{sec:finite}
+
+For any of the preceding witnesses, all $N\ge C M^3$ admit $N$
+distinct core nodes with the same first $M$ moments and the same
+lower bound up to constants. Here and in Section~\ref{sec:ambient} the witness may
+depend on $p$. This size order is necessary at exact matching for
+$q\ge2$. The following proof also gives an algorithm.
+
+For density $g\asymp f$ partition into consecutive mass $1/N$
+intervals $I_j$ with lengths $l_j$ and centroids $x_j$. Let
+$\delta=\max l_j\lesssim N^{-1/3}$. The middle half of each interval
+has at least a fixed fraction of its mass by the distance-to-boundary
+estimate, so the centroids have margin $c l_j$ on both sides.
+For any cosine polynomial $P$ of degree $M$,
+\[
+ \int_0^\pi |P''|\le C M\int_0^\pi |P'|.
+\]
+Indeed on the circle the kernel $2F_{2M}-F_M$, where
+$F_m=m B_m$ with the subscript indicating kernel size, has normalized
+Fourier coefficients 1 through $M$ by the triangular series.
+Its derivative has $L^1$ norm $O(M)$. For $|v|_*\le1/m$ use
+$O(m^2)$ from the series, otherwise differentiate the quotient to
+get $O(|v|_*^{-2}+m^{-1}|v|_*^{-3})$. Convolve with $P'$ and use
+reflection. Thus $\sum l_j |P'(x_j)|\ge(1-C M\delta)\int |P'|$.
+The functional $N\int Pg-\sum P(x_j)$ is bounded by
+$\delta\int|P''|$ since the linear terms cancel.
+
+At any positions inside the cells the same derivative lower bound
+holds. A residual bounded by $\epsilon\int|P'|$ and vanishing on
+constants can therefore be solved at the linearized level by shifts
+$|u_j|\le2\epsilon l_j$ if $CM\delta\le1/2$. Indeed the image of
+this box in the finite dual space has support function
+$2\epsilon\sum l_j|P'(x_j)|$ in direction $P$. If the residual were
+outside, its difference from the nearest box-image point in Euclidean
+coordinates would strictly separate them, by differentiating squared
+distance along line segments. The new residual is bounded by
+$2\epsilon\delta\int|P''|$. Start at $\epsilon=CM\delta$ small
+enough that these corrections decrease geometrically and their sum
+stays inside the margin. The limit integrates all tested polynomials
+exactly. It lies within $\delta$ in angular and trace $W_\infty$ of
+$g$ by pairing within each cell. The discrepancy changes by
+$O(\delta)$ since the angular density is bounded.
+
+To keep a prescribed moment vector, first choose the distance to
+be witnessed. For the given input $g$ consider $g_\pm=g\pm h_M$,
+where $h_M$ is the cutoff perturbation of Section~\ref{sec:witnesses} reduced so
+that $|h_M|\le f/4$. All three laws have identical tested moments
+and $f/4\le g_\pm\le 7f/4$. On a set of fixed length in the middle
+their CDFs differ by $2|\int_0^v h_M|\gtrsim M^{-1}$ in absolute
+value. Thus their mutual $D$ and both mutual $W_1$ distances are
+$\ge c/M$ by slicing, since the trace Jacobian $\sin v$ is bounded
+below there. For any chosen $W_p$ this follows by monotonicity.
+If the original distance to $\mu$ is below $c/(2M)$, one sign has
+distance at least $c/(2M)$ by the triangle inequality. Otherwise
+keep $g$. Round this choice with $N\ge CM^3$, enlarging $C$ so the
+loss is at most $c/(4M)$. This proves the assertion separately
+for every input and distance. In fact one may obtain the floor
+simultaneously by choosing the sign for trace $W_1$, which controls
+angular $W_1$ and is at most $2D$ by slicing.
+
+A conservative explicit version of the discretization is as follows.
+For $f/2\le g\le3f$ take $N\ge2^{120} M^3$. The density formula
+gives $A^2/16\le f\le32 A^2$ by $\sin r\ge2r/\pi$ and the split
+of Section~\ref{sec:intro}. On the middle half of a cell of length $l$ starting
+at distance $r$ from the nearer endpoint, the boundary distance
+is at least $l/4$ and at least $(r+l)/12$ (separate $r\ge2l$).
+Thus its mass is at least $l^3/4096$ since $A(l/4)\ge l/8$,
+and its fraction of the cell mass is at least
+$1/(2\cdot32\cdot144\cdot96)$. This gives $\delta\le16N^{-1/3}$
+and centroid margin at least $2^{-22}l$. With normalized circle
+integration the derivative of $F_m$ has norm at most $20m$.
+Integrate $m^2$ through $1/m$ and
+$\pi^2/v^2+\pi^3/(m v^3)$ beyond. Hence $C=100$ suffices in the
+derivative estimate and $4CM\delta<2^{-22}$, as required for
+the sum of corrections. To retain at least half a specified positive
+witness distance $W$ in angle or normalized trace, it suffices to
+impose also $N\ge(32/W)^3$. For discrepancy of size $D$ one may
+use $N\ge(3072/D)^3$ since $\|g\|_\infty\le96$. These sufficient
+constants are deliberately loose.
+
+Conversely for $q\ge2$ exact matching forces a node within $C/M$
+of the angular endpoint by the proven infinity bound. For
+$m=\lfloor c M\rfloor$ with $c$ small enough each $X_i$ there for
+$m/2\le i\le m$ is $\gtrsim i$ by the angle formula. Squaring
+$\sum_{m/2\le i\le m}X_i$ gives value $\gtrsim m^4$ and integral
+$O(m)$, hence $N\gtrsim M^3$. Small $M$ are covered by $N\ge1$.
+No optimal size claim is made for relaxed errors.
+
+\section{The ambient theorem}\label{sec:ambient}
+
+\begin{theorem}[Exterior mass and transport]\label{thm:B}
+For finite $M$ and any nonnegative nondecreasing budget, the supremum of the
+closed-tail mass at $\cosh u$ has order \eqref{eq:6}. At exact matching,
+with $m=\lfloor M/2\rfloor$, it equals the reciprocal diagonal
+of the parity kernel in \eqref{eq:8a}. The one-sided endpoint maxima are
+$1/K_m(R,R)$ for even $M$ and half the two-sided maximum for odd
+$M$, giving the two Moore bounds below. The supremum of the gap
+norm is comparable to \eqref{eq:9}. Thus the ambient trace rates for the
+budgets of Theorem~\ref{thm:A} are the maxima of the core rates
+and \eqref{eq:9}. For fixed $q\ge2$ and exact matching the crossover occurs
+at $p\asymp\sqrt M$.
+\end{theorem}
+We prove the assertions in turn and then allow prescribed tails.
+
+\subsection{Individual comparison}
+
+Put $z(t)=(|t|-1)_+$, $\Delta(u)=\cosh u-1$,
+$T_p=\|z\|_{L^p(\lambda)}$ and $C_p=W_p(\lambda^c,\mu)$ in trace.
+Then
+\[
+ \max(C_p,T_p)\le W_p(\lambda,\mu)\le C_p+T_p.                 \tag{5a}\label{eq:5a}
+\]
+The two nonnegative displacements actually add at each rank since
+the clamped endpoint is between the outlier and every reference
+point. For continuous tails use
+$T_p^p=p\int_0^{R-1}s^{p-1}\lambda(z>s)\,ds$ by pointwise integration.
+Infinity sees the maximal support gap no matter how small the mass.
+
+In raw units take gaps $\delta_j$ with multiplicities $m_j$ among $n$.
+The tail cost is $(\sum m_j\delta_j^p/n)^{1/p}$. A single group of
+$m<n$ crosses a fixed benchmark $B>0$ when $\delta>B$ and
+$p\ge\log(n/m)/\log(\delta/B)$. For varying benchmarks use
+$\sum m_j(\delta_j/B_p)^p\ge n$. This tests dominance against an
+actual clamped cost or sufficiency against a worst-case core rate.
+Total tail mass $\epsilon$ and largest gap $\delta$ give only
+$T_p\le\epsilon^{1/p}\delta$ in the same units and, for equal
+weights, $T_p\ge n^{-1/p}\delta$. The larger side of the clamped
+mass forces at least $c\epsilon^{2/3+1/p}$ in normalized trace and
+$c\epsilon^{1/3+1/p}$ in angle for $q\ge2$ by using ranks between
+one half and all of that side's mass from the endpoint.
+These facts do not imply the entire mass sits at the largest gap.
+Mix a small mass between a near endpoint and a fixed outlier with
+variable proportions and take the rest equal to $\mu$. Every finite
+strictly positive budget admits these examples for small enough mass.
+
+\subsection{Sharp mass for any nondecreasing weights}
+
+Do not truncate $\eta$. Put $J=2\lfloor M/2\rfloor$. For $0\le u\le U$
+define
+\[
+ H_*(u)=\min\left(1,\min_{j=2,4,\ldots,J} e^{-ju}
+          [\rho_j/D_j^2+\eta w_j/D_j]\right).                \tag{6}\label{eq:6}
+\]
+An empty inner minimum is infinity. The supremum of the mass on
+$|t|\ge\cosh u$ is comparable to \eqref{eq:6}, attained in order even with
+two symmetric boundary or exterior points. One side carries half this
+order. At $q\ge2,\ J\ge2,\ \eta=0$ the answer simplifies to
+\[
+ \sup_\lambda\lambda(|t|\ge\cosh u)\asymp e^{-Ju}\min(1,u+1/J)^3.                              \tag{7}\label{eq:7}
+\]
+The edge window has width $M^{-2}$ and mass $M^{-3}$ in $t$.
+At $u=U$ the mass order is $q^{-J/2}$. Using the last odd degree
+instead of $J$ would be wrong uniformly in $q$.
+
+\textbf{Upper proof.} Fix $j=2m$. When $mu\le100$ the square test
+in \eqref{eq:1} with indices $m/2$ through $m$ works directly since
+$\rho_j\asymp1/m$ and $e^{mu}=O(1)$. When $m\le100$ use $X_m^2$,
+whose coefficient sum is bounded and whose value is
+$\gtrsim e^{ju}D_j^2$ on both tails. Otherwise take the even integer
+$l=2\lceil2/\min(u,1)\rceil\asymp1/\rho_j$, so $2l<m/2$. Square
+\[
+ P=\sum_{i=m-l+1}^m(X_i-X_{i-l}).
+\]
+For $v\ge u$, $X_{i-l}(\cosh v)\le2e^{-lv}X_i(\cosh v)$ by the
+hyperbolic formula. The square on the right tail is at least
+$c l^2 e^{ju}D_j^2$ by monotonicity of $X_i$ there (for $u>1$
+keep only $i=m$ since $l$ is bounded). The reference integral is
+$O(l)$. Each product of two differences has absolute coefficient
+sum $O(1+\kappa l)$ by Section~\ref{sec:endpoint}. The four progressions cancel
+on their common interior since $l$ is even. Their lower endpoints
+are within $2l$ of zero and upper endpoints within $4l$ of $2m$.
+Only $O(l)$ interior terms of size at most $4\kappa$ and eight end
+terms remain. The square error is thus at most $C\eta w_j l^2 D_j$.
+Average with the reflection and divide. This cancellation avoids
+losing a factor for large $mu$.
+
+\textbf{Lower proof.} Let $k$ be the last tested even degree with
+$\eta w_k\le\rho_k/D_k$, or 0 if none. This is an initial segment.
+Write $z=\cosh u$, $\sigma_z=(\delta_z+\delta_{-z})/2$.
+Take $\mu+\epsilon(\sigma_z-P\mu)$, $\epsilon=cH_*(u)$.
+For $k=0$ take $P=1$. Otherwise take
+\[
+ P=\sum_{i=0,2,\ldots,k} X_i(z)(X_i-X_{2k+2-i})/\|X_i\|_2^2. \tag{8}\label{eq:8}
+\]
+On the core $|X_i-X_{2k+2-i}|\lesssim1+\kappa(k+1-i)$ by the
+sine difference identity and $|\sin(m\theta)|\le m|\sin\theta|$
+for integers $m$, including $i=0$ with a changed constant.
+Summing $e^{iu}D_k(1+\kappa(k+1-i))$ over integers $i\le k$
+gives $C e^{ku}D_k^2/\rho_k$ as an upper bound by the truncated
+geometric series and its first moment. Hence $\epsilon\|P\|_\infty
+\le1/2$ by term $k$ in \eqref{eq:6}, or by the cap for $k=0$.
+Orthogonality gives total mass one and matching through $k$.
+For even $j>k$ the correction moment is zero or bounded by
+$C X_j(z)$ since the reflected coefficient came from a lower
+index. Now $\eta w_j>\rho_j/D_j$ implies
+$\epsilon X_j(z)\le Cc\eta w_j$. Odd moments vanish. This proves
+\eqref{eq:6} with core density comparable to $f$. Exact terms decrease in
+$j$, giving \eqref{eq:7}.
+
+For equal weights replace $\epsilon$ by
+$2\lfloor N\epsilon/2\rfloor/N$, place half of these points at
+each end and use Section~\ref{sec:finite} for the normalized core density.
+It suffices that $N\ge C\max(M^3,1/H_*(u))$. Repetitions are
+allowed as in a spectrum. For distinct exterior points use distinct
+parameters just to the left of $u>0$ and their reflections, averaging
+\eqref{eq:8} with the same $k$ over those parameters. The sum bounds use
+only $X_j(\cosh v)\le X_j(\cosh u)$ for $v\le u$. This preserves
+the cost order, though only the outer pair need attain the maximum.
+Moving nodes inward need not retain mass on the original closed
+tail. At $u=0$ the points are core endpoints, and $q=1$ allows
+no strict exterior mass.
+
+\subsection{Exact constants at zero error}
+
+There is a stronger statement than \eqref{eq:7}. Set $m=\lfloor M/2\rfloor$,
+$1\le z\le R$, and
+\[
+ K_m^{[m]}(z,t)=\sum_{\substack{0\le i\le m\\ i\equiv m\bmod2}}
+      X_i(z)X_i(t)/\|X_i\|_2^2.
+\]
+For exact moments the \textbf{maximum}, including boundary points, is
+\[
+ \sup\lambda(|t|\ge z)=1/K_m^{[m]}(z,z).                    \tag{8a}\label{eq:8a}
+\]
+The square of $K_m^{[m]}(z,t)/K_m^{[m]}(z,z)$ majorizes the tail
+because each $X_i$ is nonnegative increasing above 1 (expand
+$2T_i+\kappa U_{i-2}$ in hyperbolic cosines for $i\ge2$),
+and the whole kernel has one parity. Its integral is the right
+hand side by orthogonality. This already bounds the combined
+mass on both sides despite an odd last moment.
+
+To attain equality write $s=t^2$, $Z=z^2$, let $\nu$ be the
+pushforward of $\mu$ and put $m=2a+e$, $e=0,1$. Form the monic
+degree $a$ polynomial $P$ orthogonal to lower degrees for
+$s^e(Z-s)\,d\nu$. Its defining Gram matrix is positive definite
+since the weight is positive on the open interval. All roots are
+simple in $(0,1)$. Otherwise multiplication by the product of
+the interior sign-changing linear factors gives a constant sign
+with a nonzero integral against a lower-degree polynomial.
+Take these roots, $Z$, and also 0 if $e=1$ as nodes. Use as
+weights the integrals against $\nu$ of their Lagrange polynomials.
+This rule integrates degrees through $m$. Divide by
+$s^e(s-Z)P(s)$ and use orthogonality on the quotient of degree
+at most $a-1$, leaving the interpolated remainder. Positivity
+follows by testing, for each interior root $b_0$,
+$s^e(Z-s)(P(s)/(s-b_0))^2$, at $Z$ by $s^e P(s)^2$, and at
+0 if included by $(Z-s)P(s)^2$. Each isolates one node, has
+permitted degree and positive integral. Reflect square roots of
+all nodes with equal signs to match through $M$ including all
+odd degrees. In the parity subspace $t^e Q(t^2)$, $\deg Q\le a$,
+the least squared norm at value 1 at $z$ is $1/K_m^{[m]}(z,z)$.
+Expand in the orthonormal basis and apply Cauchy-Schwarz with
+equality in the kernel direction. The positive rule shows this
+minimum is exactly its mass at $Z$, since $t^e P(t^2)$ normalized
+at $z$ vanishes at all the other nodes. This proves \eqref{eq:8a} even
+when $a=0$.
+
+For one side $\{t\ge z\}$ and $M=2m$ the exact answer is
+$1/K_m(z,z)$. Use the full kernel square and construct the rule
+with fixed node $z$ and the $m$ roots for $(z-t)d\mu$ on $(-1,1)$.
+The same division now uses $(t-z)P(t)$, quotient degree at most
+$m-1$. The root-isolating tests are $(z-t)(P(t)/(t-b_0))^2$
+and $P(t)^2$ at $z$. The full polynomial norm minimum gives the
+weight at $z$. For $M=2m+1$ and $z=R$ the exact one-side answer is
+$1/(2K_m^{[m]}(R,R))$. Multiply the normalized parity kernel
+square by $(1+t/R)/2$, nonnegative everywhere on the ambient
+interval with value 1 at $R$. The odd term integrates to zero
+and the symmetric rule attains equality. More generally for
+$1\le z\le R$ at odd cutoff use the kernel of degrees through
+$m$ for $d\tilde\mu=(t+R)d\mu/(z+R)$. Its reciprocal diagonal
+is the one-sided maximum. Indeed the normalized kernel polynomial
+is proportional to the monic polynomial orthogonal to degrees
+below $m$ for $(z-t)d\tilde\mu$, by the reproducing property
+against $(z-t)Q$. Its roots are interior, so its normalized
+square times $(t+R)/(z+R)$ majorizes the tail. Use nodes
+$-R,z$ and those roots, divide by $(t+R)(t-z)P(t)$ and integrate
+the remainder as above. Isolate roots by
+$(t+R)(z-t)(P(t)/(t-b_0))^2$ and the two endpoints by
+$(z-t)P(t)^2,(t+R)P(t)^2$. This proves positivity, exactness
+and attainment.
+
+At $R$ the individual squared orthonormal values are 1 and
+$(q+1)q^{i-1}$ for $i\ge1$. The parity sum is
+$\sum_{i=0}^m q^i$ by grouping consecutive powers. In particular
+for the full graph in Section~\ref{sec:graphs}, the single $+d$ of mass at
+least $1/n$ forces the exact Moore bounds
+\[
+ n\ge 1+(q+1)\sum_{i=0}^{m-1}q^i\quad(g=2m+1),\qquad
+ n\ge 2\sum_{i=0}^m q^i\quad(g=2m+2).
+\]
+The combined mass at the two endpoints obeys \eqref{eq:8a}, so one can
+also use the actual number of connected and bipartite components.
+
+\subsection{Sharp all-order ambient cost}
+
+Adjoin to the trace row by maximum
+\[
+ Z_p=\max_{0\le u\le U}\Delta(u)H_*(u)^{1/p},\qquad Z_\infty=R-1.
+ \tag{9}\label{eq:9}
+\]
+Shorten the interval for a smaller allowed maximum gap. The lower
+bound follows from the construction of \eqref{eq:8} at a maximizing point. No superposition of tails
+introduces another logarithm, as the following proof shows.
+If $U=0$, return $Z_p=0$ for every order. Otherwise take finite $p$.
+First maximize on $[0,V]$, $V=\min(1,U)>0$, at $u_*>0$. For any
+active index $j$ at that point (cap $j=0$),
+\[
+ H_*(u)\le H_*(u_*) e^{-j(u-u_*)}\max(1,(u/u_*)^3).
+\]
+Indeed $\rho_j$ is increasing concave and the two bracket terms
+in \eqref{eq:6} grow at most cubically in $\rho_j$. Their sum has log
+derivative between 0 and $3/u$. By the left derivative of the
+finite minimum of $\Delta^p$ times these functions, some active
+$j_-\le p\coth(u_*/2)+3/u_*$. For $u<u_*$ this gives
+$H_*(u)\le C^p H_*(u_*)$. If $u_*<V$, the right derivative gives
+some active $j_+\ge p\coth(u_*/2)$. For $u>u_*$ the ratio is
+therefore bounded by $(u/u_*)^3 e^{-2p(u/u_*-1)}$.
+Since $\Delta\asymp u^2$ and $\Delta'/\Delta\lesssim1/u$ here,
+integrating $p\Delta^{p-1}\Delta' H_*$ costs at most $C^p Z_p^p$.
+For the upper part use $p\int_1^\infty x^{2p+2}e^{-2p(x-1)}dx
+\le C^p$ by absorbing $x^{2p}$ into $C^p e^{px}$.
+
+For $1\le u\le U$, $\Delta\asymp e^u$ and $H_*\asymp
+\min_j a_j e^{-ju}$, $a_0=1$, $a_j=1+\eta w_j$ for tested even
+indices. The distribution $\nu$ of exterior $u$ restricted here
+satisfies $\int e^{ju}\,d\nu\le C a_j$. Use $(X_m-X_{m-2})^2$
+for $j=2m,\ m\ge3$, with bounded coefficient sum as above and
+value $\gtrsim e^{ju}$ on both tails. For $m=1,2$ use $X_m^2$.
+Maximize $\min_j(\log a_j+(p-j)u)$ on this interval. At an
+interior maximum two active indices straddle $p$ or one equals it.
+Interpolate their integral estimates by Holder with weights giving
+$p$. At the left endpoint use an active $j\ge p$ and $e^{pu}\le
+e^{ju}e^{p-j}$, at the right an active $j\le p$ and $e^{pu}\le
+e^{ju}e^{(p-j)U}$. A singleton uses any active index. These yield
+the exponential of the maximum times $C$ and prove \eqref{eq:9}, including
+the flat case $p=j$. Empty intervals are discarded and infinity
+follows from the endpoint construction.
+
+For exact matching, $q\ge2,J\ge2$, on the first interval the result
+is comparable to $u_0^2(u_0+1/J)^{3/p}e^{-Ju_0/p}$,
+$u_0=\min(V,p/J)$. Below $u_0$ bound the increasing factors there,
+above use boundedness of $x^{2+3/p}e^{-x}$ for $x=u/u_0\ge1$.
+On the second take $\max(e^{1-J/p},e^{U(1-J/p)})$.
+Thus at fixed $q$ and growing $M$ the core $1/M$ first loses
+worst-case dominance at $p\asymp\sqrt M$, with order-one tails
+by $p\asymp M$. For growing $q$ the far endpoint introduces
+$p=J$ in the degree power. A group at raw gap $\delta$ requires
+$m/n\lesssim H_*(\operatorname{arcosh}(1+\delta/(2\sqrt q)))$,
+or at exact matching $Ju+3\log(1/\min(1,u+1/J))\le\log(n/m)+O(1)$.
+Equations \eqref{eq:5a},\eqref{eq:6},\eqref{eq:9} are also explicit crossover tests for noisy
+budgets with arbitrary relative parameter growth.
+
+\subsection{Prescribed caps and an exact finite optimization}
+
+For an upper bound $\epsilon$ on strict exterior mass and gap cap
+$\delta$ in $t$, replace $U$ in \eqref{eq:9} by
+$\arcosh(1+\min(\delta,R-1))$ and $H_*$ by
+$\min(\epsilon,H_*)$ for the tail cost. At zero cap the term
+is zero including at infinity. The same proof works because
+the cap is another constant term, and the lower example uses
+a smaller coefficient. Thus a mass cap costs no extra logarithm.
+For equality of both parameters with $0<\delta\le R-1$,
+$0<\epsilon\le c H_*(0)$, the same answer holds up to constants. A larger exact gap is infeasible.
+For the tail witness place a small fixed multiple of the allowed
+mass at the optimizing point, meaning a multiple of
+$\min(\epsilon,H_*(u_*))$. Put an arbitrarily small positive
+part of the remaining mass at the specified endpoint, and put
+the rest just outside the core within the allowed gap. Use the
+separate signed corrections \eqref{eq:8} at the three parameters. By
+continuity of $H_*$ and the small constant, each correction costs
+at most one eighth of the budget and one eighth of the core
+density, taking the endpoint part sufficiently small.
+For a prescribed interior witness perturbation $g-f$,
+use the same corrected law with mass $\epsilon$ and density margin
+at least $f/2$, and add or subtract $(g-f)/2$. Both choices pass
+the tests by leaving half the error budget for them. Their
+clamped CDFs differ by the primitive of $g-f$. On each of the
+lower-witness sets in Section~\ref{sec:witnesses} one absolute discrepancy is at
+least half that primitive in magnitude. Both laws have interior
+density bounded below by $f/4$ and the rank lower argument in
+Section~\ref{sec:intro} applies at interior points (only the reference density
+enters the displacement bound). Summing their two cost integrals
+therefore preserves the lower rate for at least one sign. The
+same reasoning gives discrepancy. This proves the assertion for
+small specified masses. Near the full feasibility boundary the
+following exact optimization avoids assuming slack.
+
+For any finite budgets the exact value, without unspecified
+comparison constants, has a finite variational formula. Use
+$M+1$ ordered nodes $t_i$ in the allowed interval, weights
+$a_i\ge0$ summing to 1, cumulative weights $b_i=\sum_{j\le i}a_j$
+and $b_0=0$. Impose $|\sum_i a_i X_j(t_i)|\le\eta w_j$.
+For any continuous nondecreasing coordinate $v$ of interest let $Q$ be the
+quantile of its reference law. For angles take $v=-\arccos$
+with clamping. The supremum is exactly the supremum of
+\[
+ \left(\sum_i\int_{b_{i-1}}^{b_i}|v(t_i)-Q(u)|^p du\right)^{1/p}. \tag{9a}\label{eq:9a}
+\]
+At infinity take the maximum of the two endpoint errors on
+each \textbf{positive} cell, with one-sided quantile limits. For a
+specified exterior mass or cap and specified maximum positive
+gap use $M+3$ nodes, impose the mass constraint directly and
+require a positive cell at that maximum. This includes equality
+constraints outside the small-mass range. It is a finite
+optimization, not a closed asymptotic simplification at the
+boundary. Infeasible constraints give an empty optimization.
+
+To prove this, partition the support into cells of arbitrarily
+small diameter, separating the two exterior parts from the core.
+On each replace the conditional probability by finitely many
+points of its support with the same moment vector. Indeed the
+barycenter of the continuous vector $(X_1,\ldots,X_M)$ on the
+compact conditional support lies in the relative interior of
+its convex hull. The hull is compact because any finite combination
+with more than $M+1$ points can be shortened by moving weights
+along a nonzero affine dependence until a weight first vanishes.
+Hence the hull is a continuous image of a compact set, and
+approximating integrals by small cells puts the barycenter in
+it. A relative boundary point would have a nonconstant supporting
+linear functional in its affine span (take normalized differences
+to nearest hull points from outside, then a converging subsequence).
+Equality at the average forces that functional constant on the
+support, impossible. Thus any prescribed support point can be
+included with sufficiently small positive weight by extending
+the segment from it through the barycenter. If a cell is open
+at a boundary such as 1, use only support points within the cell.
+Their images are dense in the conditional support image, and
+a relative interior point remains in a small enclosing simplex
+after its vertices are approximated by such convex combinations.
+This follows from continuity of the positive barycentric coordinates
+in an affinely independent simplex in the relative interior.
+At a positive maximum gap the outermost closed-end cell has the
+specified endpoint in its conditional support. The resulting
+finite law is within the coordinate modulus of the mesh in
+$W_\infty$, by pairing inside each cell.
+
+Finally freeze the probability total, the $M$ moments and, if
+required, the exterior mass and the mass at the specified endpoint.
+If more than the stated number of nodes remain there is a nonzero
+linear dependence of these column vectors. Move weights in both
+directions to the first zero. The original law is a convex
+combination of the two new ones. Mixing their couplings to the
+reference bounds its cost to power $p$ by the weighted costs,
+or by their maximum at infinity. Retain a law of no smaller cost
+and repeat. Passing to arbitrarily fine meshes proves \eqref{eq:9a}.
+
+\section{What comparison with discrepancy means}\label{sec:discrepancy}
+
+\begin{theorem}[Discrepancy and quantization]\label{thm:C}
+Let $q\ge2$. On the core, the supremum under discrepancy at most
+$D$ is comparable to the right side of \eqref{eq:10}, with critical orders
+$3/2$ in angle and $3$ in trace. The infimum over $N$ equal weights
+is comparable to the same expression evaluated at $1/N$.
+\end{theorem}
+\begin{proof}
+For laws in a common interval of diameter $D_0$, $W_1\le D_0 D$
+by slicing, and $W_p\le D_0 D^{1/p}$ by bounding the remaining
+power. For $q\ge2$ the \textbf{sharp discrepancy-only} bound on the
+core, for $\gamma=1/3$ in angle or $2/3$ in trace, is
+\[
+ W_p\lesssim D^{\gamma+1/p}+
+ D\left(\int_D^1 u^{-p(1-\gamma)}du\right)^{1/p}.             \tag{10}\label{eq:10}
+\]
+At $D=0$ define the entire bound to be zero by continuity,
+including at infinity. For $D>0$ use the supremum convention
+at infinity, giving order $D^\gamma$. Indeed the quantile is
+sandwiched by the reference quantiles at ranks shifted by $\pm D$
+and clipped at 0 and 1. The reference endpoint depth is comparable
+to $u^\gamma$ at smaller tail rank $u$ and its derivative in
+magnitude to $u^{\gamma-1}$ by Section~\ref{sec:intro} and the inverse derivative.
+Use the depth for $u\le2D$ and integrate the derivative otherwise.
+Conversely shift ranks by $D$ toward one endpoint, clipping the
+excess. This gives discrepancy $D$ and the two lower terms from
+$u\le D$ and $2D\le u\le1/2$ by the same derivative estimates.
+The omitted intervals are absorbed by the first term and the
+middle ranks, or use $D\gtrsim1$ directly. This proves critical
+orders $3/2$ and 3 with $D\log(1/D)^{1/p}$ at equality.
+For fixed $p>1$ these beat the naive transfer at small $D$.
+The uniform and linear rows can further improve \eqref{eq:10}. At $p=1$
+the uniform moment guarantee gains a logarithm over its discrepancy
+guarantee if the cutoff does not mask it. Linear errors improve
+$\sqrt\eta$ to $\eta^{2/3}$. Exact matching and fixed-base
+exponential errors give the same worst order as $D$ throughout.
+Angular high orders can be larger than $D$. No comparison of
+different units is invariant under scaling. In normalized core
+trace $D\lesssim W_\infty$ for $q\ge2$, and in angle for all $q$,
+by bounded density. Moving a mass interval of length $D$ in rank
+onto its interior endpoint gives $W_p\asymp D^{1+1/p}$ for finite
+$p$ in either core metric when the interval is in the middle.
+An exterior atom at fixed gap can saturate the naive power.
+
+A useful finite-spectrum floor for $N$ equal weights and $q\ge2$
+is the right side of \eqref{eq:10} evaluated at argument $1/N$, achieved in order
+by midpoint quantiles. Their actual discrepancy is $1/(2N)$,
+by comparing each jump to its midpoint rank. On each rank cell of length $1/N$ the
+empirical quantile is constant. On cell $j$ from the nearer end,
+the first and last quarters of the reference values are separated
+by at least $c N^{-\gamma}j^{\gamma-1}$ by the derivative bound.
+One quarter has at least half this error. The full range is at
+most the same order by integration, including the first cell.
+For a single cell use the separated outer quarters of the entire
+rank interval, and for two cells apply the endpoint estimate twice.
+Summing the powers and comparing a decreasing sum to its integral
+proves the assertion for all orders. This floor applies also to
+repeated eigenvalues in trace. It can be much smaller than an
+available moment upper bound.
+\end{proof}
+\section{Regular graphs}\label{sec:graphs}
+
+\begin{theorem}[Regular spectra]\label{thm:D}
+For a simple $(q+1)$-regular graph of girth $g$, $q\ge2$, after
+any deletion of trivial eigenvalues the clamped angular and trace
+costs are $O(1/g)$ at every order. The actual normalized trace
+cost lies between $T_p$ and $T_p+C/g$. After complete trimming
+$T_p=0$ precisely for Ramanujan graphs. A single positive gap
+survives at full size at infinity. Trimmed bipartite LPS spectra
+have both costs $O_q(1/\log n)$. For $q,g\to\infty$ the full
+$y$-law approaches the semicircle at rate $O_p(1/g+1/q)$ for fixed
+finite $p$. For uniform simple regular graphs with $q\to\infty$
+and $\log q=o(\log n)$ the almost-sure rate is
+$O_p(\log(2d)/\log n+1/q)$.
+\end{theorem}
+Here Ramanujan means that all nontrivial eigenvalues have modulus
+at most $2\sqrt q$. We prove the deterministic claims first.
+
+\subsection{Identities, deletions and individual rates}
+
+Let $A_G$ be the adjacency matrix of a finite simple $d$-regular
+graph, $d=q+1\ge3$. It is real symmetric and $|\lambda_i|\le d$
+by applying the eigenvector equation at a largest coordinate.
+Equality propagates along edges with equal or opposite signs,
+so each connected component supplies one $+d$ and each bipartite
+component also one $-d$. We call all of these trivial, and explicitly
+say when only one is deleted.
+
+Let $A_j$ count walks without an immediate reversal, with no condition
+between last and first edges. Then
+\[
+\begin{gathered} A_0=I,\quad A_1=A_G,\quad A_2=A_G^2-dI,\\
+ A_j=A_{j-1}A_G-q A_{j-2}\ (j\ge3),\quad
+ A_j=q^{j/2}X_j(A_G/(2\sqrt q)).\end{gathered}
+\]
+To count bad extensions of length $j$ choose a length $j-2$ prefix,
+one of $q$ allowed next edges, then reverse it. For the empty prefix
+there are $d$ choices. The polynomial identity now follows from the
+sine recurrence. For girth $g$ the full spectral probability has
+$\lambda X_j=\operatorname{Tr} A_j/(n q^{j/2})=0$ for $1\le j<g$.
+The first repeated vertex on a closed non-backtracking walk already
+produces a simple cycle of length at least 3. At $g$ the trace equals
+$2g$ times the number of unoriented shortest cycles.
+
+Thus take $M=g-1,\eta=0$ in \eqref{eq:5a}-\eqref{eq:9}. For $q\ge2$ and all orders
+the clamped cost is $O(1/g)$ in angle and normalized trace. If a
+fraction $\tau<1$ consisting of any trivial endpoints is deleted
+and the rest renormalized, the clamped quantiles just restrict to
+an interval of ranks with the original two ends shortened.
+Each rank changes by at most $\tau$. The reference modulus is
+$O(\tau^{1/3})$ in angle by the interval estimate. Since
+$\tau\lesssim q^{-\lfloor(g-1)/2\rfloor}$ by \eqref{eq:7}, this preserves
+the $O(1/g)$ bound. Alternatively the exact deleted moments are
+obtained by subtracting each removed value
+$X_j(\pm R)=(\pm1)^j(1+1/q)q^{j/2}$ for $j\ge1$, divided by $n$, then dividing
+by $1-\tau$. This value follows by counting all non-backtracking
+walks from one vertex. At degree zero $X_0=1$ and the renormalized moment stays one. The exact matching assertion must be used
+before deletion.
+
+For every remaining spectrum the trace lower bound is the larger
+of the quantization floor in Section~\ref{sec:discrepancy} and its actual tail norm,
+up to a constant. The upper bound is $C/g$ plus its actual tail
+norm. For a Ramanujan graph let $\tau_0$ be the initial fraction
+of trivial eigenvalues, so $0\le\tau\le\tau_0$. Counting the remaining
+endpoint ranks gives, for finite orders,
+\[
+ T_p=(R-1)\left(\frac{\tau_0-\tau}{1-\tau}\right)^{1/p}.
+\]
+The norm is zero at every order if no endpoint remains and
+$T_\infty=R-1$ otherwise. Deleting just $+d$ in a connected bipartite
+example leaves $-d$ with weight $1/(n-1)$. In particular full
+$W_\infty$ cannot tend to zero at fixed degree. For fixed $q$ and
+$g\to\infty$ all fixed finite orders are $O_p(1/g)$ even without
+the Ramanujan condition, by \eqref{eq:9}. If there is one nontrivial gap
+$\delta>0$ in raw units, the remaining raw cost is at least
+$\delta n^{-1/p}$. A fraction $\epsilon$ at gaps at least $\delta$
+forces $\delta\epsilon^{1/p}$. A positive fraction at a fixed gap
+is incompatible with growing girth by \eqref{eq:7}. Merely having a positive
+fraction outside with gaps tending to zero is also excluded at
+exact growing girth by \eqref{eq:7} at zero. For a single fixed gap and
+$g\asymp\log n$ at fixed degree the crossover against $1/g$ is
+$p\asymp\log n/\log\log n$. For the arbitrary-graph bound one
+must still allow the other gaps.
+
+\subsection{Examples and the limits of sharpness}
+
+For the bipartite LPS family \cite{LPS} write $q$ for the fixed generator
+prime and $l$ for the auxiliary prime, both 1 modulo 4, with
+$q$ a nonsquare modulo $l$, and $l$ sufficiently large. The
+classical construction gives $n=l(l^2-1)$, degree $q+1$, the
+Ramanujan bound and $g\ge(4/3)\log_q n-O_q(1)$.
+Consequently the upper bound with both trivial eigenvalues removed
+is $O_q(1/\log n)$ simultaneously at all orders, including angle.
+With them included the extra normalized cost is
+$(R-1)(2/n)^{1/p}$, so the rate is two-sided when this dominates.
+The statement does not assign this girth constant to every
+nonbipartite variant.
+
+For an elementary connected non-Ramanujan example take two copies
+of a connected regular graph of order $n_0>4/(d-2\sqrt q)$, delete corresponding
+edges on a cycle, then join the two pairs of loose ends across
+copies. The graph remains connected and regular, and any cycle
+using cross edges has length at least $2(g-1)+2$. For signs
+constant $+1,-1$ on the two halves the adjacency Rayleigh quotient
+is $d-4/n_0$ since the Laplacian energy is 8. The vector is
+orthogonal to constants, giving a nontrivial eigenvalue at least
+this large, strictly above $2\sqrt q$. For $n_0\ge8/(d-2\sqrt q)$
+the gap is at least half the limiting gap $d-2\sqrt q$.
+The size condition matters. Switching two copies of $K_4$ gives
+$3,\sqrt5,1,-1,-1,-1,-1,-\sqrt5$. Indeed the symmetric subspace
+under exchange of copies retains the original adjacency action.
+On the antisymmetric subspace the selected edge changes sign.
+Differences within the selected and unselected pairs give $1,-1$,
+and on pair constants the matrix has rows $(-1,2),(2,1)$.
+
+For removed edges $ab,a'b'$ and replacements $ab',a'b$, put
+$x=e_a-e_{a'}$, $y=e_b-e_{b'}$ in the vertex basis. The update
+$-(xy^T+yx^T)$ has one positive and one negative direction,
+as seen on $x-y,x+y$, and vanishes on their orthogonal complement.
+Intersecting the new upper spectral subspace with the nonpositive
+subspace of the update loses at most one dimension and leaves
+the old quadratic form strictly above the threshold on unit vectors.
+Its dimension cannot exceed the old upper count by orthogonality
+to the complementary spectral subspace. Negation gives the lower
+count as well. For a Ramanujan base each outer count therefore
+grows from at most two to at most three. For fixed degree and large
+$n_0$ the trimmed tail
+order is $n_0^{-1/p}$ uniformly in $p$. This works with the LPS
+base. A disjoint union repeats the base empirical measure exactly.
+Calling every extra $+d$ in such a union a nontrivial outlier
+would depend on the deletion convention. A union of cliques
+$K_{d+1}$ has weights $1/(d+1),d/(d+1)$ at $d,-1$ by diagonalizing
+the all-ones matrix. Its girth is only 3.
+
+There is no individual $\gtrsim1/g$ lower bound even for the class
+of all regular graphs with precisely specified girth at fixed
+finite order. Take a fixed graph of that girth and dilute it among
+arbitrarily many vertices of graphs of much larger girth at the
+same degree (for example use two members of a fixed LPS family).
+Mix couplings with $\mu$ to see that the cost can be arbitrarily
+small. Trimming all trivial endpoints gives the same dilution
+argument even at infinity for the core \textbf{if} the reference CDF
+modulus is used, since the mixture differs from the better CDF by at
+most the vanishing mixture weight, so use \eqref{eq:10}. No matching
+worst-case graph lower bound for the core $1/g$ or for the whole
+intermediate range of \eqref{eq:9} is proved here. Realizability of the
+measure witnesses as graph spectra is a separate question.
+
+\subsection{Short cycles and growing degree}
+
+If $C_j=\operatorname{Tr}A_j$, insert $C_j/(nq^{j/2})$ directly
+in the budgets. For example $C_j\le n a q^j$ gives the exponential
+row with $\beta=(\log q)/2$ and $\eta=a$. If only ordinary simple
+cycle counts $c_i$ are known, a vertex starting a closed walk
+of length $j$ is within $j$ of a cycle of length $\le j$. Thus
+the number $B_j$ of such possible vertices is bounded by
+\[
+ \min(n,(1+d(q^j-1)/(q-1))\sum_{i=3}^j i c_i),
+ \qquad C_j\le B_j d q^{j-1}.
+\]
+The ball count follows by exposing at most $q$ children after the
+first step. Using only simple cycles as the trace for all lengths
+would miss repetitions and tails.
+
+Let $\mu_\infty$ be the semicircle in $y$ (angle density
+$2\sin^2\theta/\pi$). The KM distance to it is $\asymp q^{-1}$
+in either normalized metric uniformly in $p$. The density ratio
+is $1+O(1/q)$ by Section~\ref{sec:intro}, hence the CDF difference is
+$O(r^3/q)$ by integrating from the nearer end. The rank estimate
+gives angle displacement $O(r/q)$ and cosine is Lipschitz.
+For the lower bound $\int y^2\,d\mu=1+1/q$ while the semicircle
+has second moment 1, and $y^2$ is Lipschitz in both coordinates.
+Thus add $O(1/q)$ to the previous normalized upper bounds. For
+$q,g\to\infty$ the full $y$ law has fixed finite order rate
+$O_p(1/g+1/q)$ by \eqref{eq:9} once $J>2p$. With arbitrary short cycles
+a growing degree alone does not suffice, as the cliques show.
+
+Here is also an elementary almost-sure rate in the uniform simple
+regular model. Suppose $q=q_n\to\infty$, $\log q=o(\log n)$ and
+admissible sizes. Put $M=\lfloor\log n/(100\log(2d))\rfloor$.
+Almost surely for all large $n$, at most $\sqrt n$ vertices lie
+within $M$ of some cycle of length at most $M$. To prove this,
+condition on at most $4M$ required distinct edges with a nonempty
+class of graphs. The probability of any further specified edge
+$xy$ is at most $2d/n$ for large $n$. From a graph containing it
+choose an oriented edge $uv$, remove $xy,uv$ and add $xu,yv$.
+Exclude required edges, overlapping vertices and existing new edges.
+Of $nd$ choices at most $8M+4d+2d^2+2$ are lost, leaving $nd/2$.
+In reverse at most $d^2$ choices of neighbors specify the switch.
+Double counting proves the assertion, including impossible events.
+The expected number of ordered quadruples of vertex-disjoint simple
+cycles of lengths at most $M$ is therefore bounded by
+$(\sum_{j=3}^M (2d)^j)^4=O(n^{.04})$ by listing ordered vertices.
+If the asserted bad set is too large, a maximal vertex-disjoint
+collection of short cycles covers it within distance $2M$, since
+every other short cycle meets a chosen one. Each covers at most
+$C M d^{2M}$ vertices. Thus at least $n^{.46}$ disjoint cycles
+would exist for large $n$, producing $\gtrsim n^{1.84}$ quadruples.
+The failure probabilities are summable by Markov's inequality.
+The union bound over all indices after $n$ now tends to zero.
+
+On this event the first $M$ moments are bounded by
+$2n^{-1/2}q^{j/2}\le 2n^{-.495}$. Apply the uniform row. On
+$0\le u\le U$ the last even term of \eqref{eq:6} gives
+$H_*\lesssim e^{-Ju}$, so for fixed $p$ the tail is $O_p(M^{-2})$
+by \eqref{eq:9} when $J\ge2p$. The resulting almost-sure full-spectrum
+rate in $y$ is
+\[
+ W_p(\lambda_y,\mu_\infty)=O_p(\log(2d)/\log n+1/q).
+\]
+The event is the same for every fixed finite order. This statement
+does not assert a matching random-matrix lower rate.
+
+\section{Exact arithmetic formula and consequences}\label{sec:arithmetic}
+
+\begin{theorem}[Good Hecke spectra]\label{thm:E}
+Let $S$ be the full cusp space $S_k(\Gamma_0(N),\chi)$ or its
+newspace, for even $k\ge2$, any level $N$ and even character
+$\chi$ of conductor $F$. For a prime $\ell\nmid N$ and
+$\xi^2=\chi(\ell)$ take the eigenvalues of
+$\xi^{-1}\ell^{-(k-1)/2}T_\ell$ with multiplicity.
+If $D_S=\dim S>0$, their empirical law in $y$, compared with KM
+at $q=\ell$, satisfies
+\[
+ \max(D,W_p^y,W_p^{\mathrm{ang}})\lesssim
+ \min(1,\log\ell/\log(kN)),\qquad 1\le p\le\infty .
+\]
+If $v_2(N)=v_2(F)+1$ and $v_2(F)\ge2$, the newspace is zero.
+No spectral probability is assigned to an empty space.
+\end{theorem}
+
+We use the Eichler--Selberg formula in the following normalization.
+Compare \cite[Theorem 4 of the preprint]{ST} for $k>2$.
+The correction \cite{STcorr} concerns Theorem 3 and typographical
+errors. Section~\ref{sec:derivation} gives an independent proof including $k=2$.
+
+Write $\ell$ for the Hecke prime and retain $p$ for transport.
+Take $k\ge2$ even, $N\ge1$, $m\ge1$, $(m,N)=1$. We first give the formula
+for a character $\chi\bmod N$ with $\chi(-1)=1$ and conductor $F$,
+including the trivial character ($F=1$). Here $\Gamma_0(N)$ consists of the matrices in $\mathrm{SL}_2(\mathbb Z)$
+with lower left entry divisible by $N$. The trace is on cusp forms
+transforming by $\chi(d)$ under $\Gamma_0(N)$. Write
+$\psi(N)=N\prod_{r\mid N,\ r\ {\mathrm{prime}}}(1+1/r)$, $\varphi$ for
+Euler's function, $\tau$ for divisor count. Put
+$P_0=1,P_1=t,P_j=tP_{j-1}-mP_{j-2}$. For negative discriminants
+$D\equiv0,1\bmod4$, $h_w(D)$ counts primitive positive definite
+integral binary quadratic forms up to proper equivalence weighted
+by the reciprocal of the stabilizer size in $\mathrm{PSL}_2(\mathbb Z)$.
+In particular the weights at $-3,-4$ are $1/3,1/2$. Set
+\[
+ B_N(t,f,m)=\frac{\psi(N)}{\psi(N/g)}
+ \sum_{\substack{x\bmod N\\ x^2-tx+m\equiv0\bmod Ng}}\chi(x),
+ \qquad g=(N,f).
+\]
+Here $f^2\mid t^2-4m$ and $(t^2-4m)/f^2$ must be a discriminant.
+The lift convention and its independence are proved below.
+The unnormalized trace is
+\[
+\begin{aligned}
+ \mathcal{T}_{k,N,\chi}(m)={}&
+ \mathrm{1}_{m=\square}\chi(\sqrt m)\frac{k-1}{12}\psi(N)m^{k/2-1}\\
+ &-\tfrac12\sum_{t^2<4m}P_{k-2}(t,m)
+ \sum_f h_w((t^2-4m)/f^2) B_N(t,f,m)\\
+ &-\sum_{a d=m,\ a\le d}' a^{k-1}
+   \sum_{\substack{c\mid N\\ h_c=(c,N/c)\mid(d-a,N/F)}}
+                      \varphi(h_c)\chi(y_c)\\
+ &+\mathrm{1}_{k=2,\chi=1}\sum_{a\mid m}a .                       
+\end{aligned}\tag{11}\label{eq:11}
+\]
+The prime gives half weight at equality and
+$y_c=a\bmod c,\ y_c=d\bmod N/c$, unique modulo $N/h_c$.
+At level one the inner elliptic sum is the Hurwitz number
+$H(4m-t^2)$ including imprimitive forms. The square main term
+and half-weight equal-divisor term are different. For $m=\ell^j$
+both occur only for even $j$. At $m=1$ \eqref{eq:11} is the dimension.
+Section~\ref{sec:derivation} derives \eqref{eq:11}, including its conventions.
+
+\subsection{Oldforms for arbitrary level}\label{sec:oldforms}
+
+For trivial character the exact new trace is
+\[
+ \mathcal{T}^{\mathrm{new}}_{k,N}(m)=\sum_{L\mid N}(\mu_{\mathrm{ar}}*\mu_{\mathrm{ar}})(N/L)
+                         \mathcal{T}_{k,L,1}(m),                \tag{12}\label{eq:12}
+\]
+where $\mu_{\mathrm{ar}}$ is arithmetic Mobius and $*$ divisor convolution.
+The local coefficients are $1,-2,1,0,\ldots$. Here is a direct
+subspace proof, so no multiplicity-one theorem is required.
+
+Use the weight slash action with factor $\det(B)^{k/2}(cz+d)^{-k}$.
+All pullbacks preserve the Petersson inner product normalized by
+hyperbolic area. A substitution proves this on any common finite
+cover. At a prime $r^e\Vert N$ the two old images are forms from
+level $N/r$ and those forms slashed by $D_r=\operatorname{diag}(r,1)$.
+At level $N$ these are invariants under the two supergroups
+$\Gamma_0(N/r)$ and $D_r^{-1}\Gamma_0(N/r)D_r$ respectively.
+Cusp conditions descend since a change of cusp widths only rescales
+Fourier parameters. The good Hecke operators commute with both
+inclusions. Indeed the Fourier formula in Section~\ref{sec:spectral} commutes
+with $z\mapsto rz$ because $(r,m)=1$, so the divisors common to
+$m$ and $rs$ are exactly those common to $m$ and $s$.
+
+\smallskip
+\noindent\textit{Adjoints and restriction.}
+For every good $m$ we have the Petersson identity
+\[
+ T_m^*=\overline{\chi(m)}\,T_m .
+\]
+To see this, write the summand of a determinant-$m$ matrix
+$B=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$
+as $m^{k/2-1}\chi(a)$ times slash by $B$.
+For each double coset unfold the pairing from the base group
+$\Gamma=\Gamma_0(N)$ to $\Gamma\cap B^{-1}\Gamma B$.
+Its domain is tiled by the translates indexed by the left cosets
+of this intersection in $\Gamma$, precisely the sheets in the sum.
+Changing variables to $Bz$ exchanges the projections and gives
+the domain for $\Gamma\cap B\Gamma B^{-1}$.
+Hyperbolic area is invariant, and
+$\Im(Bz)=m\Im z/|cz+d|^2$ transports the weight metric, so that
+the reverse slash is by $\operatorname{adj}(B)$, positive scalar
+matrices acting trivially. Its upper left entry is $d$ and its
+lower left is still divisible by $N$. The reversed scalar uses
+$\overline{\chi(a)}=\overline{\chi(m)}\chi(d)$ since
+$ad\equiv m\pmod N$. Folding back and summing proves the identity,
+also for the induced characters at lower levels. Cuspidality
+ensures convergence, and Section~\ref{sec:derivation} verifies preservation at the
+cusps. Consequently both old images are invariant under the
+operator and its adjoint. Their orthogonal projections commute with
+$T_m$, and their joint orthogonal complement is invariant. This
+justifies restriction at every step without multiplicity one.
+
+We give the group details used to intersect the images. To prove surjectivity of reduction from
+$\mathrm{SL}_2(\mathbb Z)$ to $\mathrm{SL}_2(\mathbb Z/s)$, recall that
+over each prime power one entry of a primitive column is a unit.
+Elementary row operations reduce that column to $(1,0)$, since a
+diagonal $(u,u^{-1})$ is the product of the three shears with
+alternating upper/lower entries $u,-1/u,u$ and the inverse of the
+same product with $u=1$. The last upper entry is then cleared.
+Combine the shear parameters by CRT and lift them to integers.
+For $N=r^e R_0$ with $e\ge2$, conjugate both supergroups by $D_r$.
+The first now has upper right divisible by $r$ and lower left by
+$r^{e-2}R_0$, the second is $\Gamma_0(r^{e-1}R_0)$. Together they
+generate $\Gamma_0(r^{e-2}R_0)$. Reduce modulo $r^e R_0$.
+At $r$ the second contains all upper shears and diagonals, the
+first all allowed lower shears, sufficient by elimination (if
+$e=2$ interchange the two rows with the shear product when needed).
+At other primes the images are the same upper triangular groups.
+The principal kernel belongs to the second group. Thus the
+intersection is exactly level $N/r^2$ slashed by $D_r$.
+
+For $e=1$ let $K=\Gamma_0(R_0)$. The group generated by $K$ and
+$D_r^{-1}KD_r$ contains $\operatorname{diag}(r,1/r)$. Indeed the
+second contains $r^{-1}B$ with
+$B=\left(\begin{smallmatrix}r&1\\r^2R_0&r(1+R_0)\end{smallmatrix}\right)$.
+This integral primitive matrix of determinant $r^2$ lies in
+$K\operatorname{diag}(r^2,1)K$. To see it, move its unit entry to
+the bottom right by signed row and column swaps, then clear the
+other entries of that row and column, giving $B=U D V$ with
+$U,V\in{\mathrm{SL}}_2(\mathbb Z), D=\operatorname{diag}(r^2,1)$.
+Choose $S\equiv I\bmod r^2$ and $S\equiv V\bmod R_0$ in
+$\mathrm{SL}_2(\mathbb Z)$ by the reduction argument. Then
+$U D S D^{-1}$ and $S^{-1}V$ are integral and upper triangular
+modulo $R_0$, since $B$ is. Conjugating translations by powers
+of the diagonal now gives arbitrarily small periods, so an
+invariant holomorphic cusp form is zero.
+
+For clarity about several primes, the projections onto these
+invariant spaces are averages of slash actions over left cosets
+of the current group in the supergroup. The averaging formula
+follows by unfolding a fundamental domain against an invariant
+form. At distinct primes the projections commute and restrict
+to the corresponding projections at the other lowered levels.
+Here is the coset verification. For an inclusion at $r$, choose
+representatives equal to $I$ modulo arbitrarily high powers of
+all other level primes, using CRT on the integral group before
+the possible $D_r$ conjugation. Left cosets are determined just
+at $r$. Compare by forming the quotient of two representatives,
+requiring integral entries and lower left divisible by $r^e$
+there. All other primes already satisfy the current conditions.
+Here congruence of a rational entry with denominator prime to a
+prime $s$ uses inversion modulo the required power of $s$.
+Interchanging two representatives at $r,s$ changes their product
+by a matrix in $\Gamma_0(N)$. At $r$ the $s$ representative is
+identity modulo $r^{e+2}$, and conjugating loses at most two
+powers from denominators. At $s$ use the opposite computation.
+Elsewhere both matrices satisfy the level condition. The same
+$r$ representatives work if the $s$ exponent is lowered or if
+the $s$ group is conjugated by $D_s$ or its inverse. Impose
+identity to the same extra precision at $s$, and at $r$ conjugation
+by a diagonal unit preserves the triangular conditions and
+permutes the complete coset list. This proves the restriction claim.
+
+We define the newspace as the orthogonal complement of the sum
+of all the indicated old images over level primes.
+The orthogonal complement of the two old images at one prime is
+the joint kernel of those two projections. All other prime
+projections preserve that kernel. Trace subtraction in the sum
+of two images adds back their intersection, giving the three
+local coefficients above, also after imposing newness at any
+other primes by the restriction claim. Iteration proves \eqref{eq:12}.
+Inverting gives old multiplicity $\tau(N/L)$, since
+$\mu_{\mathrm{ar}}*1$ is the unit by expanding the product over distinct
+prime divisors. This proves \eqref{eq:12} for trivial character.
+
+\subsubsection{Character refinement and a vanishing case}
+
+The same argument extends \eqref{eq:12} to fixed primitive character of
+conductor $F$, using its induced character at every level $L$
+and restricting the sum to $F\mid L\mid N$. Here are the
+additional intersection details. At $r^e\Vert N$ put
+$c=v_r(F)$. There are no lower images if $e=c$.
+When $e>c$ the old images are the eigenspaces of the two
+supergroups with multiplier $\chi(d)$, where $d$ is their lower
+right entry (unchanged under diagonal conjugation). Replace
+averages by averages weighted by the inverse character.
+The coset argument above works because the chosen representatives
+can be identity to arbitrarily high precision at the other primes.
+The commutator at distinct primes then has lower right congruent
+to 1 modulo $F$, and diagonal conjugation does not change that
+entry. If $e\ge c+2$ the generated group after conjugation
+supports the same character, so the intersection proof is
+unchanged. At $e=1,c=0$ the two groups act by scalars on any
+common eigenvector, so the diagonal word acts by a scalar there.
+Its conjugates of translations act trivially, giving the same
+small-period contradiction.
+
+If $e=c+1$, $c>0$, the intersection must be zero. For $c=1$
+conjugate the groups as in Section~\ref{sec:oldforms}. At $r$ modulo $r$ they
+supply both upper and lower unipotents acting trivially, choosing
+identity at the other level primes. Their products give every
+diagonal unit modulo $r$ by the shear calculation. A lift of
+such a word is in the upper triangular group at $r$ and has
+trivial other level residues. Choose the diagonal so its lower
+unit has nontrivial local character, contradicting invariance.
+For $c\ge2$ put $a=r^c R_0$, $b=1/r$ and take the lower shear
+$X$ of entry $a$ and upper shear $Y$ of entry $b$ in the two
+original supergroups. Both should act trivially on an intersection.
+But
+\[
+ XYX^{-1}Y^{-1}=
+ \begin{pmatrix}1-ab&ab^2\\-a^2 b&1+ab+a^2 b^2\end{pmatrix}
+ \in\Gamma_0(N)
+\]
+has lower right $1+r^{c-1}R_0\bmod r^c$, a generator of the
+last reduction kernel on which the character is nontrivial by
+primitivity, and lower right 1 at the other conductor factors.
+This proves the restricted convolution.
+
+At $r=2,e=c+1,c>0$ necessarily $c\ge2$. In this case the two
+old images already span the whole space. Indeed each supergroup
+has index two over the current group by the two successive
+triangular congruences (equivalently by the psi ratio). The
+current group is therefore normal in each and its character
+extends to both. The actions of $X,Y$ above are involutions on
+the current character space since their squares have lower
+right 1 and belong to the current group. They represent the
+nonidentity cosets and anticommute by the displayed commutator,
+whose character is now $-1$. Each has equal positive and negative
+eigenspace dimensions since the other exchanges them. Their
+positive eigenspaces, the old images, have zero intersection
+and exhaust the dimension. This exceptional newspace is empty.
+
+In \eqref{eq:13} use the restricted convolution for $\Psi$ as well.
+At $c>0$ the local factor at $e=c$ is $\psi(r^e)$, at $e=c+1$
+it is $(r-2)\psi(r^c)$, and for $e\ge c+2$ it is the ordinary
+second difference of $\psi$. Outside the empty case these factors
+are at least $r^e/(e+1)^2$, directly from the product formula.
+Thus \eqref{eq:13}-\eqref{eq:14} apply to nonempty character newspaces too.
+
+\subsection{A uniform, deliberately coarse trace estimate}
+
+Let $S$ be the full space with the above character, or its
+newspace, with the restricted convolution just proved. Set $\Psi=\psi(N)$ or
+$(\mu_{\mathrm{ar}}*\mu_{\mathrm{ar}}*\psi_F)(N)$ respectively, where
+$\psi_F(L)=\mathrm{1}_{F\mid L}\psi(L)$. Put
+$D_S=\dim S$. Uniformly for $(m,N)=1$,
+\[
+ \left|m^{-(k-1)/2}\mathcal{T}_S(m)
+ -\mathrm{1}_{m=\square}\chi(\sqrt m)m^{-1/2}(k-1)\Psi/12\right|
+ \le C m^3\sqrt N\,\tau(N)^3 .                               \tag{13}\label{eq:13}
+\]
+Here are elementary bounds sufficient for this exponent. Choose a
+shortest primitive vector of a positive definite form as first
+basis vector, complete it by Bezout and translate the second vector
+to obtain $|B|\le A\le C'$ for coefficients $[A,B,C']$. Then
+$3A^2\le |D|$ and $C'$ is determined, giving $h_w(D)\le |D|$ since
+$\sum_{A=1}^B(2A+1)=B^2+2B\le3B^2$ at
+$B=\lfloor\sqrt{|D|/3}\rfloor$.
+Thus the sum over $f$ without local factors is $\le 8m$ by
+$\sum f^{-2}\le2$. For a fixed root $x_0$ modulo $N$, every other
+root satisfies $N\mid(x-x_0)(x+x_0-t)$. Assign a divisor $c\mid N$
+to the first factor and $N/c$ to the second. There are at most
+$(c,N/c)\le\sqrt N$ solutions per assignment. The psi ratio is
+$\le g^2\le4m$ by its product formula. The normalized $P_{k-2}$
+has magnitude at most $2/\sqrt{4m-t^2}\le2$ by subtracting the
+two conjugate powers and dividing by the root difference.
+There are at most $4\sqrt m+1$ traces $t$. The normalized cusp
+term is bounded by $\tau(m)\tau(N)\sqrt N$, the last term by
+$m\tau(m)$. This proves the full estimate with $\tau(N)$.
+In \eqref{eq:12} the sum of absolute weights is at most $\tau(N)^2$
+by expanding the convolution. This gives \eqref{eq:13} with $C=162$.
+Indeed, use $5\sqrt m$ possible traces, the factor $1/2$ in \eqref{eq:11}, and
+$\tau(m)\le m$. The elliptic part costs at most $160m^{5/2}$
+times the level factor and the other two parts at most $2m^2$
+times it. This numerical constant belongs to the present crude
+estimate.
+
+For trivial character the new local factors at $r^e$ are $r-1$ for $e=1$,
+$r^2-r-1$ for $e=2$, and $r^e(1+1/r)(1-1/r)^2$ thereafter.
+Each is at least $r^e/(e+1)^2$, so $\Psi\ge N/\tau(N)^2$.
+For every $\epsilon>0$, $\tau(N)\le C_\epsilon N^\epsilon$.
+Use $e+1\le2^e\le r^{e\epsilon}$ at large primes and the finite
+product of suprema $(e+1)/r^{e\epsilon}$ at the other primes.
+By \eqref{eq:13} at 1, $D_S\asymp(k-1)\Psi$ for sufficiently large $kN$.
+Exclude empty spaces rather than normalizing by zero.
+
+\subsection{From traces to spectral probabilities}\label{sec:spectral}
+
+At good primes let $\xi^2=\chi(\ell)$, $|\xi|=1$, choosing 1
+for trivial character. Use $y=\xi^{-1}\ell^{-(k-1)/2}a_\ell$
+and $t=y/2$. The classical Ramanujan-Petersson theorem for holomorphic
+eigenforms gives $y\in[-2,2]$ with these conventions.
+For the primitive root statement see Deligne
+\cite[Theorem 8.2, p.~302]{Deligne}. For full spaces with character
+we use Serre \cite[Section 5.3, (64)--(65) and the sentence following (65)]{Serre}.
+The reducing subspace argument above transfers support to the
+newspace, without assuming that each eigenvector has a nonzero
+first Fourier coefficient.
+Equivalently the two local roots divided by $\xi\ell^{(k-1)/2}$
+have modulus 1 and product 1. The good operator on a Fourier series
+with coefficients $c_s$ has coefficient
+$\sum_{h\mid(m,s)}\chi(h)h^{k-1}c_{ms/h^2}$ at $s$. Insert the
+upper triangular representatives in Section~\ref{sec:derivation} and sum the roots
+of unity. In particular multiplying the prime-power divisor sum
+by the prime operator gives, for $j\ge1$,
+$T_\ell T_{\ell^j}=T_{\ell^{j+1}}+\chi(\ell)\ell^{k-1}T_{\ell^{j-1}}$.
+Indeed at $v_\ell(s)=v$ the two sums have exponent intervals
+$[0,\min(j,v+1)]$ and $[1,\min(j+1,v)]$ (the latter empty at
+$v=0$), and the right side interchanges their upper ends.
+Thus $\xi^{-j}\ell^{-j(k-1)/2}T_{\ell^j}$ is $U_j$ of the normalized
+half-trace operator. Taking traces counts eigenvalues with algebraic
+multiplicity and requires no choice of eigenbasis.
+
+Let $\lambda_S$ be this empirical law in $t$. Dividing \eqref{eq:13} by
+$D_S$ and subtracting the dimension error times the main moment gives
+\[
+ |\lambda_S U_j-\mathrm{1}_{2\mid j}\ell^{-j/2}|
+ \le C\ell^{3j}\sqrt N\,\tau(N)^3/D_S .
+\]
+The character phase cancels at even indices. The constant here can
+be taken to be $324$, allowing $162$ each for the trace and the
+dimension correction. We have
+$X_0=U_0=1$ exactly and $X_1=U_1$ directly. Only for $j\ge2$ subtract
+$\ell^{-1}$ times the estimate two indices earlier, using exact
+degree zero, to obtain the exponential $X_j$ budget with prefactor at most
+$648\sqrt N\,\tau(N)^3/D_S$ and weight $\ell^{3j}$. For large $kN$
+the prefactor is $\lesssim\tau(N)^5/((k-1)\sqrt N)
+\lesssim (kN)^{-1/4}$. Section~\ref{sec:rates} now gives, for every nonempty
+space above and every $1\le p\le\infty$,
+\[
+ \max(D,W_p^{\mathrm{ang}},W_p^{y})
+ \le C\min(1,\log\ell/\log(kN)).                             \tag{14}\label{eq:14}
+\]
+Bounded exceptional $kN$ are covered by diameter with a larger
+absolute constant. In the original KM units multiply the $y$
+bound by $\sqrt\ell$. For $\ell\to\infty$ add $O(1/\ell)$ in
+normalized metrics to compare to the semicircle. This yields
+convergence when $\log\ell=o(\log(kN))$. It does not assert a
+horizontal Sato-Tate theorem for a fixed form. Without the phase
+choice a nonreal nebentypus need not give a real spectral law.
+Formula \eqref{eq:11} changes with the character. The full-space bound
+survives the rotation. For newforms the conductor restriction and the empty
+case in Section~\ref{sec:oldforms} are essential.
+
+The rate \eqref{eq:14} is sharp for the enclosing all-frequency exponential
+moment class with prefactor a fixed negative power of $kN$ by
+Section~\ref{sec:witnesses}. For actual forms the lower guarantee here is the floor
+of Section~\ref{sec:discrepancy} with $N$ there replaced by $D_S$. Matching the
+logarithmic upper rate for actual Hecke spectra remains open in
+this argument. The guaranteed order equals the full-space
+Kolmogorov upper order. It improves naive transfer for $p>1$,
+including infinity, without proving that the actual costs are
+smaller than the actual discrepancies.
+
+\section{Derivation of the trace formula}\label{sec:derivation}
+
+This section supplies details behind \eqref{eq:11}. We use ordinary complex
+analysis (Cauchy's formula, residues and integration by parts), finite
+dimensional linear algebra and elementary Hilbert space arguments.
+We give the index and correspondence calculations because an incorrect
+choice of cusp bundle changes both the sign and the weight-two term.
+The only deep support input in Section~\ref{sec:arithmetic} is the classical holomorphic
+Ramanujan-Petersson theorem. The infinite LPS family theorem in
+Section~\ref{sec:graphs} is a separate classical input.
+
+\subsection{The analytic calculation on a compact curve}
+
+Write $K_X$ for the bundle of holomorphic differentials on a compact
+connected complex curve $X$. A line bundle $L$ is specified by
+nonvanishing holomorphic changes of local frame. Write $h(L)$ for
+the dimension of its holomorphic sections. We record the elementary
+principal-parts argument in enough detail to specify the analytic
+solvability used below.
+
+Smooth principal parts cut off in disjoint coordinate discs give a
+meromorphic section with exactly those principal parts after a smooth
+correction if and only if their products with all holomorphic
+sections of $K_X/L=K_X\otimes L^{-1}$ have zero total residue.
+Here is a proof. Give the surface and bundle smooth positive
+metrics by patching finitely many local ones with smooth bumps
+divided by their positive sum. For sections use the norm of the
+function and its first derivatives in $L^2$ in a finite such
+partition, and complete smooth sections in that norm. Denote the
+resulting first-order norm by $\|\cdot\|_1$ in this paragraph.
+For a compactly supported scalar piece in a chart,
+$4\int|\partial_{\bar z}v|^2=\int(|v_x|^2+|v_y|^2)$
+by integration by parts on the cross terms. Differentiating the
+partition hence gives
+$\|s\|_1\le C(\|\bar\partial s\|_2+\|s\|_2)$.
+The unit ball for this first-order norm is relatively compact in
+$L^2$. On each chart extend cutoff pieces by zero to a square
+and replace by averages on squares of side $a$. The squared
+error is $\le C a^2\int|\nabla v|^2$ by first averaging in $x$
+then $y$, using the fundamental theorem of calculus and Cauchy-Schwarz
+on each segment. Finite-dimensional bounded sets admit finite nets.
+Letting $a$ decrease proves compactness.
+
+A weakly holomorphic $L^2$ function is holomorphic. Smooth it by
+local convolution, obtaining holomorphic functions on smaller discs
+which converge in $L^2$ and hence locally uniformly by the disc
+mean value bound. Local solutions with smooth right hand side are
+smooth by subtracting the Cauchy transform
+$\pi^{-1}\int g(w)/(z-w)\,d{\mathrm{area}}(w)$ of a cutoff of the
+right hand side. This transform differentiates by translating $g$,
+and its $\bar\partial$ equals the cutoff function by integration
+on the complement of a small disc and passage to its boundary.
+Compactness and the estimate imply the kernel is finite dimensional
+(an infinite orthonormal sequence is impossible) and on its
+$L^2$ orthogonal complement $\|s\|_1\le C\|\bar\partial s\|_2$.
+Otherwise a unit sequence with right hand sides tending to zero
+has an $L^2$ convergent subsequence, then converges in the first
+norm to a kernel vector in its complement. Thus the range is
+closed by applying this inequality to differences. Its annihilator
+under integration of the product with a dual differential consists
+exactly of weakly holomorphic dual differentials, by testing in
+charts and integrating by parts. The metric identifies this pairing
+with the $L^2$ inner product after conjugation. Orthogonality to
+the annihilator therefore suffices for solvability (the nearest
+point in a closed subspace exists by the parallelogram identity
+applied to a minimizing sequence). Apply this to the smooth
+$\bar\partial$ of the cutoffs away from their poles. The pairing
+is a common nonzero constant times the residue sum by the boundary
+integral, proving the assertion. The solution orthogonal to the
+kernel depends linearly and continuously on the smooth data in
+the first norm, and locally in uniform norm by the same Cauchy
+transform and mean value bound.
+
+For an allowed extra simple pole at $P$ write $L(P)$. The dimension
+gain is one exactly when all dual differentials vanish at $P$,
+by the proved criterion. Otherwise the dual space loses one
+dimension on requiring a zero there. Thus
+$I(L)=h(L)-h(K_X/L)$ increases by one in either case. Repeated
+poles produce a nonzero meromorphic section because the dual
+dimension is finite. In the frame of such a section holomorphic
+sections are functions allowed poles at its zeros and required
+zeros at its poles. Consequently $I(L)=I(1)+\deg L$, where the
+degree is the sum of zero orders less pole orders (independent
+of section by integrating the logarithmic derivative of a ratio).
+Since $I(K_X)=-I(1)$, $I(L)=\deg L-\deg K_X/2$. This derives the
+needed index formula.
+
+We use a kernel with first variable $z$ in $L$ and second variable
+$w$ in $K_X/L$. Suppose either the dual has no sections, or
+$L=K_X$. For the finite correspondences below discard identity
+components first, counting their scalar traces separately.
+The remaining coincidences are finite by isolation and compactness.
+In the canonical case choose an ordinary auxiliary point $P_0$
+outside the coincidence values, cusps and branch values of either
+map. Choose $h(L)$ distinct ordinary evaluation points $P_i$ away
+from these same sets and also from $P_0$ and
+$\alpha(\beta^{-1}(P_0))$ when applicable,
+and frames giving independent evaluations. Choose successively
+where a surviving nonzero section does not vanish, avoiding any
+prescribed finite set. Write $s_i$ for the sections interpolating
+the coordinate vectors. Initially take generic $w$ away from these
+points. As a function of $z$ choose the unique
+meromorphic kernel $C(z,w)$ vanishing at every $P_i$ with diagonal
+principal part
+\[
+ \frac{e(z)}{e(w)}\frac{dw}{z-w}
+\]
+in a frame $e$. For $L=K_X$ add a pole in $z$ at an auxiliary
+point $P_0$ of residue $-1$ in the canonical identification
+$K_X/L=1$. Existence follows from the criterion, uniqueness by
+interpolation. The kernel is meromorphic in both variables. At exceptional $w$ we use meromorphic continuation.
+Locally vary $w$ in a smaller disc and cut off the displayed pole
+with a fixed function equal to 1 there. The smooth right hand
+side on the cutoff annulus is holomorphic in $w$ with uniformly
+convergent local power series in every smooth norm. Solve termwise
+by the continuous linear correction above, then subtract the
+interpolation values. If $w$ passes $P_0$ use the sum of the two
+principal parts in the same disc. Thus the only extra poles in
+$w$ occur at $P_i$ with residue $+s_i(z)$ in the chosen frame,
+from the subtraction of $1/(P_i-w)$. These local constructions
+agree by uniqueness, since the pole coefficient is invariant
+under frame and coordinate changes.
+
+For a correspondence with finite maps $\alpha,\beta:Y\to X$ and
+meromorphic multiplier $B:L_{\beta}\to L_{\alpha}$, suppose the
+sheet sum preserves holomorphic sections. The operator sums
+$B s(\beta)$ over the sheets above $w=\alpha$. Apply the residue
+theorem on $Y$ to $B C(\beta,\alpha)$, pulling back the differential
+in $\alpha$. The residues above the generic $P_i$ sum to the trace
+by interpolation. Hence every other residue enters with a minus
+sign. At an ordinary simple fixed point the contribution is
+$B/(1-d\beta/d\alpha)$. In weight two, when $B$ is differential
+pullback times a constant, a sheet over $\beta=P_0$ contributes
+that constant by the auxiliary residue. We compute the cusp
+residues explicitly below. These uses of the residue theorem
+follow by deleting small discs and integrating the closed
+differential around the boundary. An identity component must
+instead be counted by its scalar times $h(L)$.
+
+\subsection{The cover and its degree}\label{sec:cover}
+
+Work projectively since weights are even. Write
+$\Gamma=\Gamma_0(N)$ and take $H$ the image of the principal
+group modulo $L_0$, a multiple of $N$ at least 5 prime to $m$.
+Let $G=\Gamma/H$ and $I=[{\mathrm{PSL}}_2(\mathbb Z):H]$.
+The action of $H$ on the upper half plane is free since an integral
+elliptic lift has trace $0,\pm1$, impossible modulo $L_0$ for
+a matrix congruent to $\pm I_2$. The quotient compactifies by
+adding cusps with coordinate $\exp(2\pi iz/L_0)$ after moving
+each cusp to infinity by an integral unimodular matrix. In detail
+the standard strip $|\Re z|\le1/2,|z|\ge1$ is a fundamental region.
+To see coverage, maximize height by minimizing $|cz+d|$ over primitive bottom rows,
+then translate into the strip. In its interior each nontranslation
+strictly reduces height (use $|c|\ge2$ or $|c|=1$ separately).
+The finitely many translates for $H$ have compact truncated part,
+and high horoballs identify only by translations since $c\ne0$
+sends height $y$ to at most $1/y$. The least positive translation
+width is $L_0$ by normality. This gives a compact curve $X$ with
+$c_X$ cusps and area $I\pi/3$, integrating $dx\,dy/y^2$ on the
+strip. Also $I/|G|=\psi(N)$ because cosets for $\Gamma$ are
+primitive lines modulo $N$ by reduction and the stabilizer of
+the first line. Over $r^e$ count primitive pairs divided by the
+unit count, giving $r^e+r^{e-1}$, and multiply by CRT.
+
+The weight $k=2s$ cusp bundle is
+$L=K_X^s((s-1)\sum {\mathrm{cusps}})$. Here $f(z)(dz)^s$ has pole of
+order at most $s-1$ in the exponential coordinate. For a
+meromorphic differential $g(z)dz$ integrate the Euclidean Laplacian
+of $\log(|g(z)|\Im z)$ over the truncated quotient with its zeros
+and poles excised. Away from these points it is $-1/y^2$.
+Side fluxes cancel by conformal invariance of the normal derivative
+times arc length. A hole of order $a$ contributes $-2\pi a$,
+and the top at a cusp of order $a$ contributes $-2\pi(a+1)$
+in the limit from $g(z)\asymp\exp(2\pi i(a+1)z/L_0)$ in local
+Fourier leading order. Hence $\deg K_X=I/6-c_X$.
+For $s>1$ the dual bundle has degree $-(s-1)I/6<0$ so no section.
+At $s=1$ its sections are constants by compactness. The index
+calculation gives
+\[
+ h(L)=(k-1)I/12-c_X/2+\mathrm{1}_{k=2}.                          \tag{15}\label{eq:15}
+\]
+
+\subsection{The correspondence and the elliptic count}
+
+Let $\mathcal D$ be integral determinant $m$ matrices with lower
+left divisible by $N$, modulo sign. The upper left and lower right
+are units modulo $N$. Left $\Gamma$ representatives are
+$\left(\begin{smallmatrix}a&b\\0&d\end{smallmatrix}\right)$,
+$ad=m,\ a,d>0,\ 0\le b<d$. Move the first column to its positive
+gcd by Bezout (the lower left of the moving matrix is divisible
+by $N$ since the gcd divides $m$), then reduce $b$ by translations.
+For $B=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)$
+use multiplier $\chi(a)m^{k-1}(cz+d)^{-k}$ on Fourier functions.
+On $\Gamma$-forms with character this is independent of left
+representative because $\chi(a_\gamma)\chi(d_\gamma)=1$.
+Summing over $H\backslash\mathcal D$ on $H$-forms and dividing
+by $|G|$ computes the same trace as the character operator downstairs.
+Indeed the sum first averages the input by
+$|G|^{-1}\sum_{\gamma\in G}\chi(a_\gamma) f|_k\gamma$,
+the projection onto that character by reindexing. Reindexing on
+the right gives the same character on the output. The trace is
+thus zero on the kernel of the projection.
+
+For each $H$ double coset use the compactified quotient of
+$H\cap B^{-1}H B$ with maps $\alpha(z)=z,\ \beta(z)=Bz$.
+It has finite index because a principal subgroup modulo $mL_0$
+is contained in the intersection by the adjugate formula. Both
+maps are unramified off cusps, giving exactly the left-coset sheets
+above $\alpha$ by grouping the right translates. The adjugate
+interchanges the maps. Components with $\alpha=\beta$ consist
+of the scalar $\sqrt m$ times $H$ if $m$ is a square. On a small
+disc equality forces one fixed deck transformation by discreteness.
+The scalar multiplier is $\chi(\sqrt m)m^{k/2-1}$. Its contribution
+is \eqref{eq:15} times this scalar divided by $|G|$.
+
+\smallskip
+\noindent\textit{Regularity at every cusp.}
+Take independent integral cusp frames $\sigma_1,\sigma_2$ sending
+infinity to the lifted source and target cusps, even when their
+images on $X$ differ. Then $\sigma_2^{-1}B\sigma_1$ fixes infinity
+and is upper triangular. In a branch parameter $s$ the two
+exponential coordinates are $z=s^e$, $z'=\zeta s^f$ with
+$e,f$ positive integers. Indeed the subgroup width is $eL_0$
+in the source frame and the triangular affine map of slope $a/d$
+sends this period to $fL_0$, so $f=ea/d$ and the translation
+contributes the constant phase $\zeta$. This also proves finite
+extension of the maps across the punctures. A local cusp section
+in the target Fourier frame is $z'h(z')$. Dividing by the source
+frame factor $z$ gives
+\[
+ C\zeta s^{f-e}h(\zeta s^f)
+\]
+with constant $C$ since the triangular slash factor is constant.
+Summing over the $e$ roots of $z$ kills all exponents indivisible
+by $e$. The smallest possible exponent is $f-e>-e$, hence the
+sum is holomorphic in $z$. This proves cuspidality even in weight
+two. At a noncoincidence the regular kernel times the multiplier
+and $dz$ has order at least $f-1$, so contributes no residue.
+We may now apply the interpolation calculation.
+
+\smallskip
+\noindent\textit{Auxiliary degree.}
+In weight two the multiplier is $\chi(a)$ times differential
+pullback since $(Bz)'=m/(cz+d)^2$. Including the last summand
+of \eqref{eq:15}, the auxiliary term is the weighted degree over $\beta$
+divided by $|G|$. Via the adjugate this sums $\chi(d)$ over left
+$H$ cosets of $\mathcal D$. Each triangular $\Gamma$ representative
+is preceded by all elements of $G$, so the average vanishes at
+nontrivial character (all diagonal units occur by reduction),
+and otherwise counts $\sum_{d\mid m}d$.
+
+An interior coincidence gives a matrix in $\mathcal D$ fixing its
+lifted point by multiplying on the left by an element of $H$.
+This representative fixing the lift is unique since $H$ acts
+freely. Changing the lift conjugates by $H$. A nonscalar such
+matrix has $t^2<4m$ for trace $t$ by the quadratic fixed point
+equation. It is simple since $m/(cz+d)^2\ne1$. Averaging the
+$H$-classes by $|G|$ counts each $\Gamma$-class with reciprocal
+projective centralizer weight by orbit-stabilizer. In the following
+count one may keep both signs of the matrices and divide by two,
+since the multiplier is unchanged. In this signed count conjugation
+preserves the sign of the definite form, including at trace zero.
+
+For a full modular conjugacy class of integral matrices of trace
+$t$ and determinant $m$, attach the form
+$[c,d-a,-b]$ by taking the determinant of a column and its image.
+It transforms by substitution and has discriminant $t^2-4m$.
+Conversely the form and trace recover the entries using
+$a=(t-(d-a))/2$, integral by the discriminant congruence. Thus
+for each content $f$ there are two orientations of primitive
+positive forms of the indicated discriminant. Stabilizers are
+exactly their proper automorphisms modulo sign. The strip in
+Section~\ref{sec:cover} gives the exceptional stabilizers. In the strip
+a fixed point requires $|cz+d|=1$, hence $|c|=1$ and it is
+$i$ or a translated corner with real part $\pm1/2$ by the
+fixed point trace. The rotations have projective orders 2 and
+3 respectively and the primitive forms there have discriminants
+$-4,-3$. This also explains the reduction test.
+$|B|\le A\le C'$ puts the root $(-B+i\sqrt{|D|})/(2A)$ in the
+strip, whose paired vertical and circular boundaries identify
+opposite signs of $B$. Keep $B\ge0$ at either equality.
+
+To pass to $\Gamma$ mark a primitive line modulo $N$ preserved by
+the matrix, weighting by $\chi(x)$ where $x$ is its eigenvalue
+on the line. In coordinates moving that line to the first line
+this is exactly the upper left character. The full centralizer
+acts on the marked lines, and summing reciprocal stabilizers
+over orbits is the weighted line count divided by the full
+stabilizer order. We show the line count is $B_N(t,f,m)$.
+The matrix is $aI_2+g C$ since $g=(N,f)$ divides both off-diagonal
+entries and the diagonal difference. A preserved primitive vector
+forces $x=a\bmod g$ and makes $(x-a)/g$ an eigenvalue of $C$
+modulo $N/g$. Conversely the congruence
+$x^2-tx+m=0\bmod Ng$ forces $x=a\bmod g$. Modulo $g^2$ the
+three terms after expansion at $a$ have orders from
+$(x-a)^2$, a multiple of $g(x-a)$ and a multiple of $g^2$.
+At any prime with too small valuation of $x-a$ the square has
+unique least valuation, impossible. Dividing by $g^2$ now gives
+the characteristic congruence for $C$ modulo $N/g$. It is independent
+of the lift of $x\bmod N$. For each prime dividing $N/g$, $C$ is
+nonscalar modulo that prime by exact content. Some vector and its
+image are independent modulo that prime, since otherwise both basis
+vectors and their sum would be eigenvectors for the same eigenvalue.
+They give a companion basis over the prime power. For the companion
+matrix with columns $(0,1),(-\det C,\operatorname{tr} C)$ the second
+coordinate of a primitive eigenvector is a unit and determines the
+first by the second row. The first row is then exactly the
+characteristic congruence. Thus each root determines a unique
+line modulo $N/g$. Its lifts to $N$ all work and number
+$\psi(N)/\psi(N/g)$ by transitivity and the line count. This
+proves the formula also when $N/g=1$.
+
+At the fixed point the eigenvalue $cz+d$ is one of $\alpha_0,\beta_0$,
+the roots of $X^2-tX+m$, with opposite orientations choosing opposite
+roots (the imaginary part has the sign of $c$). The two local
+contributions after removing the character sum to
+\[
+ \frac{\beta_0^{k-1}}{\alpha_0-\beta_0}
+ +\frac{\alpha_0^{k-1}}{\beta_0-\alpha_0}=-P_{k-2}(t,m).
+\]
+This follows by substituting the multiplier and derivative and using
+$\alpha_0\beta_0=m$. The factor $1/2$ for matrix signs gives exactly
+the second line of \eqref{eq:11}.
+
+\subsection{Cusp calculation}
+
+Fix a cusp upstairs represented by
+$\sigma=\left(\begin{smallmatrix}u&x\\v&y\end{smallmatrix}\right)
+\in{\mathrm{SL}}_2(\mathbb Z)$ acting on infinity. For coincident
+cusps choose the left $H$ representative so that the same rational
+cusp is fixed. In this frame the sheets are
+$B'=\left(\begin{smallmatrix}a&b\\0&d\end{smallmatrix}\right)$,
+$ad=m$, both diagonal entries positive, $b\bmod dL_0$.
+The modulus is left translation by width $L_0$. All sheets are
+counted by this list. Right translation cycles the list by
+$b\mapsto b+a L_0$, with each cycle describing one local branch
+above the cusp. In particular its length $e$ is the local degree
+of $\alpha$. Put $c=(v,N)$, $h=(c,N/c)$, $w=N/(ch)$.
+The requirement $\sigma B'\sigma^{-1}\in\mathcal D$ reads
+\[
+ v((a-d)y-vb)=0\bmod N.
+\]
+Since $(v,y)=1$ and $(v,N/c)=h$, solutions exist exactly for
+$h\mid a-d$ and form one class modulo $w$. The upper left entry
+$a+vx(a-d)-uvb$ is $a\bmod c$ and $d\bmod N/c$.
+As $b$ advances by $w$, the change is $-u(v/c)N/h$ with
+$u(v/c)$ prime to $h$. Hence the characters average to
+$\chi(y_c)$ if $F\mid N/h$ and zero otherwise. The $h$ lifts
+of a unit modulo $N/h$ are all units since $h^2\mid N$, and
+form a coset of the reduction kernel. A nontrivial character on
+that kernel sums to zero by translation. This gives the character
+condition in \eqref{eq:11}.
+
+In the Fourier frame for cusp forms write the input as $z$ times
+a holomorphic function of $z=\exp(2\pi i \sigma^{-1}\tau/L_0)$,
+where $\tau$ is the upper half plane coordinate. The target
+coordinate is $z'=\zeta z^{a/d}$ with
+$\zeta=\exp(2\pi i b/(dL_0))$. The slash action in these frames
+is multiplication by $C z'/z$, where
+$C=\chi((\sigma B'\sigma^{-1})_{11}) m^{k-1}d^{-k}$.
+The diagonal kernel gives $C(z'/z) dz/(z'-z)$.
+The holomorphic remainder gives no residue. In a branch coordinate
+$z=s^e$ its order is at least $ea/d-1\ge0$.
+Thus the negative residue \textbf{per sheet} (divide the branch residue
+by $e$) is $-C$ if $a<d$, zero if $a>d$, and
+$C\zeta/(1-\zeta)$ at equality unless $\zeta=1$.
+At equality the exception is the scalar sheet. The other values
+pair under $b\mapsto-b$ to average $-C/2$ when summed with the
+character. At $a=d$ the upper left entry can vary, so this last
+pairing requires care.
+
+For that pairing sum over cusps of the same denominator as well.
+Conjugation by $\operatorname{diag}(1,-1)$ preserves $H,\Gamma$
+and sends the cusp frame $\sigma$ to the conjugate integral
+frame, replacing $b$ by $-b$ with \textbf{unchanged} upper left
+entry. This involution of the whole sheet list preserves $c$.
+The value $\zeta$ is independent of the frame translation at
+equality. Hence the two fractions add to $-1$, including the
+self-paired case by taking the average. Excluding the scalar
+sheet gives back $+\chi(\sqrt m)m^{k/2-1}/2$ per upstairs cusp,
+which cancels the $-c_X/2$ term of \eqref{eq:15} after division by $|G|$.
+
+For completeness the number of downstairs cusps with this $c$ is
+$\varphi(h)$ and the width is $w$. Indeed modulo $N$ primitive
+first columns represent cusps modulo upper triangular action.
+Two completions with equal first columns modulo $N$ differ there
+by right translation, lifting to the required equivalence. Use a
+diagonal unit to normalize the lower coordinate to $c$ modulo $N$
+by CRT. The residual diagonal fixes it precisely for units
+$1\bmod N/c$. An upper shear changes the first coordinate by any
+multiple of $c$, so the remaining units modulo $c$ are identified
+by multiplication by all units $1\bmod h$ there, by CRT.
+The width follows by testing conjugated translation, $N\mid v^2 w$.
+Each such cusp lifts to $|G|w/L_0$ cusps by the orbit of its
+translation subgroup. There are $dL_0/w$ sheets per upstairs cusp
+when compatible. Multiplying and dividing by $|G|$ leaves
+$d\varphi(h)$, and $d m^{k-1}d^{-k}=a^{k-1}$. This gives the
+third line of \eqref{eq:11} with exactly the indicated half weight and
+completes the derivation.
+\section{Numerical and Algebraic Verification}
+We evaluated \eqref{eq:11} in rational arithmetic using primitive reduced forms,
+exceptional unit weights and the modulus $Ng$. The results agreed with 183
+independent Euler-product coefficients at selected good indices
+through 125. The products used $\Delta$ and eta factors at
+$(1,11),(1,2,7,14),(3,9),(4,8),(6)$ with common exponents
+$2,1,2,2,4$ respectively. For example
+\[
+ (\tau(2),\tau(3),\tau(4),\tau(8),\tau(9))
+ =(-24,252,-1472,84480,-113643)
+\]
+for Ramanujan's tau function. Level 22 gave two old copies from
+level 11 and zero new trace at the tested indices. Character checks
+included nonnegative dimensions at conductor 5, vanishing at level
+16 with conductor 8, 4058 invariant-line histograms and 79 cusp
+sums including nonreal phases. These test internal consistency.
+
+Numerical tests covered 792 quadrature rules (396 one-sided and
+396 parity rules), Gram matrices, product coefficients, reflected corrections
+and empirical quantiles. At $q=2$ four zeros and three copies each
+of $\pm\sqrt{5/8}$ have moments $3/8,15/64$ in degrees two and four
+and match through degree five. For $0<b<1$ the angular CDF is
+\[
+ F_q(v)=\frac{(1+b)v-\kappa\operatorname{atan2}
+ ((1+b)\sin v,\kappa\cos v)}{2\pi b}.
+\]
+Use the continuous argument in $[0,\pi]$. Differentiation gives $f$
+and the endpoints are 0 and 1. At $b=1$ use $v/\pi$. For small $b$
+one may integrate the cosine series in Section~\ref{sec:intro} to avoid cancellation.
+Finite-order quadrature used 80 midpoint ranks per atom and infinity
+used both ends. Cubic shell tests at $\eta=2^{-12},2^{-18}$ used
+$\cos(2\pi u)$ on the unit cell for linear errors (both initial
+moments vanish) and the initial edge interval for uniform errors.
+
+\begin{center}
+\normalsize
+\begin{tabular}{@{}lrrrrr@{}}
+\hline
+Graph & $n$ & $d$ & $g$ & $\operatorname{Tr} A_g$ & $\max_{\mathrm{nontriv}}|\lambda_i|$\\
+\hline
+Petersen &10&3&5&120&2\\
+Incidence of $\mathrm{PG}(2,5)$ &62&6&6&46500&2.236068\\
+Connected switch &124&6&6&90000&5.954926\\
+Bipartite $X^{5,13}$ &2184&6&8&1048320&4.249721\\
+\hline
+\end{tabular}
+\end{center}
+The first two rows attain the odd and even Moore bounds.
+Breadth-first search gave girths. Directed-edge walk counts agreed
+with the adjacency expansion, whose $q^{j/2}U_j$ part has coefficient
+$(-q)^h\binom{j-h}{h}$ at degree $j-2h$ by Pascal's identity
+in the recurrence, before subtracting the expansion at $j-2$.
+Single-root reductions use permutations of five letters on pairs,
+basis changes and point-line duality, or left translations.
+The switch used every root. The LPS enumeration used the projective
+matrices of $1\pm2i,1\pm2j,1\pm2k$ over the field of 13 elements
+with $5^2\equiv-1\pmod{13}$. Removing the two endpoints reduced
+trace $W_\infty$ from about 0.347165 to 0.081589 while $D$ rose
+from 0.038228 to 0.038395. Finite tests cannot certify all
+frequencies or establish asymptotic optimality for spectra.
+
+\begin{thebibliography}{99}
+\bibitem{AL} A. O. L. Atkin and J. Lehner,
+\emph{Hecke operators on $\Gamma_0(m)$}, Math. Ann. \textbf{185}
+(1970), 134--160.
+\bibitem{Deligne} P. Deligne, \emph{La conjecture de Weil. I},
+Publ. Math. IHES \textbf{43} (1974), 273--307.
+\bibitem{GLL} Y. Gong, W. Li and S. Liu,
+\emph{Spectral convergence of random regular graphs: Chebyshev
+polynomials, non-backtracking walks, and unitary-color extensions},
+arXiv:2406.05759 (2024), Math. Nachr. \textbf{298} (2025), 3417--3439,
+\href{https://doi.org/10.1002/mana.70046}{doi:10.1002/mana.70046}.
+\bibitem{Kesten} H. Kesten, \emph{Symmetric random walks on groups},
+Trans. Amer. Math. Soc. \textbf{92} (1959), 336--354.
+\bibitem{LPS} A. Lubotzky, R. Phillips and P. Sarnak,
+\emph{Ramanujan graphs}, Combinatorica \textbf{8} (1988), 261--277.
+\bibitem{McKay} B. D. McKay, \emph{The expected eigenvalue distribution
+of a large regular graph}, Linear Algebra Appl. \textbf{40} (1981), 203--216.
+\bibitem{MS} M. Ram Murty and K. Sinha,
+\emph{Effective equidistribution of eigenvalues of Hecke operators},
+J. Number Theory \textbf{129} (2009), 681--714.
+\bibitem{Nilli} A. Nilli, \emph{On the second eigenvalue of a graph},
+Discrete Math. \textbf{91} (1991), 207--210.
+\bibitem{Serre} J.-P. Serre, \emph{R\'epartition asymptotique des
+valeurs propres de l'op\'erateur de Hecke $T_p$}, J. Amer. Math. Soc.
+\textbf{10} (1997), 75--102.
+\bibitem{ST} S. Sugiyama and M. Tsuzuki,
+\emph{Optimal estimates for an average of Hurwitz class numbers},
+Ramanujan J. \textbf{52} (2020), 91--104, online 2019.
+Preprint arXiv:1806.08480.
+\bibitem{STcorr} S. Sugiyama and M. Tsuzuki,
+\emph{Correction to: Optimal estimates for an average of Hurwitz
+class numbers}, Ramanujan J. \textbf{70} (2026), article 24.
+\end{thebibliography}
+\end{document}
