@@ -1,5 +1,7 @@
 \documentclass[11pt,reqno]{amsart}
 \usepackage{amsmath,amsthm,amssymb,microtype}
+% Offline Tectonic bundles may lack PGF.
+\IfFileExists{tikz.sty}{\usepackage{tikz}}{}
 \usepackage[hidelinks,hypertexnames=false]{hyperref}
 \setlength{\textwidth}{5.85in}
 \setlength{\textheight}{8.85in}
@@ -8,6 +10,7 @@
 \setlength{\emergencystretch}{2em}
 \newtheorem{lemma}{Lemma}[section]
 \newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{proposition}[lemma]{Proposition}
 \newtheorem{theorem}{Theorem}
 \DeclareMathOperator{\artanh}{artanh}
 \renewcommand{\thetheorem}{\Alph{theorem}}
@@ -16,7 +19,7 @@
 \hypersetup{pdftitle={\papertitle},pdfauthor={omoriray}}
 \title[Kesten-McKay moment bounds and Wasserstein transport]{\papertitle}
 \author{omoriray}
-\date{December 29, 2026 (v4.0.0)}
+\date{December 29, 2026 (v5.0.0)}
 \subjclass[2020]{Primary 60B10; Secondary 05C50, 11F25, 11F72, 41A55, 49Q22}
 \keywords{Kesten-McKay distribution, Wasserstein distance, non-backtracking polynomials, Ramanujan graphs, Moore bound, Hecke operators, Eichler-Selberg trace formula}
 \begin{document}
@@ -44,12 +47,14 @@ bounds. Applications separate girth from outliers in regular graphs
 and give all-order bounds for good Hecke spectra in weights $k\ge2$,
 including the following lower bounds. For fixed squarefree level
 $N\ge1$, trivial character, a prime $\ell\nmid N$ and even weights
-$k\ge4$, we prove a shifted three-trace asymptotic with remainder
-$O(K^{2/3-\rho})$, $\rho>0$, at weight scale $K$. On one subsequence
-the newspace distances in trace and angle for every $1\le p\le\infty$
-and the Kolmogorov distance are all $\gg k^{-1/3}/\log k$.
-This saves a logarithm over the discrepancy bound of Jung and Sardari.
-The same rate holds for normalized harmonic weights against the semicircle.
+$k\ge4$, the signed shifted traces on the new and full spaces have
+level factors $\mu(N)$ and $+1$ in windows of width $K^\delta$,
+$1/6<\delta<1/3$, with error $O(K^{2/3-\rho})$,
+$\rho=\min(\delta-1/6,1/3-\delta)/8$. For each space
+$\gg_{N,\ell,\epsilon}X^{2/9-\epsilon}$ weights up to every large $X$
+give discrepancy and both transport distances $\gg_{N,\ell}k^{-1/3}/\log k$
+simultaneously for all orders. For normalized harmonic weights against
+the semicircle the count is $\gg_{N,\ell}X^{1/3}$.
 \end{abstract}
 \maketitle
 
@@ -203,9 +208,14 @@ $\ell\nmid N$ and even $k\ge4$, Theorem~\ref{thm:G} treats three
 prime powers $\ell^j,\ell^{j-2},\ell^{j-4}$ in the same window
 about $K=\lfloor4\pi\ell^{j/2}\rfloor$. Each signed average has
 a main term of order $K^{2/3}$ and remainder $O(K^{2/3-\rho})$
-for some $\rho>0$. The second difference preserves the main order
-while cancelling the endpoint growth of the individual tests.
-On one subsequence of actual newspace laws, uniformly in $1\le p\le\infty$,
+in windows $K^\delta$ for $1/6<\delta<1/3$, with
+$\rho=\min(\delta-1/6,1/3-\delta)/8$. Oldform multiplicities
+convert the newspace factor $\mu(N)$ to $+1$ on the full space.
+The second difference preserves the main order while cancelling
+endpoint growth. For each space, joint averaging over shorter windows
+gives $\gg_{N,\ell,\epsilon}X^{2/9-\epsilon}$ even weights $k\le X$
+for every sufficiently large $X$ on which the spectral law satisfies,
+simultaneously for $1\le p\le\infty$,
 \[
  \min\{W_p^{\rm tr},W_p^{\rm ang},D\}(\lambda_k,\mu_{{\rm KM},\ell})
  \gg_{N,\ell} k^{-1/3}/\log k .
@@ -214,7 +224,8 @@ This improves the published discrepancy lower bound
 $k^{-1/3}/(\log k)^2$ of Jung and Sardari \cite[Theorem 1.1]{JS}
 by a factor $\log k$. For the probability-normalized harmonic law
 $\nu_{k,N}^*$ against the semicircle we obtain the same logarithmic
-improvement throughout the short window. The gap to the upper
+improvement throughout a band of width $\asymp K^{1/3}$,
+giving $\gg_{N,\ell}X^{1/3}$ such weights. The gap to the upper
 bound for actual spectra remains open.
 
 \subsection{Reference measure and transport}
@@ -1493,6 +1504,65 @@ and solving on the appropriate branch gives the stated cases.
 At $a=\infty$ only the first branch occurs.
 \end{proof}
 
+\begin{figure}[htbp]
+\centering
+\footnotesize
+\setlength{\unitlength}{1bp}
+% In bp, x=38a and y=18c. Cubic Hermite segments match both endpoint
+% slopes of a/log(a^2/(2 pi)), starting at the intersection with c=10.
+\def\boundarypath{%
+  \segment{112.67}{155.23}{115.23}{141.92}{117.80}{131.32}%
+  \segment{120.33}{120.85}{122.87}{113.76}{125.40}{108.01}%
+  \segment{129.20}{99.38}{133.00}{93.89}{136.80}{89.50}%
+  \segment{141.87}{83.66}{146.93}{79.96}{152.00}{77.03}%
+  \segment{159.60}{72.64}{167.20}{70.11}{174.80}{68.19}%
+  \segment{184.93}{65.63}{195.07}{64.27}{205.20}{63.33}%
+  \segment{214.07}{62.50}{222.93}{62.02}{231.80}{61.73}%
+  \segment{240.84}{61.43}{249.88}{61.32}{258.92}{61.32}}
+\begin{picture}(386,211)(-32,-19)
+\put(0,0){\ifdefined\tikzpicture
+  \def\segment#1#2#3#4#5#6{.. controls (#1,#2) and (#3,#4) .. (#5,#6)}
+  \begin{tikzpicture}[x=1bp,y=1bp,baseline=0bp]
+    \path[use as bounding box] (0,0) rectangle (342,180);
+    \fill[blue!6] (0,0) rectangle (342,180);
+    \fill[orange!19] (110.10,180) \boundarypath -- (342,61.32)
+      -- (342,180) -- cycle;
+    \draw[gray,dashed] (95.25,0) -- (95.25,180);
+    \draw[gray,densely dotted] (0,61.32) -| (258.92,0);
+    \draw[blue!48!black,line width=1.3bp] (110.10,180)
+      \boundarypath -- (342,61.32);
+    \draw (0,184) -- (0,0) -- (346,0);
+  \end{tikzpicture}%
+\else
+  \def\segment#1#2#3#4#5#6{#1 #2 #3 #4 #5 #6 c }%
+  \special{pdf:content q 0.93 0.96 0.99 rg 0 0 342 180 re f
+    1 .91 .79 rg 110.10 180 m \boundarypath 342 61.32 l 342 180 l h f
+    .4 G .6 w [4 3] 0 d 95.25 0 m 95.25 180 l S
+    [1 2] 0 d 0 61.32 m 258.92 61.32 l 258.92 0 l S
+    [] 0 d .06 .23 .39 RG 1.3 w 110.10 180 m \boundarypath 342 61.32 l S
+    0 G .6 w 0 184 m 0 0 l 346 0 l S Q}%
+\fi}
+\put(0,-10){\makebox(0,0){$0$}}
+\put(95.25,-11){\makebox(0,0){$\sqrt{2\pi}$}}
+\put(258.92,-11){\makebox(0,0){$e\sqrt{2\pi}$}}
+\put(342,-10){\makebox(0,0){$9$}}
+\put(352,0){\makebox(0,0){$a$}}
+\put(-7,184){\makebox(0,0){$c$}}
+\put(-5,144){\makebox(0,0)[r]{$8$}}
+\put(-5,61.32){\makebox(0,0)[r]{$3.407$}}
+\put(47,111){\makebox(0,0){Core-dominated}}
+\put(47,98){\makebox(0,0){for all finite $c$}}
+\put(208,30){\makebox(0,0){Core-dominated}}
+\put(235,137){\makebox(0,0){Exterior-dominated}}
+\put(156,101){\makebox(0,0){$c_*(a)$}}
+\put(300,74){\makebox(0,0){$e\sqrt{\pi/2}$}}
+\end{picture}
+\caption{The crossing in Corollary~\ref{cor:diagram}. The curve has
+a vertical asymptote at $a\simeq2.507$ and joins the universal
+plateau tangentially at $a\simeq6.814$.}
+\label{fig:phase}
+\end{figure}
+
 \subsection{Sharp all-order ambient cost}
 
 Adjoin to the trace row by maximum
@@ -1948,7 +2018,7 @@ $m\ge1$, throughout. For comparison at $k>2$ see
 \cite{STcorr}. We use the multiplier $\chi(d)$ on
 $\Gamma_0(N)$ and extend characters by zero on nonunits. Write
 $\psi(N)=N\prod_{r\mid N,\ r\ {\mathrm{prime}}}(1+1/r)$, $\varphi$ for
-Euler's function, $\tau$ for divisor count. Put
+Euler's function, $\tau(a)$ for divisor count. Put
 $P_0=1,P_1=t,P_j=tP_{j-1}-mP_{j-2}$. For negative discriminants
 $D\equiv0,1\bmod4$, $h_w(D)$ counts primitive positive definite
 integral binary quadratic forms up to proper equivalence weighted
@@ -2139,7 +2209,7 @@ choice a nonreal nebentypus need not give a real spectral law.
 \subsection{Three shifted traces at a common weight}
 Throughout the rest of this section all weights are even, $k\ge4$.
 Fix squarefree $N\ge 1$, trivial character, a prime $\ell\nmid N$, a
-nonnegative integer $h$, and $1/5<\delta<1/3$. Let
+nonnegative integer $h$, and $1/6<\delta<1/3$. Let
 $\psi\in C_c^\infty(\mathbb R)$ be nonnegative, supported on $[-1,1]$,
 with integral one. As the integer $j$ tends to infinity, put
 \[
@@ -2148,7 +2218,7 @@ with integral one. As the integer $j$ tends to infinity, put
  K=\lfloor x_0\rfloor,\; H=K^\delta.
 \]
 We always take $j$ large enough that $r>0$. Write $\mu$ for the
-arithmetic M\"obius function, $\tau$ for divisor count, and
+arithmetic M\"obius function, $\tau(a)$ for divisor count, and
 $\sigma_1(n)=\sum_{d\mid n}d$. The normalized newspace trace is
 \[
  B_k(n)=\operatorname{Tr}\big(n^{-(k-1)/2}T_n\mid S_k(N)^*\big)
@@ -2157,18 +2227,21 @@ $\sigma_1(n)=\sum_{d\mid n}d$. The normalized newspace trace is
 Here $\mathcal B_k^*(N)$ is an orthonormal Hecke basis of newforms,
 with one term per complex eigenline. Write
 \[
- \langle b_k\rangle=H^{-1}\sum_{k\in 2\mathbb N}
-       \psi((k-1-K)/H)b_k,\qquad
- A_h=R^{-1}\frac{\sigma_1(n)}n,\qquad g=\frac{5\delta-1}{4}.
+ \langle b_k\rangle_Z=H^{-1}\sum_{k\ge4,\ k\ {\rm even}}
+       \psi((k-1-Z)/H)b_k,\qquad
+ A_h=R^{-1}\frac{\sigma_1(n)}n, \quad q=k-1.
 \]
+Omit $Z$ at $Z=K$. For the full space use the same trace definition
+on $S_k(\Gamma_0(N))$. Write $B_k^{\mathcal S}$ for either trace, with
+$(\gamma_{\mathcal S},d_{\mathcal S})=(\mu(N),\varphi(N))$ for the newspace
+and $(1,I(N))$ for the full space, $I(N)=\prod_{p\mid N}(p+1)$.
 
 \begin{theorem}[Shifted traces and transport]\label{thm:G}
-With
-$\rho=\min\{g/2,(1/3-\delta)/4\}>0$, one has
+For either space and $\rho=\min(\delta-1/6,1/3-\delta)/8>0$,
 \begin{equation}\label{eq:G1}
  \boxed{\displaystyle
- \langle(-1)^{k/2}B_k(n_h)\rangle
- =\frac{\mu(N) K}{2\pi} A_h J_K(x_0)+O(K^{2/3-\rho}).}
+ \langle(-1)^{k/2}B_k^{\mathcal S}(n_h)\rangle
+ =\frac{\gamma_{\mathcal S} K}{2\pi} A_h J_K(x_0)+O(K^{2/3-\rho}).}
 \end{equation}
 In particular $J_K(x_0)\sim C_0 K^{-1/3}$, where
 $C_0=6^{1/3}\Gamma(1/3)\cos(\pi/6)/(3\pi)>0$.
@@ -2176,8 +2249,9 @@ Constants may depend on all fixed data. The result is simultaneous
 for any fixed finite list of shifts. There is no uniformity asserted
 as $h$ grows.
 
-Put $t_f=\lambda_f(\ell)/2$,
-$D_k=\dim S_k(N)^*$, $\lambda_k=D_k^{-1}\sum_f\delta_{t_f}$, and
+In each space put $t_f=\lambda_f(\ell)/2$,
+$D_k=\dim\mathcal S$ and $\lambda_k=D_k^{-1}\sum_f\delta_{t_f}$
+when $D_k>0$, counting eigenvalues with multiplicity. Write
 $\mu_{\rm KM}=\mu_{{\rm KM},\ell}$ on $[-1,1]$. Use the coordinates
 $t$ and $\theta=\arccos t$ for trace and angular transport.
 For every sufficiently large $j$ there is an even
@@ -2195,12 +2269,26 @@ For every $1\le p\le\infty$ on these same weights,
 \end{equation}
 Here $D$ is Kolmogorov distance. The constant is independent of $p$.
 
-At $N=1$ this includes the full space. For every even $k$ in
-the same window and $j$ sufficiently large, \eqref{eq:G2} also
-holds with $k$ in place of $k_j$ and the pair replaced by
-$(\nu_{k,N}^*,\mu_{\rm sc})$, where $\mu_{\rm sc}$ is the semicircle
-law and $\nu_{k,N}^*$ gives each eigenline mass proportional to
-$|\rho_f(1)|^2$ in the orthonormal basis.
+Call $k$ good for a pair of laws if the minimum in \eqref{eq:G2}
+is at least $c_{N,\ell}k^{-1/3}/\log k$ for every $p$ in this range.
+For a common $c_{N,\ell}>0$, every $\epsilon>0$ and all sufficiently
+large real $X$, in each space separately,
+\[
+ \#\{4\le k\le X:\ k\ {\rm even,\ good\ for}\,
+      (\lambda_k,\mu_{\rm KM})\}\gg_{N,\ell,\epsilon} X^{2/9-\epsilon}.
+\]
+More precisely, for $0<\tau\le1/36$ partition $|q-x_0|\le K^{1/3-\tau}$
+from the left into intervals of length $H=K^{1/9+2\tau}$, dropping
+the final remainder. With $\psi_0(v)=2\psi(2v)$ and $Z$ the interval
+midpoint, \eqref{eq:G1} holds for $\langle\cdot\rangle_Z$ with
+$\rho=\tau/8$ in a proportion $1-O(K^{-\tau/2})$ of the intervals,
+simultaneously for both spaces and all fixed shifts in the list.
+Each such interval supplies a good weight in each space.
+The selected weights may depend on the space. Let $\nu_{k,N}^*$ give
+each orthonormal newform probability proportional to $|\rho_f(1)|^2$.
+For the pair $(\nu_{k,N}^*,\mu_{\rm sc})$ with the semicircle law,
+every even $k$ in $|k-x_0|\le c_0K^{1/3}$ is good for large $j$,
+with $c_0>0$ absolute. The corresponding count is $\gg_{N,\ell}X^{1/3}$.
 \end{theorem}
 
 For comparison, pairing opposite frequencies in
@@ -2227,7 +2315,7 @@ theory \cite{AL,Deligne}, including
   $I(M)=M\prod_{p\mid M}(1+1/p)$. Newforms of level $M\mid N$
   have multiplicity $\tau(N/M)$ in the full space. Local inversion
   replaces $p+1$ by $p+1-2=p-1$, so
-  $D_k=(k-1)\varphi(N)/12+O_N(1)$.
+  on the newspace $D_k=(k-1)\varphi(N)/12+O_N(1)$.
 
 We use the residue $3/(\pi I(N))$ of the width-one Eisenstein
 series at infinity at $s=1$ and the newform projection of
@@ -2235,7 +2323,7 @@ Iwaniec, Luo and Sarnak (ILS) \cite[(2.53)--(2.55), Proposition 2.8]{ILS}.
 For the symmetric-square continuation and functional equation see
 \cite[(3.14)--(3.18)]{ILS}. The completion is entire of order one
 by the Gelbart--Jacquet lift \cite{GJ} and the standard order theorem
-for cuspidal $L$-functions \cite[\S2.2, p.~12]{BCZ}.
+for cuspidal $L$-functions \cite[Ch.~5, \S\S5.1, 5.12]{IK}.
 Indeed a nontrivial quadratic self-twist would ramify at some finite
 prime. There the original representation is unramified or an
 unramified twist of Steinberg, whereas twisting by a ramified
@@ -2316,16 +2404,16 @@ The identity row supplies the diagonal. Interchanging $a,b$ in the
 Kloosterman sum is inversion of units. This gives \eqref{eq:G4}.
 
 For $(ab,N)=1$, ILS (2.55) has factor $(k-1)M/12$ multiplying
-$\mu(L)/l$ for $LM=N,\ l\mid L^\infty$, with spectral weight
+$\mu(L)/r_0$ for $LM=N,\ r_0\mid L^\infty$, with spectral weight
 $Z_N(1,f)/Z(1,f)=1/Z^N(1,f)$ in ILS notation. Multiply by
 $12/((k-1)N)$ and use \eqref{eq:G3} to obtain
 \begin{equation}\label{eq:G5}
  \Delta_{k,N}^*(a,b):=\sum_{f\in\mathcal B_k^*(N)}
         \omega_f\lambda_f(a)\lambda_f(b)
- =\sum_{LM=N}\frac{\mu(L)}L\sum_{l\mid L^\infty}
-                  \frac1l\Delta_{k,M}(al^2,b).
+ =\sum_{LM=N}\frac{\mu(L)}L\sum_{r_0\mid L^\infty}
+                  \frac1{r_0}\Delta_{k,M}(ar_0^2,b).
 \end{equation}
-The letter $l$ denotes a positive integer supported on primes of $L$.
+Here $r_0$ denotes a positive integer supported on primes of $L$.
 In particular it is coprime to the fixed prime $\ell$.
 
 \subsection{Bessel estimates and the two weight averages}
@@ -2344,35 +2432,59 @@ on each half. Otherwise remove intervals of radius $q^{-1/3}$ around
 $0,\pm\pi$. On the remaining pieces $|x\sin v|\gg q^{2/3}$ and
 the second derivative test suffices.
 
-Let $b_0=(1/3-\delta)/8$ and $V=K^{b_0}$. Uniformly for
-$|q-K|\le H$ (also for $q=K$), change variables $v=K^{-1/3}z$
-near zero. On $|z|\le V$ the phase is
+For $a=(x_0-q)K^{-1/3}$ in any fixed bounded interval one has
 \[
- -z^3/6+O((H+1)K^{-1/3}|z|+K^{-2/3}(|z|^3+|z|^5)).
+ J_q(x_0)=K^{-1/3}\{\mathcal A(a)+O(K^{-1/6})\},\qquad
+ \mathcal A(a)=\frac{1}{2\pi}\int_{\mathbb R}
+                         \exp(i(az-z^3/6))\,dz.
 \]
-In scaled units the integral error is
-$O(K^{\delta-1/3}V^2+K^{-2/3}V^6)=O(V^{-2})$.
-Outside, $q-x_0\cos v\gg K^{1/3}V^2$ by
-$1-\cos v\gg v^2$ on $[-\pi,\pi]$. Monotonicity on the two halves
-bounds the unscaled tails by $O(K^{-1/3}V^{-2})$. The cubic integral
-has tails $O(V^{-2})$ by the same test. Hence
+The integral is an improper oscillatory integral. Put $V=K^{1/12}$
+and $v=K^{-1/3}z$. For $|z|\le V$, Taylor's formula and $x_0-K=O(1)$
+give a phase error $O(K^{-1}|z|^3+K^{-2/3}|z|^5)$, hence an integrated
+error $O(K^{-1}V^4+K^{-2/3}V^6)=O(K^{-1/6})$ in scaled units.
+Outside, $q-x_0\cos v\gg K^{1/3}V^2$ by $1-\cos v\gg v^2$ on
+$[-\pi,\pi]$. Monotonicity on each half gives unscaled tails
+$O(K^{-1/3}V^{-2})$. The cubic tails are $O(V^{-2})$ as
+$|a-z^2/2|\gg z^2$ there. Differentiating the truncated cubic integral
+in $a$ adds a factor $iz$. The differentiated tails are $O(V^{-1})$
+uniformly on compact $a$-sets, by integration by parts using
+$z/(a-z^2/2)=O(1/|z|)$ with derivative $O(1/z^2)$. Thus $\mathcal A$
+is real and locally Lipschitz. Substitution $t=z^3/6$ on the positive
+half-line gives
 \[
- J_q(x_0)=K^{-1/3}(C_0+O(K^{-2b_0})),\qquad
- C_0=\frac1\pi\int_0^\infty\cos(z^3/6)\,dz .
+ \mathcal A(0)=\frac{6^{1/3}}{3\pi}
+       \int_0^\infty t^{-2/3}\cos t\,dt=C_0.
 \]
-Substitution $w=z^3/6$ and the gamma integral with damping
-$e^{-\epsilon w}$ followed by $\epsilon\downarrow0$ give the value in
-Theorem~\ref{thm:G} (the damped tails are uniform by monotonicity). Only the
-regime $(x_0-q)/q^{1/3}=o(1)$ is used. A positive lower bound across
-the entire interval of scaled shifts $|a|<2$ would run into an Airy zero.
+For the last equality insert $e^{-s t}$, take the real part of
+$\Gamma(1/3)(s-i)^{-1/3}$ and let $s\downarrow0$. The tails are
+uniform by monotonicity of the damped amplitude.
+
+Choose $0<c_0<1/4$ with $\mathcal A(a)\ge3C_0/4$ on $|a|\le2c_0$.
+Then $J_{k-1}(x_0)\ge(C_0/2)K^{-1/3}$ if $|k-x_0|\le c_0K^{1/3}$
+for large $K$, allowing for the unit shift.
+
+We treat a single window and a collection of windows together.
+Write $W=K^\sigma$, $G=K^\vartheta$, $T=K^\alpha$. The second row
+uses $0<\tau\le1/36$ as a real parameter and resets $\delta,\rho$.
+\[
+\begin{array}{c|cccccc}
+ &\delta&\sigma&w&\vartheta&\alpha&\rho\\ \hline
+ {\rm single}&\delta&\delta&\delta-1/6&1/3+w/2&5/6&
+       \min(w,1/3-\delta)/8\\
+ {\rm joint}&1/9+2\tau&1/3-\tau&\tau&1/3+\tau&2/3+4\tau&\tau/8
+\end{array}
+\]
+In both rows $0<\delta\le\sigma<1/3<\vartheta<1$ and $0<\alpha<1$.
+Use centers $|Z-x_0|\le W$ and either $\psi$ or $\psi_0(v)=2\psi(2v)$.
+Thus $|q-K|\ll W$ on the support.
 
 For a smooth compactly supported $F$ put
 $\widehat F(u)=\int F(v)e(-uv)\,dv$. For $Y=o(K)$ tending to infinity
-and a fixed shift $s$ we have
+and real $s$ and $Z\asymp K$ we have
 \begin{equation}\label{eq:G7}
  \begin{split}
- &\frac1Y\sum_{q\ {\rm odd}}F((q-K)/Y)e^{-iqs}J_q(x)\\
- &=\frac12\int_{\mathbb R}\widehat F(u)e(-Ku/Y)
+ &\frac1Y\sum_{q\ {\rm odd}}F((q-Z)/Y)e^{-iqs}J_q(x)\\
+ &=\frac{1}{2Y}\int_{\mathbb R}\widehat F(u)e(-Zu/Y)
    \left[\exp(ix\sin(2\pi u/Y-s))-
          \exp(-ix\sin(2\pi u/Y-s))\right]du .
  \end{split}
@@ -2380,33 +2492,35 @@ and a fixed shift $s$ we have
 All contributing orders are positive. For all integers $q$, insert
 \eqref{eq:G6} and sum the weights times $e^{-iq(v+s)}$ by Poisson. After
 division by $Y$ the result inside is
-$\sum_{a\in\mathbb Z}\widehat F(Yz_a)e(-Kz_a)$,
-$z_a=(v+s)/(2\pi)+a$. Unfold with $u=Yz_a$.
+$\sum_{a\in\mathbb Z}\widehat F(Yz_a)e(-Zz_a)$,
+$z_a=(v+s)/(2\pi)+a$. Schwartz decay permits unfolding with
+$u=Yz_a$, so $dv/(2\pi)=dz_a=du/Y$.
 Projecting to odd $q$ subtracts the formula with $s+\pi$ and halves
 the answer. In particular the mass alone, by the same lattice
 summation, is $\widehat F(0)/2+O_A(Y^{-A})$ for every $A>0$.
-Thus for $\mathcal J(x)=\langle J_{k-1}(x)\rangle$,
+By local Lipschitz continuity, comparing $q$ with $K$ gives,
+for $\mathcal J(x)=\langle J_{k-1}(x)\rangle_Z$,
 \begin{equation}\label{eq:G8}
- \mathcal J(x_0)=\tfrac12 J_K(x_0)+O(K^{-1/3-2b_0}),\qquad
+ \mathcal J(x_0)=\tfrac12 J_K(x_0)+O(K^{-1/3}(K^{\sigma-1/3}+K^{-1/6})),\qquad
  |\mathcal J(x)|\ll K^{-1/3}.
 \end{equation}
 No evenness of $\psi$ is required.
 
 For the signed trace the factor $i^k$ cancels $i^{-k}$ in \eqref{eq:G4}, so
-the relevant version of \eqref{eq:G7} has $s=0$, $Y=H$ and $F=\psi$. Put
+the relevant version of \eqref{eq:G7} has $s=0$, $Y=H$ and $F=\psi$ or $\psi_0$. Put
 \[
- \eta=1-3\delta+g/4,\qquad E=K^{\eta+\delta-1}=K^{-2\delta+g/4}.
+ \eta=1-3\delta+w,\qquad E=K^{\eta+\delta-1}=K^{-2\delta+w}.
 \]
 Then for every $A>0$
 \begin{equation}\label{eq:G9}
- |x-K|>K^{\eta+\delta},\quad x>0
+ |x-Z|>KE,\quad x>0
  \quad\Longrightarrow\quad \mathcal J(x)\ll_A K^{-A}.
 \end{equation}
-Choose $0<\kappa<\min(\delta,g/8)$ and use a smooth cutoff equal
+Choose $\kappa=w/4<\delta$ and use a smooth cutoff equal
 to one on $|u|\le K^\kappa$ and zero outside $|u|\le2K^\kappa$.
 Schwartz decay gives a negligible discarded integral. The phase
 derivatives divided by $2\pi$ are
-$(-K\pm x\cos(2\pi u/H))/H$. For $x\le 2K$ the error from replacing
+$(-Z\pm x\cos(2\pi u/H))/H$. For $x\le 2K$ both first derivatives have size $\gg K^\eta$ since the error from replacing
 cosine by one is $O(K^{1-3\delta+2\kappa})=o(K^\eta)$.
 Derivatives of orders two and three or higher are respectively
 $O(K^{1-3\delta+\kappa})$ and $O_d(K^{1-3\delta})$.
@@ -2425,7 +2539,7 @@ $0<x\ll KG K^{-\xi}$,
  G^{-1}\sum_{k\in2\mathbb N} F((k-1-K)/G)i^{-k}J_{k-1}(x)
        \ll_A K^{-A}.
 \end{equation}
-Use $-i$ times \eqref{eq:G7} with $s=\pi/2$ and $Y=G$.
+Use $-i$ times \eqref{eq:G7} with $s=\pi/2$, $Z=K$ and $Y=G$.
 On $|u|\le2K^{\xi/2}$ the perturbation to $-2\pi K/G$ in the
 first derivative is $O(xK^{\xi/2}/G^2)=o(K/G)$.
 All higher derivatives are $O_d(x/G^2)\ll K/G$. The same cutoff
@@ -2443,13 +2557,17 @@ on $[-1,1]$, define the positive sum
 At each weight $\sum_f\omega_f\le\Delta_{k,N}(1,1)\ll1$ by
 orthogonal projection and \eqref{eq:G4}, \eqref{eq:G6}, using $|S|/c\le1$ and
 $\sum c^{-q}\ll1$. In particular $\mathcal E 1\ll1$.
-We prove for arbitrarily small $\epsilon>0$, with
-$b=\epsilon/20$ and $s=1/2+\epsilon/20+it$, that
+\begin{proposition}[Fixed-level symmetric-square second moment]\label{prop:moment}
+Fix squarefree $N$ and $1/3<\vartheta<1$. For sufficiently small
+$\epsilon>0$, with
+$b=\epsilon/20$ and $s=1/2+\epsilon/20+it$, we have
 \begin{equation}\label{eq:G11}
  \mathcal E |L(s,\operatorname{sym}^2 f)|^2\ll_\epsilon K^\epsilon
              \qquad (|t|\le(\log K)^2).
 \end{equation}
-The parameter $\vartheta$ is fixed. We first establish a polynomial
+\end{proposition}
+\begin{proof}
+We first establish a polynomial
 estimate which also explains the threshold $1/3$.
 
 \subsubsection{Smooth dyadic polynomials}
@@ -2608,6 +2726,7 @@ $\zeta^{(N)}(z)=\zeta(z)/\zeta_N(z)$. The symmetric-square formulas of ILS give
  Q_k(z)=N^z\pi^{-3z/2}
  \Gamma((z+1)/2)\Gamma((z+k-1)/2)\Gamma((z+k)/2).
 \]
+For the approximate functional equation compare \cite[Theorem~5.3]{IK}.
 Apply the residue theorem to $L_f(s+w)K^w e^{w^2}/w$ between the
 lines $2$ and $-2$. The only possible pole is at zero. Change $w$ to $-w$
 in the second line and use the functional equation. This yields
@@ -2655,63 +2774,99 @@ Minkowski's inequality for the $L^2(\mathcal E)$ norm now gives
 \]
 including the $O(\log K)$ blocks. Since $4b+\epsilon/4<\epsilon$,
 this proves \eqref{eq:G11}.
+\end{proof}
 
 \subsection{Removing the harmonic weights}
 
-Fix the remaining parameters
+Set $\mathcal L=\rho/4$, $\epsilon_0=\mathcal L/4$, $b=\epsilon_0/20$,
+$\xi=\mathcal L/1000$ and $\beta=2$. Use Proposition~\ref{prop:moment}
+with $\epsilon=\epsilon_0$.
+In the joint row put $M=\lfloor2W/H\rfloor$ and take
 \[
- \alpha=(1+3\delta)/2,\qquad T=K^\alpha,\qquad
- \vartheta=1/3+g/2,\qquad \beta=2.
+ K_m=x_0-W+(m-1/2)H,\qquad
+ I_m=[K_m-H/2,K_m+H/2),\qquad 1\le m\le M .
 \]
-In particular $0<\alpha<1$ and $\delta<1/3<\vartheta<1$.
-Consider
-\[
- S_k=\sum_{(m,N)=1}\frac{e^{-m/T}}m\Delta_{k,N}^*(m^2,n).
-\]
-For each form the weighted $m$ series with $\lambda_f(m^2)$ equals
-\[
- \frac1{2\pi i}\int_{(2)} Z^N(1+z,f)T^z\Gamma(z)\,dz
- = Z^N(1,f)+\frac1{2\pi i}\int_{(-1/2+b)}
-                       Z^N(1+z,f)T^z\Gamma(z)\,dz .
-\]
-Mellin inversion on $(2)$ is termwise by absolute convergence and
-the integrability of gamma there. For the move of contour, use
-$Z^N(s,f)=L_f(s)/(\zeta^{(N)}(2s)\zeta_N(s+1))$.
-For $\Re s\ge1/2+b$ the reciprocal Euler factors are uniformly
-bounded by constants depending on $N,b$. Only the simple gamma
-pole at zero is crossed. The polynomial bounds above and
-Stirling justify the horizontal limits and make the shifted integral
-over $|\Im z|>(\log K)^2$ smaller than any inverse power of $K$,
-uniformly for the weights in question. The term at zero gives
-$12B_k(n)/((k-1)N)$ by \eqref{eq:G3}.
+They cover the band except for a final piece of length $<H$ (and
+possibly an endpoint), with $MH\asymp W$ and
+$M\asymp K^{\sigma-\delta}=K^{2/9-3\tau}\to\infty$.
+Use $\psi_0$ at $Z=K_m$ so only interior points contribute. Thus no weight
+$q=k-1$ contributes twice. In the single row use one interval
+$[K-H,K+H]$ with $\psi$, so again $MH\asymp W$ with $M=1$.
+The union lies in $|q-K|\le G$ for large $K$ since $\sigma<\vartheta$.
 
-To estimate the error, $\tau(n)=r+1\ll_\ell\log K$ bounds
-$|\lambda_f(n)|$. At any remaining height, Cauchy-Schwarz, the
-bounded mass per weight, $H<G$ and \eqref{eq:G11} imply
+Here $M$ counts windows, independently of the level divisor below.
+For now use newforms and abbreviate $B_k=B_{k,N}^{\mathrm{new}}$. Set
 \[
- \frac1H\sum_{|k-1-K|\le H}\sum_f\omega_f |L_f(1/2+b+it)|
-   \ll (G/H)^{1/2}K^{\epsilon/2}.
+ S_k=\sum_{(m,N)=1}\frac{e^{-m/T}}m\Delta^*_{k,N}(m^2,n),
+ \qquad R_k=S_k-\frac{12}{Nq}B_k(n).
 \]
-Sums in $k$ here and below use even weights. The gamma factor on
-the shifted line has bounded $L^1$ norm. Using the free small
-$\epsilon$ of \eqref{eq:G11} and absorbing $T^b$ and logs into an arbitrarily
-small new $\epsilon$, we get
+For each $f$
+the smoothed series in $\lambda_f(m^2)$ equals
+\[
+ \frac{1}{2\pi i}\int_{(2)}Z^N(1+z,f)T^z\Gamma(z)\,dz
+ = Z^N(1,f)+\frac{1}{2\pi i}\int_{(-1/2+b)}
+                      Z^N(1+z,f)T^z\Gamma(z)\,dz .
+\]
+Absolute convergence gives the first expression by Mellin inversion.
+On $\Re(1+z)\ge1/2+b$ the reciprocal of
+$\zeta^{(N)}(2+2z)\zeta_N(2+z)$ is bounded, by absolute convergence
+and the finite product. Only the gamma pole is crossed. The polynomial
+growth above and Stirling justify the move and discard
+$|\Im z|>\log^2 K$ with arbitrary power saving. \eqref{eq:G3} gives exactly the
+subtracted term. Since $|\lambda_f(n)|\le r+1\ll_\ell\log K$,
+\[
+ |R_k|\ll_A K^{-A}+T^{-1/2+b}\log K
+   \int_{|t|\le\log^2 K}|\Gamma(-1/2+b+it)|
+     \sum_f\omega_f|L_f(1/2+b+it)|\,dt .
+\]
+The error is uniform, since $\sum_f\omega_f\ll1$. Denote the
+average with the chosen bump at a given center by $\langle\cdot\rangle_Z$.
+For each fixed $t$ apply Cauchy-Schwarz on the entire union $\mathcal U$
+of contributing weights, with multiplicities $\omega_f$. The total
+mass is $O(MH)$ and Proposition~\ref{prop:moment} majorizes the sum of squares by
+$O(GK^{\epsilon_0})$. In particular
+\[
+ \frac{1}{MH}\sum_{k\in\mathcal U}\sum_f\omega_f|L_f(1/2+b+it)|
+  \ll (G/(MH))^{1/2}K^{\epsilon_0/2}.
+\]
+Both bumps are bounded and the gamma factor is integrable. Thus
+\[
+ \frac1M\sum_Z \langle |R_k|\rangle_Z
+ \ll K^{-\alpha/2+(\vartheta-\sigma)/2+\mathcal L}
+ =K^{-1/3-r_{\rm rem}+\mathcal L},
+\]
+where
+\[
+ r_{\rm rem}=\frac{\alpha-\vartheta+\sigma}{2}-\frac13
+  =\begin{cases}w/4&{\rm single},\\ \tau&{\rm joint}.\end{cases}
+\]
+Here $\alpha b+\epsilon_0/2<\mathcal L$ leaves room for $\log K$.
+This uses $G/(MH)$ once. Applying a separate bound with $G/H$ in
+each of the $M$ intervals would lose the gain.
+
+For the single row $r_{\rm rem}>\rho+\mathcal L$. In the joint
+row discard centers at which $\langle |R_k|\rangle_Z>K^{-1/3-\rho}$.
+By positivity and the last bound their proportion is
+\[
+ O(K^{-r_{\rm rem}+\mathcal L+\rho})=O(K^{-27\tau/32})
+                                      =O(K^{-\tau/2}).
+\]
+This selection is made after integrating in $t$. A finite union
+over shifts and all levels dividing the original $N$ still costs
+$O_{N,\ell,\tau,\psi,\{h\}}(M K^{-\tau/2})$ intervals. On every
+retained interval, simultaneously for these choices,
 \begin{equation}\label{eq:G15}
-\begin{split}
- \left\langle i^k S_k\right\rangle
- &=\frac{12}N\left\langle\frac{i^k B_k(n)}{k-1}\right\rangle
- +O_\epsilon(K^{-\alpha/2+(\vartheta-\delta)/2+\epsilon})\\
- &=\frac{12}N\left\langle\frac{i^k B_k(n)}{k-1}\right\rangle
- +O_\epsilon(K^{-1/3-3g/4+\epsilon}).
-\end{split}
+ \langle i^k S_k\rangle_Z
+ =\frac{12}{N}\langle i^k B_k(n)/q\rangle_Z
+       +O(K^{-1/3-\rho}).
 \end{equation}
-The harmonic mean estimate has no $n$ dependence. In \eqref{eq:G15} the
-entire loss from the shifted prime power is bounded by $O(\log K)$.
+The geometric estimates below are uniform on every interval,
+including the discarded ones.
 
 \subsection{Geometry, truncations and the shifted resonance}
 
-Apply \eqref{eq:G5} and \eqref{eq:G4}, put $u=ml$, and keep the full exponential weight.
-The diagonal $m^2l^2=n$ forces $l=1$, $m=\sqrt n$ because $(n,N)=1$.
+Apply \eqref{eq:G5} and \eqref{eq:G4}, put $u=mr_0$, and keep the full exponential weight.
+The diagonal $m^2r_0^2=n$ forces $r_0=1$, $m=\sqrt n$ because $(n,N)=1$.
 It equals
 \[
  \mathbf1_{2\mid j}\frac{\varphi(N)}{N\sqrt n}\exp(-\sqrt n/T)
@@ -2720,17 +2875,17 @@ in $S_k$, since $\sum_{L\mid N}\mu(L)/L=\varphi(N)/N$.
 For even $j$ this is $O_A(K^{-A})$ for all $A$ because
 $\sqrt n/T\asymp_R K^{1-\alpha}$. In the remaining terms
 $i^k i^{-k}=1$. Thus up to this negligible diagonal
-$\langle i^k S_k\rangle$ equals
+$\langle i^k S_k\rangle_Z$ equals
 \begin{equation}\label{eq:G16}
  2\pi\sum_{LM=N}\frac{\mu(L)}L
- \sum_{l\mid L^\infty}\sum_{(m,N)=1}\frac{e^{-m/T}}{u}
+ \sum_{r_0\mid L^\infty}\sum_{(m,N)=1}\frac{e^{-m/T}}{u}
  \sum_{M\mid c}\frac{S(u^2,n;c)}c\,
                   \mathcal J\left(x_0\frac{u}{Rc}\right).
 \end{equation}
 
 \subsubsection{Absolute convergence and the two tails}
 
-For any $Y>0$ and $0<\epsilon<1/4$ we have
+For any $Y>0$ and $0<\epsilon<1/4$ (below take $\epsilon=\mathcal L/16$) we have
 \begin{equation}\label{eq:G17}
  \begin{split}
  \sum_{c\le Y}\frac{|S(u^2,n;c)|}c
@@ -2759,13 +2914,13 @@ average and prove absolute convergence of \eqref{eq:G16}, since
 \[
  \sum_{m\ge1}e^{-m/T}m^{-1/2+\epsilon}\ll_\epsilon T^{1/2+\epsilon},
  \quad
- \sum_{l\mid N^\infty}l^{-a}=\prod_{p\mid N}(1-p^{-a})^{-1}<\infty
+ \sum_{r_0\mid N^\infty}r_0^{-a}=\prod_{p\mid N}(1-p^{-a})^{-1}<\infty
  \quad(a>0).
 \]
 The first bound follows by comparison with the integral from zero.
 In particular the whole $c>B$ tail is exponentially small up to a
-factor $T^{1/2+\epsilon}$. For $l>K^\beta$ use
-$l^{-1/2+\epsilon}\le K^{-\beta(1/2-2\epsilon)}l^{-\epsilon}$.
+factor $T^{1/2+\epsilon}$. For $r_0>K^\beta$ use
+$r_0^{-1/2+\epsilon}\le K^{-\beta(1/2-2\epsilon)}r_0^{-\epsilon}$.
 The tail including the outer $1/u$ is
 \[
  \ll K^{-1/3} T^{1/2+\epsilon} K^{-\beta(1/2-2\epsilon)}
@@ -2778,20 +2933,20 @@ sum with $2T$ instead of $T$, hence this range is negligible too.
 
 \subsubsection{Exact resonance and removal of the cutoff there}
 
-Separate $u=Rc$ in the full sum \eqref{eq:G16}. As $(l,R)=1$ we have
-$m=Rv$, $c=vl$, $(v,N)=1$. No prime of $M$ divides $vl$, by
-squarefreeness of $N=LM$ and $l\mid L^\infty$. Since $M\mid c$,
+Separate $u=Rc$ in the full sum \eqref{eq:G16}. As $(r_0,R)=1$ we have
+$m=Rv$, $c=vr_0$, $(v,N)=1$. No prime of $M$ divides $vr_0$, by
+squarefreeness of $N=LM$ and $r_0\mid L^\infty$. Since $M\mid c$,
 this forces $M=1,L=N$. Conversely each $c$ has exactly one
-decomposition $vl$ with $l\mid N^\infty$ and $(v,N)=1$.
+decomposition $vr_0$ with $r_0\mid N^\infty$ and $(v,N)=1$.
 Here $1/(uc)=1/(Rc^2)$ and
 \[
  S(u^2,n;c)=S(0,n;c)=\sum_{d\mid(c,n)}d\mu(c/d).
 \]
 Indeed inversion permutes the units, and expanding their indicator
 by M\"obius inversion gives the displayed divisor sum by additive
-orthogonality. If a prime $p\mid N$ occurs in $l$ to exponent at
+orthogonality. If a prime $p\mid N$ occurs in $r_0$ to exponent at
 least two, every $\mu(c/d)$ vanishes. Thus the nonzero resonant
-terms have $l\mid N$, so for large $K$ the $l$ tail cannot remove any.
+terms have $r_0\mid N$, so for large $K$ the $r_0$ tail cannot remove any.
 
 Write $v(c)$ for the prime-to-$N$ part of $c$. Without the weight,
 absolute convergence and $c=da$ give
@@ -2813,7 +2968,7 @@ $\zeta(2)\ll Rd/T$. This accounts for the shift in the cutoff.
 By \eqref{eq:G8}, the resonance contributes to \eqref{eq:G16}
 \begin{equation}\label{eq:G19}
  \frac{\pi\mu(N)}{N\zeta(2)} A_h J_K(x_0)
- +O\left(K^{-1/3-2b_0}+K^{-1/3}T^{-1}\log^2 K\right).
+ +O\left(K^{-1/3}(K^{\sigma-1/3}+K^{-1/6})+K^{-1/3}T^{-1}\log^2 K\right).
 \end{equation}
 In particular the arithmetic sum in JS Section 3 is
 $\sum_{d\mid n}1/d=\sigma_1(n)/n$. Substituting $\tau(n)/n$ for
@@ -2821,29 +2976,25 @@ this quantity would change its order of magnitude.
 
 \subsubsection{Nonstationary and near-transition off-diagonal terms}
 
-On $c\le 2u/R$ and $|u/(Rc)-1|>2E$,
+Put $x=x_0u/(Rc)$. On $c\le2u/R$ with $|u/(Rc)-1|>2E$,
 \[
- |x_0 u/(Rc)-K|\ge x_0|u/(Rc)-1|-|x_0-K|
-                  >2K^{\eta+\delta}-1>K^{\eta+\delta}.
+ |x-Z|\ge x_0|u/(Rc)-1|-|x_0-Z|>2KE-W>KE,
 \]
-Thus \eqref{eq:G9} and \eqref{eq:G17} bound the total by
-$O_A(K^{-A}T^{1/2+\epsilon})$, negligible for arbitrary $A$.
-The equality $c=2u/R$ belongs to this range when integral and $K$
-is large.
-
-It remains to bound
-$0<|u-Rc|\le 2E Rc$. Since $E=o(1)$, $c\asymp_R u$ and
-$1\le |u-Rc|\le4Eu$ for large $K$. The map $c\mapsto u-Rc$
-is injective into the nonzero integers of that interval in absolute
-value. There are at most $2\lfloor4Eu\rfloor\le8Eu$ possibilities,
-including when $R\nmid u$. An added 1 in this count would lose
-the saving. Weil's bound here is exactly
+since $KE/K^{1/3}=K^{2(1/3-\delta)+w}\to\infty$.
+By \eqref{eq:G9} and the absolute majorants following \eqref{eq:G17}
+the cost is $O_A(K^{-A}T^{1/2+\epsilon})$. Otherwise off resonance
+\[
+ 0<|u-Rc|\le2ERc\le4Eu,\qquad c\asymp_R u .
+\]
+The map $c\mapsto u-Rc$ injects into the nonzero integers in
+$[-4Eu,4Eu]$, giving at most $8Eu$ choices even if $R\nmid u$.
+Weil's bound here is exactly
 \[
  \frac{|S(u^2,n;c)|}c
  \le \tau(c)c^{-1/2}(m^2,n,c)^{1/2}
  \ll_{\epsilon,R} u^{-1/2+\epsilon}(m^2,n)^{1/2},
 \]
-since $(l,n)=1$. In particular replacing $m^2$ inside the gcd by
+since $(r_0,n)=1$. In particular replacing $m^2$ inside the gcd by
 $m$ is unjustified.
 
 For every real $X\ge1$, partition by $a=v_\ell(m)$. On the group
@@ -2865,51 +3016,135 @@ The sum with extra factor $e^{-m/T}m^\epsilon$ is therefore
 $\ll_\epsilon T^{1/2+\epsilon}\log(2T)$ since
 $\sum_{a\ge0}(a+1)2^{(a+1)(1/2+\epsilon)}e^{-2^a}<\infty$.
 
-Multiplying the count, Weil bound, $1/u$ and \eqref{eq:G8}, the near
-off-diagonal is at most a constant times
-\begin{equation}\label{eq:G21}
- \begin{split}
- K^{-1/3}E
- \sum_{l\mid N^\infty}l^{-1/2+\epsilon}
- \sum_m e^{-m/T}m^{-1/2+\epsilon}(m^2,n)^{1/2}
- &\ll K^{-1/3+\eta+\delta-1}T^{1/2+\epsilon}\log(2T)\\
- &= K^{-1/3-3g/4+\alpha\epsilon}\log(2T).
- \end{split}
-\end{equation}
-In the last step $\eta+\delta-1+\alpha/2=-2\delta+g/4+
-(1+3\delta)/4=-3g/4$. Extending the $l$ sum in this positive
-majorant introduces no factor $K^\beta$.
-
-\subsubsection{Collecting the errors and the constant}
-
-For clarity, before multiplying by $K$, the bounds just proved are
-as follows. The symbol $\epsilon$ can be chosen arbitrarily small.
-
-\begin{center}
-\begin{tabular}{ll}
-Source & Bound\\
-Removing harmonic weights & $K^{-1/3-3g/4+\epsilon}$\\
-Diagonal, large $c$, nonstationary terms & $O_A(K^{-A})$\\
-$l>K^\beta$ & $K^{-1/3+(\alpha-\beta)/2+(\alpha+2\beta)\epsilon}$\\
-Resonant cutoff & $K^{-1/3-\alpha}\log^2 K$\\
-Averaging the resonant Bessel function & $K^{-1/3-2b_0}$\\
-Near off-diagonal & $K^{-1/3-3g/4+\alpha\epsilon}\log(2T)$\\
-Replacing the denominator & $K^{\delta-1}\log K$\\
-\end{tabular}
-\end{center}
-For the last line, $|1/(k-1)-1/K|\ll H/K^2$ and
-$|B_k(n)|\le D_k(r+1)\ll K\log K$. The averaging mass is bounded.
-All lines are $O(K^{-1/3-\rho})$ on choosing, for example,
-$\epsilon<g/20$ in the displayed bounds, since $\beta=2$,
-$0<g<1/6$, $\alpha<1$ and $\rho=\min(g/2,2b_0)$.
-Consequently \eqref{eq:G15}-\eqref{eq:G21} give
+\subsubsection{Distance from the transition}
+For any $D_0\asymp K$ with $|q-D_0|\le C K^{1/3}$ put
+$y=|x/D_0-1|$. Uniformly for $x\ge0$ and $y>0$,
 \[
- \frac{12}{NK}\langle i^k B_k(n)\rangle
+ |J_q(x)|\ll_C K^{-1/2} y^{-1/4}.
+\]
+Here the comparison constants for $D_0\asymp K$ are fixed.
+For $x<3D_0/4$ the first derivative test on each half gives
+$O(K^{-1})$ since $q-x\gg K$ and $y\le1$. If $x>5D_0/4$
+then $q/x\le9/10$ for large $K$. On fixed small neighborhoods of
+$0,\pm\pi$ the phase derivative has modulus $\gg x$ and is monotone
+on each half. Elsewhere $|x\sin v|\gg x$ and the second derivative
+test gives $O(x^{-1/2})$ in total. This implies the distance bound since
+$x=D_0(1+y)$ and $(1+y)^{-1/2}\le y^{-1/4}$.
+
+It remains to prove the distance bound when $0<y\le1/4$. If
+$y\le C'K^{-2/3}$, the global $K^{-1/3}$ bound implies the distance bound.
+Take $C'$ large enough that for larger $y$,
+$|x-q|\ge D_0 y/2\gg Ky$. If $x<q$, the first derivative test on
+the two halves gives $O((Ky)^{-1})$. This is $O(K^{-1/2}y^{-1/4})$
+since $K^{1/2}y^{3/4}\gg1$. If $x>q$, choose a small fixed $a>0$
+so that $x(1-\cos v)\le (x-q)/2$ for $|v|\le a\sqrt y$,
+using $1-\cos v\le v^2/2$ and $x\asymp K$. Near $\pm\pi$ on the
+same length $|x\cos v-q|\ge q$. On these end pieces and the two
+halves near zero the derivative is monotone and the total is
+$O((Ky)^{-1})$. On each remaining piece
+$|x\sin v|\gg K\sqrt y$, so the second derivative test gives
+$O(K^{-1/2}y^{-1/4})$. This proves the distance bound including the transition range.
+
+For a given $u,R,Z$ put
+\[
+ z=\frac{x_0u}{RZ},\qquad c_*=\lfloor z+1/2\rfloor,\qquad
+ y_c=\left|\frac{x_0u}{RcZ}-1\right|=\frac{|z-c|}{c}.
+\]
+The nearest choice is made in all of $\mathbb Z$ before the
+positivity, divisibility and nonresonance tests. A half-integer
+tie is broken upward. On the near range, $y_c\ll E+W/K=o(1)$. At $c\ne c_*$
+we have $|z-c|\ge1/2$, so the distance bound with $D_0=Z$ gives
+\[
+ \left|J_{k-1}\left(\frac{x_0u}{Rc}\right)\right|
+                   \ll K^{-1/2}y_c^{-1/4}.
+\]
+This estimate holds for every positive $c\ne c_*$ and every
+contributing $k$, by the full range of the distance bound. The estimate also
+holds for $\mathcal J$ by bounded mass. In particular the bound
+does not require that the argument be separated from $q$ by $H$.
+
+\subsubsection{The nearest modulus}
+Write $g_n(m)=(m^2,n)^{1/2}$.
+There is no contribution here if $c_*$ is inadmissible, in particular
+if $u=Rc_*$. Otherwise $y_{c_*}$ can even be zero. We now use the
+distance to $x_0$ instead of the distance to $Z$. For the near range we have
+\[
+ y'=\left|x/x_0-1\right|=\frac{|u-Rc_*|}{Rc_*}
+        \ge\frac{1}{Rc_*}\gg_R u^{-1},\qquad y'\le2E .
+\]
+Since $|q-x_0|\ll W\ll K^{1/3}$, the distance bound at $D_0=x_0$ gives
+$|J_q(x)|\ll_R K^{-1/2}u^{1/4}$, including when $x=Z$ or $x=q$.
+For example at $x=Z$ the integer gap forces $u\gg_R K/W$,
+so the global transition bound suffices there. This change of
+reference avoids dividing by a possibly zero shifted distance.
+
+By Weil's bound above, the factor $1/u$ in \eqref{eq:G16} and bounded averaging mass,
+the total over the nearest choices is
+\[
+ \ll K^{-1/2}
+ \sum_{r_0\mid N^\infty}r_0^{-5/4+\epsilon}
+ \sum_{m\ge1}m^{-5/4+\epsilon}g_n(m)
+                   \ll_{N,\ell,R,\epsilon} K^{-1/2}.
+\]
+Indeed the exponential was bounded by one, and \eqref{eq:G20} on
+$2^a\le m<2^{a+1}$ bounds the inner block by
+$O_\ell((1+a)2^{-a(1/4-\epsilon)})$, summable uniformly in $r$.
+The $r_0$ product converges, giving a saving of $1/6$ relative to $K^{-1/3}$.
+
+\subsubsection{All other moduli}
+
+Order the $J$ remaining distances $|z-c|$ as $d_1\le\cdots\le d_J$.
+One has $d_1\ge1/2$ if $J>0$. The interval of radius $d_i$ about
+$z$ contains at most $2d_i+1$ integers, hence $d_i\ge(i-1)/2$
+and $d_i\ge i/4$ for all $i$. This works with ties and after any
+exclusions. Since $J\le8Eu$, the distance bound gives
+\[
+ \sum_{c\ne c_*,\,\text{near}}|\mathcal J(x_0u/(Rc))|
+   \ll K^{-1/2}u^{1/4}\sum_{i=1}^J i^{-1/4}
+   \ll K^{-1/2}u E^{3/4}.
+\]
+The empty sum is zero. The last inequality uses
+$\sum_{i=1}^J i^{-1/4}\le(4/3)J^{3/4}$. Combine this with the weighted form of \eqref{eq:G20}, Weil's bound and the factor $1/u$ in \eqref{eq:G16}. These moduli cost
+\begin{equation}\label{eq:G21}
+ \begin{aligned}
+ &\ll K^{-1/2}E^{3/4}
+     \sum_{r_0\mid N^\infty}r_0^{-1/2+\epsilon}
+     \sum_m e^{-m/T}m^{-1/2+\epsilon}g_n(m)\\
+ &\ll K^{-1/2}E^{3/4}T^{1/2+\epsilon}\log(2T)
+ \ll K^{-1/3-r_{\rm near}+\mathcal L},\\
+ &r_{\rm near}=\frac16+\frac34(2\delta-w)-\frac\alpha2
+    =\begin{cases}3w/4&{\rm single},\\ \tau/4&{\rm joint}.\end{cases}
+ \end{aligned}
+\end{equation}
+The sum over $r_0$ converges by the finite Euler product.
+
+\subsubsection{Collecting the savings}
+Deligne's bound gives $|B_k(n)|\ll_N K\log K$. Replacing $1/q$
+by $1/K$ in \eqref{eq:G15} costs $O(K^{\sigma-1}\log K)$.
+Relative to $K^{-1/3}$ the large divisor tail saves at least
+$(2-\alpha)/2-\mathcal L$, and the resonant cutoff saves
+$\alpha-\mathcal L$. The variation of the cubic integral saves
+$1/3-\sigma\ge8\rho$, and its tails and the nearest modulus save
+$1/6$. In both rows $r_{\rm near},r_{\rm rem}\ge2\rho$ and
+$\rho\le1/96$. Hence on retained windows \eqref{eq:G15}--\eqref{eq:G21}
+give
+\[
+ \frac{12}{NK}\langle i^k B_k(n_h)\rangle_Z
  =\frac{\pi\mu(N)}{N\zeta(2)} A_h J_K(x_0)+O(K^{-1/3-\rho}).
 \]
-The coefficient after multiplication by $NK/12$ is
-$\mu(N)K\pi/(12\zeta(2))=\mu(N)K/(2\pi)$ by $\zeta(2)=\pi^2/6$.
-As $i^k=(-1)^{k/2}$ this proves \eqref{eq:G1}, including the sign.
+Since $\pi/(12\zeta(2))=1/(2\pi)$, this proves \eqref{eq:G1}
+for newforms, also with center $Z$ in each retained joint window.
+
+\subsubsection{Full spaces}
+The degeneracy maps intertwine $T_n$ for $(n,N)=1$. Thus
+\[
+ B_{k,N}^{\rm full}(n)=\sum_{M\mid N}\tau(N/M)B_{k,M}^{\rm new}(n),
+ \qquad \sum_{M\mid N}\tau(N/M)\mu(M)=\prod_{p\mid N}(2-1)=1.
+\]
+The selection in \eqref{eq:G15} covers all these levels at once.
+Summing gives \eqref{eq:G1} with level factor $+1$, including at
+$N=1$. Likewise $\sum_{M\mid N}\tau(N/M)\varphi(M)=I(N)$.
+In either space $D_k=q d_{\mathcal S}/12+O_N(1)>0$ for large $K$.
 
 \subsection{The common witness and all orders}
 
@@ -2955,7 +3190,7 @@ $(b^a-b^{a+1})/(1-b)=b^a$, including $d=0$. Therefore
 
 The eigenvalues at good prime powers obey
 $\lambda_f(\ell^a)=U_a(t_f)$ by the Hecke recursion with initial
-values $1,2t_f$. Thus
+values $1,2t_f$. In either space write $B_k=B_k^{\mathcal S}$. Thus
 \[
  B_k(n_0)-2B_k(n_1)+B_k(n_2)=D_k\,\lambda_k(P_j).
 \]
@@ -2969,22 +3204,24 @@ To respect the precise interval in Theorem~\ref{thm:G}, apply \eqref{eq:G1} with
 $\psi_0(v)=2\psi(2v)$ in all three averages. This is permissible
 for every original $\psi$. The support now has
 $|k-K|\le H/2+1\le H$ for large $K$. Denote this average by
-$\langle\cdot\rangle_0$. By \eqref{eq:G1}, \eqref{eq:G22}, \eqref{eq:G23} and $D_k\ll_N K$,
+$\langle\cdot\rangle_0$. In the joint case use the same notation
+at each retained center $Z$ with the bump $\psi_0$ already chosen,
+so $q$ lies strictly inside its interval. By \eqref{eq:G1}, \eqref{eq:G22}, \eqref{eq:G23} and $D_k\ll_N K$,
 \[
  \left\langle i^k D_k(\lambda_k-\mu_{\rm KM})(P_j)\right\rangle_0
- =\left(\frac{\mu(N) C_0(1-\ell^{-1})}{2\pi}+o(1)\right)K^{2/3}.
+ =\left(\frac{\gamma_{\mathcal S} C_0(1-\ell^{-1})}{2\pi}+o(1)\right)K^{2/3}.
 \]
 Subtracting the reference cost only $O_{N,\ell}(1)$ here.
 The absolute value of the average is at most
 $\langle D_k\rangle_0$ times the largest absolute centered moment
 on its support. The mass is $1/2+o(1)$, so
-$\langle D_k\rangle_0\sim K\varphi(N)/24$.
-Squarefreeness gives $|\mu(N)|=1$. The largest centered moment is
+$\langle D_k\rangle_0\sim Kd_{\mathcal S}/24$.
+Squarefreeness gives $|\gamma_{\mathcal S}|=1$. The largest centered moment is
 therefore at least
 \[
- \left(\frac{12 C_0(1-\ell^{-1})}{\pi\varphi(N)}+o(1)\right)K^{-1/3}.
+ \left(\frac{12 C_0(1-\ell^{-1})}{\pi d_{\mathcal S}}+o(1)\right)K^{-1/3}.
 \]
-Choose an even maximizer $k_j$. The implied positive lower constant
+Choose an even maximizer among contributing weights $k_j$. The implied positive lower constant
 can depend only on $N,\ell$, though the starting index can depend
 on $\delta,\psi$. Since $k_j\sim K$ and the ratio of successive
 centers tends to $\sqrt\ell>1$, the sequence is eventually increasing
@@ -3025,46 +3262,38 @@ The reference is the semicircle law with density
 $(2/\pi)\sqrt{1-t^2}$ on $[-1,1]$. Its $U_d$ moments for $d>0$
 vanish by sine orthogonality. The total mass before normalization depends on the level.
 
-We show uniformly for every even $k$ with $|k-K|\le H$ that
+We show uniformly for every even $k$ with $|k-x_0|\le c_0K^{1/3}$ that
 \begin{equation}\label{eq:G24}
  \Delta_{k,N}^*(1,n_h)
  =\mathbf1_{h=0}\,2\pi i^{-k}\frac{\mu(N)}{N}
    \prod_{p\mid N}(1-p^{-2})J_{k-1}(x_0)+O_{N,\ell,h}(K^{-1/2}).
 \end{equation}
-The Bessel calculation at $x_0$ above is unchanged with $H+1$ in
-place of $H$. Formula \eqref{eq:G5} now has $u=l$ with no $m$ sum. The
-diagonal is absent. A resonance would require $l=Rc$, impossible
-for $h\ge1$ because $(l,R)=1$. In particular the $l=1$ term would
-need $c=1/R$. For $h=0$ the resonance is $c=l$, $M=1,L=N$.
-Then $S(l^2,n_0;l)=\mu(l)$, and
-$\sum_{l\mid N^\infty}\mu(l)/l^2=\prod_{p\mid N}(1-p^{-2})$.
+Formula \eqref{eq:G5} now has $u=r_0$ with no $m$ sum. The
+diagonal is absent. A resonance would require $r_0=Rc$, impossible
+for $h\ge1$ because $(r_0,R)=1$. In particular the $r_0=1$ term would
+need $c=1/R$. For $h=0$ the resonance is $c=r_0$, $M=1,L=N$.
+Then $S(r_0^2,n_0;r_0)=\mu(r_0)$, and
+$\sum_{r_0\mid N^\infty}\mu(r_0)/r_0^2=\prod_{p\mid N}(1-p^{-2})$.
 This is the coefficient in \eqref{eq:G24}.
 
-For completeness, keep $\epsilon=1/32$ in \eqref{eq:G17}. The range $c>2l/R$
-is exponentially small as before. The range $l>K^{1/2}$ is
+For completeness, keep $\epsilon=1/32$ in \eqref{eq:G17}. The range $c>2r_0/R$
+is exponentially small as before. The range $r_0>K^{1/2}$ is
 $O(K^{-1/3-1/4+\epsilon})$ by the tail estimate following \eqref{eq:G17} with no $m$ sum.
-For $l\le K^{1/2}$, $c\le2l/R$ and $l\ne Rc$,
+For $r_0\le K^{1/2}$, $c\le2r_0/R$ and $r_0\ne Rc$,
 \[
- |x-q|\ge x_0/(Rc)-|x_0-q|\gg K/l,\qquad
- x=x_0 l/(Rc),\quad q=k-1.
+ |x-q|\ge x_0/(Rc)-|x_0-q|\gg K/r_0,\qquad
+ x=x_0 r_0/(Rc),\quad q=k-1.
 \]
-If $x<q$, the first derivative test in \eqref{eq:G6} gives $O(l/K)$.
-If $x>q$, then $(x-q)/x\gg 1/l$ by the gap and $q\asymp K$.
-On $|v|\le c_0/\sqrt l$ with $c_0>0$ sufficiently small,
-$x\cos v-q\ge(x-q)/2$. Near $\pm\pi$ on the same length its
-absolute value is at least $q$. Use the first derivative test
-on the monotone halves of these intervals. Elsewhere
-$|x\sin v|\gg K/\sqrt l$ and the second derivative test applies.
-Together the bounds are $O(l/K+K^{-1/2}l^{1/4})$,
-which is $O(K^{-1/2}l^{1/4})$ since $l\le K^{1/2}$.
-With \eqref{eq:G17} and the outer $1/l$, the cost is
-$\ll K^{-1/2}\sum_{l\mid N^\infty} l^{-1/4+\epsilon}\ll_N K^{-1/2}$.
+Indeed $|x_0-q|\ll K^{1/3}$. Apply the distance bound with $D_0=x_0$
+and $|x/x_0-1|\ge1/(Rc)\gg1/r_0$ to get $O(K^{-1/2}r_0^{1/4})$.
+With \eqref{eq:G17} and the outer $1/r_0$, the cost is
+$\ll K^{-1/2}\sum_{r_0\mid N^\infty} r_0^{-1/4+\epsilon}\ll_N K^{-1/2}$.
 This proves \eqref{eq:G24} without extrapolating a transition theorem to the
 two smaller prime powers.
 
 At $(1,1)$ the diagonal in \eqref{eq:G5} is $\varphi(N)/N$.
-For $l\le K^{1/2}$ use \eqref{eq:G6} with $x=4\pi l/c$ and sum
-$(O(K^{-1/2})/c)^q$. For larger $l$ the preceding tail proof
+For $r_0\le K^{1/2}$ use \eqref{eq:G6} with $x=4\pi r_0/c$ and sum
+$(O(K^{-1/2})/c)^q$. For larger $r_0$ the preceding tail proof
 applies with $R=1$ and $4\pi$ in place of $x_0$ (only an upper
 bound for it was needed). Thus
 $\Delta_{k,N}^*(1,1)=\varphi(N)/N+O_N(K^{-1/2})$.
@@ -3082,13 +3311,32 @@ this window. For the unnormalized measure at $N>1$ an interval
 containing the full support already detects the mass defect against
 a probability. Ordinary Wasserstein distances require equal masses.
 
-Taking first index $R_h^2$ instead would restore $c=l$ for each
+Taking first index $R_h^2$ instead would restore $c=r_0$ for each
 shift, with the same leading coefficient in all three terms.
-Indeed the argument then becomes $x_0l/c$ and the Kloosterman sum
-at $c=l$ is still $\mu(l)$. The preceding off-resonance estimates
+Indeed the argument then becomes $x_0r_0/c$ and the Kloosterman sum
+at $c=r_0$ is still $\mu(r_0)$. The preceding off-resonance estimates
 use only \eqref{eq:G17} and the argument, so they apply unchanged. These are
 moments of $U_{2h}U_{j-2h}$, and their leading terms cancel under
 $1,-2,1$. They do not represent the desired test $P_j$.
+
+\subsubsection{Counting up to every large $X$}
+By the choice of $c_0$ the absolute harmonic moment is at least
+$(\pi C_0\prod_{p\mid N}(1-p^{-2})/\varphi(N)+o(1))K^{-1/3}$.
+Let $a_{N,\ell}$ be the minimum of this leading constant and the
+two constants for the selected natural laws above. For large $j$
+the absolute centered moment is at least $(a_{N,\ell}/2)K^{-1/3}$
+in each case. Since $K^{-1/3}\ge k^{-1/3}/2$ and
+$j\le3\log k/\log\ell$, the derivative and CDF bounds allow
+$c_{N,\ell}=a_{N,\ell}\log\ell/192$ independently of $\epsilon$.
+
+Choose the largest $j$ with $x_0\le X/2$. Then
+$X/(2\sqrt\ell)<x_0\le X/2$ and both bands, including the shift
+from $q$ to $k$, lie below $X$. Take $\tau=\min(1/36,\epsilon/3)$.
+Each retained interval supplies a distinct weight for each space,
+so the count is at least
+$(1-O(K^{-\tau/2}))M\gg K^{2/9-3\tau}\gg_{\ell,\epsilon}X^{2/9-\epsilon}$.
+The harmonic band contains $c_0K^{1/3}+O(1)$ even weights.
+This completes the proof of Theorem~\ref{thm:G}.
 
 \section{Numerical and Algebraic Verification}\label{sec:checks}
 Using rational arithmetic we checked 396 one-sided rules and
@@ -3302,35 +3550,34 @@ index through 64 the unnormalized traces agreed exactly with the
 coefficients of $\prod_{d\mid N}\eta(dz)^a$ for
 $(N,k,a)=(1,12,24),(2,8,8),(3,6,6),(6,4,2)$.
 
-With $\delta=0.30$ we normalized the bump
-$\exp(-1/(1-v^2))$ on $|v|<1$ (zero elsewhere) by quadrature.
-We divided the signed average of the second difference by
-$KJ_K(x_0)/(2\pi)$, using midpoint quadrature at $4K$ and $8K$
-points on $[0,\pi]$. The target is $\mu(N)$ times \eqref{eq:G23}.
-For $\ell=2,3,5$ we used $13\le j\le20$, $8\le j\le13$ and
-$6\le j\le9$, respectively. The final value for each pair follows.
-\[
-\begin{array}{rrrr|rrr}
-N&\ell&j&K&\text{Scaled difference}&\text{Target}&\text{Ratio}\\\hline
-1&2&20&12867&0.47934&0.50000&0.9587\\
-3&2&20&12867&-0.47912&-0.50000&0.9582\\
-1&3&13&15867&0.70821&0.66667&1.0623\\
-2&3&13&15867&-0.65080&-0.66667&0.9762\\
-6&5&9&17562&0.77509&0.80000&0.9689
-\end{array}
-\]
-All 32 differences had the predicted sign. The largest relative
-deviation was $33.69\%$ overall and $6.23\%$ over the final two
-values in each family. These floating-point comparisons carry
-no certified error bound.
+For the full space omit the local subtraction, replace $\varphi(N)$
+by $I(N)$ and $\mathbf1_{N=1}$ by $\tau(N)$. We checked the
+oldform identity coefficient by coefficient and the factor $+1$.
+At $\delta=0.19$ we averaged the signed second difference with
+the normalized bump $\exp(-1/(1-v^2))$ on $|v|<1$ and divided by
+$KJ_K(x_0)/(2\pi)$ using $4K$ and $8K$ midpoint samples.
+For $(\ell,N)=(2,3),(3,2),(5,6)$ we took $j=15$--$20$, $9$--$13$
+and $6$--$9$, respectively. Level-one newforms and both level-$N$
+spaces gave all 45 predicted signs against $\gamma_{\mathcal S}$
+times \eqref{eq:G23}. The largest relative deviation was $71.39\%$
+and the largest family mean ratio deviation was $30.07\%$.
+These finite comparisons have no certified numerical precision.
+
+The v5.0.0 checks also compare \eqref{eq:G7} with a direct Bessel
+series on two Fourier grids for five parameter sets. Both reject
+dropping $1/Y$ from $1/(2Y)$. Rational arithmetic verifies 34
+single-window affine margins (split at $\delta=1/4$) and 37 joint
+margins by endpoint and midpoint tests. The $c_*$ geometry tests
+include $61{,}878$ non-nearest comparisons, 188 ties, 1632 exact
+resonances and 26 shifted zero distances.
 
 \begin{thebibliography}{99}
 \bibitem{AL} A. O. L. Atkin and J. Lehner,
 \emph{Hecke operators on $\Gamma_0(m)$}, Math. Ann. \textbf{185}
 (1970), 134--160.
-\bibitem{BCZ} D. Basak, C. Castillo and A. Zaharescu,
-\emph{Surfaces associated to zeros of automorphic $L$-functions},
-\href{https://ccasti30.web.illinois.edu/files/CorrelationSurfaces.pdf}{preprint}.
+\bibitem{IK} H. Iwaniec and E. Kowalski,
+\emph{Analytic Number Theory}, American Mathematical Society
+Colloquium Publications \textbf{53}, AMS, Providence, RI, 2004.
 \bibitem{C} W. Cason, A. Jim, C. Medlock, E. Ross, T. Vilardi and H. Xue,
 \emph{Nonvanishing of second coefficients of Hecke polynomials on the
 newspace}, Int. J. Number Theory \textbf{21} (2025), 1479--1512,

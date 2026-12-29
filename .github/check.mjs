@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { closeSync, openSync, readFileSync, readdirSync } from 'node:fs';
+import { closeSync, openSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,8 +8,8 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const title = 'Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra';
 const author = 'omoriray';
-const pages = 46;
-const version = '4.0.0';
+const pages = 49;
+const version = '5.0.0';
 const date = '2026-12-29';
 const editions = ['main', 'tlms-submission'];
 const diagnostics = /(?:warning|error)(?:\s*\([^)]*\))?:|(?:LaTeX|Class \S+|Package \S+) Warning|Overfull|Underfull|Missing character|undefined (?:citations?|references?)|duplicate destination|^!/im;
@@ -32,6 +32,7 @@ inspect();
 const sources = editions.map(name => readFileSync('paper/' + name + '.tex'));
 assert.ok(sources[0].equals(sources[1]), 'TeX editions differ');
 const raw = read('paper/main.tex');
+assert.ok(raw.includes('\\frac{1}{2Y}\\int_{\\mathbb R}\\widehat F(u)e(-Zu/Y)'), 'Poisson Jacobian');
 assert.doesNotMatch(raw, /verify\\?_certificates|scripts\/|\.github\/|\.mjs\b|\.py\b/i);
 const main = raw.replace(/(?<!\\)%.*$/gm, '').replace(/\s+/g, ' ');
 const values = regex => [...main.matchAll(regex)].map(m => m[1].trim());
@@ -50,7 +51,7 @@ for (const list of [labels, bib]) assert.equal(list.length, new Set(list).size);
 for (const key of values(/\\(?:eqref|ref)\*?\s*\{([^}]+)\}/g)) assert.ok(labels.includes(key), key);
 const cited = values(/\\cite\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}/g).flatMap(s => s.split(/\s*,\s*/));
 assert.deepEqual(new Set(cited), new Set(bib));
-for (const key of ['AL', 'BCZ', 'C', 'Deligne', 'GJ', 'GP15', 'GP', 'GLL', 'ILS', 'JS', 'Kesten', 'LPS', 'McKay', 'MS', 'MMRS', 'Nilli', 'R1', 'R2', 'Serre', 'SHJK', 'S', 'ST', 'STcorr']) {
+for (const key of ['AL', 'IK', 'C', 'Deligne', 'GJ', 'GP15', 'GP', 'GLL', 'ILS', 'JS', 'Kesten', 'LPS', 'McKay', 'MS', 'MMRS', 'Nilli', 'R1', 'R2', 'Serre', 'SHJK', 'S', 'ST', 'STcorr']) {
   assert.ok(bib.includes(key), key);
 }
 assert.match(main, /\\renewcommand\s*\{\\thetheorem\}\s*\{\\Alph\{theorem\}\}/);
@@ -96,12 +97,14 @@ function run(command, args, file) {
   assert.doesNotMatch(output, diagnostics);
   return output;
 }
-const checks = run('python', ['-B', 'scripts/verify_certificates.py'], 'paper/certificates.log');
+const checks = run('python', ['-I', '-S', '-W', 'error', '-B', 'scripts/verify_certificates.py'], 'paper/certificates.log');
 assert.doesNotMatch(checks, /\b(?:warnings?|errors?)\b/i);
 const summary = checks.match(/^PASS \d+ checks including \d+ rejected mutations$/m);
 assert.ok(summary && readme.includes(summary[0]), checks);
 console.log(summary[0]);
 if (process.platform === 'win32') process.env.FONTCONFIG_FILE = resolve('paper/fonts.conf');
+process.env.SOURCE_DATE_EPOCH = String(Date.parse(date) / 1000);
+const pdfs = [];
 for (const edition of editions) {
   const base = 'paper/' + edition;
   run('tectonic', ['--only-cached', '--keep-logs', base + '.tex'], base + '.build.log');
@@ -111,6 +114,18 @@ for (const edition of editions) {
   const pdf = readFileSync(base + '.pdf');
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   assert.ok(pdf.subarray(-64).toString().trimEnd().endsWith('%%EOF'));
+  pdfs.push(pdf);
   console.log('PASS ' + base + '.pdf, ' + pages + ' pages, clean Tectonic build');
 }
+// xdvipdfmx incorporates the job name in the trailer ID. Keep the main
+// edition's ID only after comparing every other byte of the two builds.
+const submission = 'paper/tlms-submission.pdf';
+if (!pdfs[0].equals(pdfs[1])) {
+  const trailer = /\/ID\s*\[<[0-9a-f]{32}>\s*<[0-9a-f]{32}>\]/i;
+  const bodies = pdfs.map(pdf => pdf.toString('latin1').replace(trailer, ''));
+  assert.ok(bodies[0] === bodies[1], 'PDFs differ beyond the trailer ID');
+  writeFileSync(submission, pdfs[0]);
+}
+assert.ok(pdfs[0].equals(readFileSync(submission)), 'PDF editions differ');
+console.log('PASS byte-identical PDF editions');
 console.log('PASS all checks');

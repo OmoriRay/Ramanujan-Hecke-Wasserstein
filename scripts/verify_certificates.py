@@ -1949,23 +1949,185 @@ def algebra():
     print("PASS exact polynomial, derivative, A and KM checks, 4 <= j <= 100")
 
 
-def exponents():
-    # All bounds are affine except for one convex quadratic (large l tail),
-    # for which endpoint checks remain sufficient.
-    for delta in (F(1, 5), F(1, 3)):
-        g = (5*delta-1)/4
-        alpha = (1+3*delta)/2
-        theta = F(1, 3)+g/2
-        eta = 1-3*delta+g/4
-        b0 = (F(1, 3)-delta)/8
-        require((-alpha+theta-delta)/2 == -F(1, 3)-3*g/4, "harmonic exponent")
-        require(eta+delta-1+alpha/2 == -3*g/4, "near off-diagonal")
-        require(delta-F(1, 3)+2*b0 <= -2*b0 and -F(2, 3)+6*b0 <= -2*b0,
-              "cubic Bessel exponent")
-        eps = g/20
-        require((alpha-2)/2+(alpha+4)*eps < -g/2, "large l tail")
-        require(delta-1 < -F(1, 3)-g/2, "denominator replacement")
-    print("PASS power-saving exponent checks on [1/5, 1/3]")
+def series_bessel(q, x):
+    """Positive integer order. Use guard digits for cancellation at large x."""
+    with localcontext() as ctx:
+        ctx.prec = 100
+        z = Decimal.from_float(x) / 2
+        term = Decimal(1)
+        for i in range(1, q + 1):
+            term *= z / i
+        value = term
+        a = 0
+        while True:
+            a += 1
+            term *= -z*z / (a * (q + a))
+            value += term
+            if a > x and abs(term) < Decimal("1e-65"):
+                return float(value)
+
+
+def fourier_grid(A, B, cutoff):
+    """Trapezoidal transform of F(t)=(1+0.4*t)*bump(t), u=j/B >= 0."""
+    # t=i/A and u=j/B give the DFT phase -2*pi*i*j/(A*B).
+    size = A*B
+    roots = [cexp(-2j*pi*i/size) for i in range(size)]
+    samples = [0.0]*size
+    for i in range(1 - A, A):
+        samples[i] = (1 + 0.4*i/A)*bump(i/A)/A
+
+    def transform(row):
+        n = len(row)
+        step = size//n
+        if n % 2:  # Odd parts of the two grid sizes are just 3 and 9.
+            return [sum(v*roots[(i*j % n)*step] for i, v in enumerate(row))
+                    for j in range(n)]
+        even = transform(row[::2])
+        odd = transform(row[1::2])
+        for j in range(n//2):
+            odd[j] *= roots[j*step]
+        return ([x + y for x, y in zip(even, odd)]
+                + [x - y for x, y in zip(even, odd)])
+
+    grid = transform(samples)
+    for j in range(B*cutoff + 1):
+        yield j/B, grid[j]
+
+
+def poisson_rhs(grid, B, K, Y, x, s):
+    def integrand(u, ft):
+        v = 2*pi*u/Y
+        return ft * cexp(-1j*K*v) * (2j*sin(x*sin(v-s)))
+
+    values = [integrand(u, ft) for u, ft in grid]
+    values.extend(integrand(-u, ft.conjugate()) for u, ft in grid if u)
+    return complex(fsum(z.real for z in values),
+                   fsum(z.imag for z in values)) / (2*Y*B)
+
+
+def poisson_checks():
+    cases = ((13, 4.25, 13.5, 0.0), (16, 6.5, 19.0, 0.21),
+             (19, 5.75, 48.0, pi/2), (27, 8.25, 31.0, -0.38),
+             (18.375, 5.5, 18.25, 0.0))  # A nonintegral joint window center.
+    direct = []
+    for K, Y, x, s in cases:
+        total = 0j
+        for q in range(1, ceil(K + Y) + 1, 2):
+            t = (q - K)/Y
+            if abs(t) < 1:
+                total += (1 + 0.4*t)*bump(t)*cexp(-1j*q*s)*series_bessel(q, x)
+        require(abs(total/Y) > 1e-6, ("small Poisson reference", K))
+        direct.append(total/Y)
+    for A, B, cutoff in ((768, 32, 192), (1536, 48, 256)):
+        grid = list(fourier_grid(A, B, cutoff))
+        errors = []
+        for case, lhs in zip(cases, direct):
+            rhs = poisson_rhs(grid, B, *case)
+            rel = abs(rhs - lhs) / abs(lhs)
+            require(rel < 1e-12, ("eq (34)", A, case, lhs, rhs, rel))
+            Y = case[1]
+            require(abs(Y*rhs - lhs)/abs(lhs) > 1, ("missing Jacobian", case))
+            errors.append(rel)
+        print(f"PASS eq (34), 1/(2Y), grid {A=}, {B=}, {cutoff=}, "
+              f"relative deviations " + " ".join(f"{v:.3g}" for v in errors))
+
+
+ONE_THIRD = F(1, 3)
+ONE_SIXTH = F(1, 6)
+
+
+def margins(t, joint):
+    """All returned expressions are affine on each tested segment."""
+    if joint:
+        delta = F(1, 9) + 2*t
+        span = ONE_THIRD - t
+        theta = ONE_THIRD + t
+        alpha = 2*ONE_THIRD + 4*t
+        w, rho = t, t/8
+    else:
+        delta = span = t
+        w = delta - ONE_SIXTH
+        theta = ONE_THIRD + w/2
+        alpha = F(5, 6)
+        rho = min(w, ONE_THIRD - delta)/8
+    eta = 1 - 3*delta + w
+    kappa = w/4
+    loss = rho/4
+    eps0, xi = loss/4, loss/1000
+    b = eps0/20
+    removal = (alpha - theta + span)/2 - ONE_THIRD
+    near = ONE_SIXTH + 3*(2*delta - w)/4 - alpha/2
+    require(removal == (t if joint else w/4), ("removal", t))
+    require(near == (t/4 if joint else 3*w/4), ("near", t))
+    result = {
+        "delta positive": delta, "short": ONE_THIRD - delta,
+        "theta lower": theta - ONE_THIRD, "theta upper": 1 - theta,
+        "moment span": theta - span, "T grows": alpha, "diagonal": 1 - alpha,
+        "E shrinks": 2*delta - w, "shift vs KE": 1 - 2*delta + w - ONE_THIRD,
+        "eta": eta, "kappa": kappa, "cutoff": delta - kappa,
+        "cosine": w - 2*kappa, "rho": rho,
+        "removal": removal - loss - rho, "other c": near - loss - rho,
+        "nearest c": ONE_SIXTH - rho, "Airy variation": ONE_THIRD - delta - rho,
+        "Airy tails": ONE_SIXTH - rho, "resonant cutoff": alpha - loss - rho,
+        "large r0": (2 - alpha)/2 - loss - rho,
+        "denominator": 2*ONE_THIRD - delta - loss - rho,
+        "divisor bound": F(1, 4) - loss/16,
+        "moment eps": loss - eps0/2 - b, "xi": xi,
+        "xi absolute": F(1, 100) - xi, "xi eps": eps0/100 - xi,
+        "xi theta": (3*theta - 1)/10 - xi, "C < K": theta - 3*xi,
+        "stationary remainder": (5*theta - 1 - 11*xi)/2,
+        "zero frequency": eps0/4 - 3*xi, "box I": 2*theta - 5*xi,
+        "box II": 3*theta - 1 - 6*xi, "Minkowski": eps0 - 4*b - eps0/4,
+    }
+    if joint:
+        require(span - delta == F(2, 9) - 3*t, "count exponent")
+        result.update({"packing": span - delta, "span upper": ONE_THIRD - span,
+                       "exception fraction": removal - loss - rho - t/2})
+    return result
+
+
+def exponent_checks():
+    for joint, a, b in ((False, ONE_SIXTH, F(1, 4)), (False, F(1, 4), ONE_THIRD),
+                        (True, F(0), F(1, 36))):
+        left, right = margins(a, joint), margins(b, joint)
+        mid = margins((a + b)/2, joint)
+        for name, v in mid.items():
+            require(left[name] >= 0 and right[name] >= 0 and v > 0
+                  and 2*v == left[name] + right[name], (joint, a, b, name))
+            if joint or b == F(1, 4):
+                require(right[name] > 0, ("included endpoint", b, name))
+        print(f"PASS {len(mid)} rational affine margins, "
+              + ("joint tau" if joint else "single delta") + f" between {a} and {b}")
+
+
+def nearest_checks():
+    # Exact tests include half-integer ties, excluded exact resonances,
+    # and off-diagonal points with x=Z. Scale x0/Z by rational surrogates.
+    ties = exact = shifted = others = 0
+    for R in (1, 2, 5):
+        for ratio in (F(39, 40), F(1), F(41, 40)):
+            for u in range(1, 321):
+                z = ratio*u/R
+                star = floor(z + F(1, 2))
+                ties += abs(z - star) == F(1, 2)
+                seen = []
+                for c in range(max(1, ceil(F(7*u, 8*R))), floor(F(9*u, 8*R)) + 1):
+                    d = abs(u - R*c)
+                    if not d:
+                        exact += 1
+                        continue
+                    require(abs(ratio*u/(R*c) - 1) == abs(z - c)/c, "shift identity")
+                    if c == star:
+                        shifted += z == c
+                    else:
+                        others += 1
+                        require(abs(z - c) >= F(1, 2), "nearest exclusion")
+                        seen.append(abs(z - c))
+                require(len(seen) <= 2*(u//8), "integer count")
+                require(all(v >= F(i, 4) for i, v in enumerate(sorted(seen), 1)),
+                      "ordered distances")
+    require((ties, exact, shifted, others) == (188, 1632, 26, 61878), "nearest coverage")
+    print(f"PASS nearest geometry, {ties=}, {exact=}, {shifted=}, {others=}")
 
 
 def gcd_sums():
@@ -2001,53 +2163,106 @@ def primes(n):
                  all(p % d for d in range(2, isqrt(p)+1)))
 
 
-@cache
-def local(level, g, t, n):
-    # Newspace inversion multiplies by the full local factor minus 2.
-    # Count residues modulo p only once, even for a test modulo p^2.
-    value = 1
-    for p in primes(level):
-        lifted = g % p == 0
-        modulus = p*p if lifted else p
-        roots = sum((x*x-t*x+n) % modulus == 0 for x in range(1, p))
-        value *= (p+1 if lifted else 1)*roots - 2
-    return value
-
-
-@cache
-def class_sums(n, level):
-    """Return six times the elliptic class sums for t>=0, before pairing."""
-    require(gcd(n, level) == 1 and prod(primes(level)) == level, "ES domain")
-    stop = isqrt(4*n-1) + 1
-    sums = [0]*stop
-    # Enumerate reduced forms [a,+/-b,c], including content f. For each a,
-    # index b by the residue t^2 = b^2+4n mod 4a, of period 2a in t.
-    # Coefficients need only gcd(f,level) and t,n modulo level^2.
-    q = level**2
-    factors = {g: [local(level, g, t, n % q) for t in range(q)]
-               for g in range(1, level+1) if level % g == 0}
-    for a in range(1, isqrt(4*n//3)+1):
-        modulus = 4*a
+def reduced_masses(n, level):
+    """Six times the class masses by t >= 0 and gcd(content, level)."""
+    stop = isqrt(4*n - 1) + 1
+    masses = {g: [0]*stop for g in divisors(level)}
+    # D = t^2 - 4n = b^2 - 4ac. For each a, join b to t mod 2a,
+    # stopping each progression as soon as c < a. Include imprimitive forms.
+    for a in range(1, isqrt(4*n//3) + 1):
         rows = {}
-        for b in range(a+1):
+        for b in range(a + 1):
             v = b*b + 4*n
-            rows.setdefault(v % modulus, []).append((b, v, gcd(a, b, level)))
+            rows.setdefault(v % (4*a), []).append((b, v, gcd(a, b, level)))
         for t0 in range(min(2*a, stop)):
-            matches = rows.get(t0*t0 % modulus)
-            if not matches:
-                continue
-            for b, v, ab in matches:
+            for b, v, ab in rows.get(t0*t0 % (4*a), ()):
                 for t in range(t0, stop, 2*a):
-                    c = (v-t*t)//modulus
+                    c = (v - t*t)//(4*a)
                     if c < a:
                         break
-                    # The two boundary identifications and the two stabilizers.
+                    # Both signs of b in the interior, one on the boundary.
+                    # Stabilizer orders 3 at a=b=c and 2 at a=c, b=0.
                     if a == c:
-                        w = 2 if b == a else (3 if b == 0 else 6)
+                        weight = 2 if b == a else (3 if b == 0 else 6)
                     else:
-                        w = 6 if b == 0 or b == a else 12
-                    sums[t] += w*factors[gcd(ab, c)][t % q]
-    return sums
+                        weight = 6 if b == 0 or b == a else 12
+                    masses[gcd(ab, c)][t] += weight
+    return masses
+
+
+@cache
+def local_factor(p, lifted, t, n):
+    modulus = p*p if lifted else p
+    roots = sum((x*x - t*x + n) % modulus == 0 for x in range(p))
+    return (p + 1 if lifted else 1)*roots
+
+
+@cache
+def es_coefficients(n, level):
+    """Direct squarefree Eichler-Selberg coefficients, independent of Petersson."""
+    require(gcd(n, level) == 1 and prod(primes(level)) == level, ("ES domain", n, level))
+    masses = reduced_masses(n, level)
+    levels = divisors(level)
+    coefficients = {}
+    for d in levels:
+        for space, subtract in (("new", 2), ("full", 0)):
+            ps = primes(d)
+            scalar = prod(p + 1 - subtract for p in ps)
+            hyper = prod(2 - subtract for p in ps)
+            elliptic = [0]*len(masses[1])
+            for g, row in masses.items():
+                for t, mass in enumerate(row):
+                    if mass:
+                        elliptic[t] += mass*prod(
+                            local_factor(p, g % p == 0, t % (p*p), n % (p*p)) - subtract
+                            for p in ps)
+            coefficients[space, d] = (scalar, hyper, *elliptic)
+
+    # Check the full-space computation against oldform multiplicity term
+    # by term, in integers, before any floating-point signs or smoothing.
+    for d in levels:
+        mult = {m: len(divisors(d//m)) for m in divisors(d)}
+        require(sum(w*mobius(m) for m, w in mult.items()) == 1,
+              ("level factor", d))
+        require(all(v == sum(w*coefficients["new", m][i] for m, w in mult.items())
+                  for i, v in enumerate(coefficients["full", d])), ("oldforms", n, d))
+    return coefficients
+
+
+def smoothed_traces(ell, r, level, window):
+    n = ell**r
+    root = sqrt(n)
+    scalar = fsum(w*(k - 1) for k, w in window)/(12*root) if r % 2 == 0 else 0
+    hyper = fsum(w*(0.5 if 2*a == r else 1)*(ell**a/root)**(k - 1)
+                 for a in range(r//2 + 1) for k, w in window)
+    # Pair t and -t. For even k the two sines agree. The stored masses
+    # include the factor six but do not include this pairing.
+    kernel = []
+    for t in range(isqrt(4*n - 1) + 1):
+        angle = acos(t/(2*root))
+        avg = fsum(w*sin((k - 1)*angle) for k, w in window)
+        kernel.append((2 if t else 1)*avg/(6*sqrt(4*n - t*t)))
+    return {key: a*scalar - b*hyper - fsum(v*z for v, z in zip(row, kernel, strict=True))
+            for key, (a, b, *row) in es_coefficients(n, level).items()}
+
+
+def known_traces():
+    # First four a_ell come from the one-dimensional eta products of
+    # Section 10.4. At weight 12 level 2 there are just two copies of Delta.
+    cases = ((1, 12, 2, -24, 1, 1), (2, 8, 3, 12, 1, 1),
+             (3, 6, 2, -6, 1, 1), (6, 4, 5, 6, 1, 1), (2, 12, 3, 252, 0, 2))
+    for level, k, ell, coeff, new, full in cases:
+        for r, eigenvalue in enumerate((1, coeff, coeff**2 - ell**(k - 1))):
+            traces = smoothed_traces(ell, r, level, [(k, 1)])
+            for space, dim in (("new", new), ("full", full)):
+                target = dim*eigenvalue/(ell**r)**((k - 1)/2)
+                require(abs(traces[space, level] - target) < 1e-11,
+                      ("known trace", space, level, k, ell, r))
+    print("PASS Eichler-Selberg vs eta products and oldforms at 1, ell, ell^2")
+
+
+def class_sums(n, level):
+    return es_coefficients(n, level)["new", level][2:]
 
 
 def exact_trace(n, level, k):
@@ -2129,9 +2344,54 @@ def experiment(ell, j, level, delta=0.30):
     return abs(observed/predicted-1)
 
 
+def short_experiment(ell, j, level):
+    x = 4*pi*sqrt(ell**j)
+    K = floor(x)
+    H = K**0.19
+    mass = fsum(bump(i/4096) for i in range(-4096, 4097))/4096
+    window = [(k, (-1)**(k//2)*bump((k - 1 - K)/H)/(mass*H))
+              for k in range(ceil(K + 1 - H), floor(K + 1 + H) + 1) if k % 2 == 0]
+    jk = bessel(K, x, 4)
+    require(jk > 0 and abs(jk - bessel(K, x, 8)) < 1e-11, ("Bessel", K))
+    scale = K*jk/(2*pi)
+    traces = [smoothed_traces(ell, j - 2*h, level, window) for h in range(3)]
+    for space, d in (("new", 1), ("new", level), ("full", level)):
+        a, b, c = (row[space, d]/scale for row in traces)
+        value = a - 2*b + c
+        sign = 1 if space == "full" else mobius(d)
+        target = sign*(1 - 1/ell)*(1 - ell**(1 - j))
+        print(f"{space:4} {d:2} {ell:3} {j:3} {K:6} {len(window):2} "
+              f"{value:10.6f} {target:10.6f} {value/target:8.4f}")
+        require(value*target > 0, ("second difference sign", space, d, ell, j))
+        yield (space, d, ell), value/target
+
+
+def trace_checks():
+    print("Eichler-Selberg, delta=0.19, signed second difference / (K J_K(x0)/(2 pi))")
+    print("type  N ell   j      K  #     second     target    ratio")
+    ratios = {}
+    for ell, level, js in ((2, 3, range(15, 21)), (3, 2, range(9, 14)),
+                           (5, 6, range(6, 10))):
+        for j in js:
+            for key, ratio in short_experiment(ell, j, level):
+                ratios.setdefault(key, []).append(ratio)
+    # Empirical regression limits only. These very short windows contain
+    # four to seven weights. Report the scatter as well as the mean bias.
+    worst = max(abs(r - 1) for row in ratios.values() for r in row)
+    bias = max(abs(fsum(row)/len(row) - 1) for row in ratios.values())
+    require(worst < 0.75 and bias < 0.35, ("finite ES comparisons", worst, bias))
+    print(f"PASS {sum(map(len, ratios.values()))} signs, max relative deviation "
+          f"{worst:.2%}, max family mean deviation {bias:.2%}")
+    print("PASS direct full-space coefficients vs oldforms and level factor +1, N=2,3,6")
+
+
 def check_three_traces():
     algebra()
-    exponents()
+    exponent_checks()
+    nearest_checks()
+    poisson_checks()
+    known_traces()
+    trace_checks()
     gcd_sums()
     small_traces()
     print("Signed smoothed traces divided by K J_K(x)/(2 pi)")
@@ -2161,8 +2421,12 @@ def mutation_tests():
         ("(2*m, u[m])", "(m, u[m])", algebra, "derivative"),
         ("== 8*m,", "== 7*m,", algebra, "sharp derivative"),
         ("(1-b)*(1-b**m)", "(1-b)*(1+b**m)", algebra, "A"),
-        ("eta = 1-3*delta+g/4", "eta = 1-3*delta+g/2", exponents, "near off-diagonal"),
-        ("(alpha+4)*eps", "(alpha+60)*eps", exponents, "large l tail"),
+        ("3*(2*delta - w)/4", "2*(2*delta - w)/4", exponent_checks, "near"),
+        ("(alpha - theta + span)", "(alpha - theta + delta)", exponent_checks, "removal"),
+        ("/ (2*Y*B)", "/ (2*B)", poisson_checks, "eq (34)"),
+        ("if c == star:", "if c == star + 1:", nearest_checks, "nearest exclusion"),
+        ("sum(w*mobius(m) for m, w in mult.items())", "mobius(d)",
+         known_traces, "level factor"),
         ("ell**min(2*a, r)", "ell**min(a, r)", gcd_sums, "valuation"),
         ("4*x*scale**2", "x*scale**2", gcd_sums, "group"),
         ("return total//12", "return total//12+1", small_traces, "eta trace"),

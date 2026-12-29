@@ -4,7 +4,7 @@ type: software
 title: "Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra"
 authors:
   - family-names: omoriray
-version: "4.0.0"
+version: "5.0.0"
 date-released: 2026-12-29
 license: MIT
 preferred-citation:
@@ -14,7 +14,7 @@ preferred-citation:
     - family-names: omoriray
   year: 2026
   month: 12
-  version: "4.0.0"
+  version: "5.0.0"
   date-released: 2026-12-29
   license: MIT
-  notes: "Preprint, 46 pages"
+  notes: "Preprint, 49 pages"

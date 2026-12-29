@@ -1,12 +1,12 @@
 # Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra
 
-Paper 21 by omoriray. Preprint v4.0.0, 2026-12-29. [MIT license](LICENSE).
+Paper 21 by omoriray. Preprint v5.0.0, 2026-12-29. [MIT license](LICENSE).
 
 [Main edition](paper/main.pdf) | [Submission edition](paper/tlms-submission.pdf)
 
-Each edition has 46 pages.
+Each edition has 49 pages.
 
-## Results in v4.0.0 (Theorems A--G)
+## Results in v5.0.0 (Theorems A--G)
 
 For laws supported on the spectral core, matching Kesten-McKay moments
 through degree M gives sharp worst-case Wasserstein distance of order
@@ -53,9 +53,17 @@ squarefree level and trivial character, **Theorem G** combines three
 shifted Hecke traces before selecting an even weight k. The second
 difference `U_j - 2 U_{j-2} + U_{j-4}` has derivative norm `8(j-1)`
 and retains a moment discrepancy of at least order `k^(-1/3)`.
-On one common subsequence of weights, newspace discrepancy and both
-trace and angular Wasserstein distances are therefore bounded below by
-a constant times `k^(-1/3)/log k`, uniformly for `1 <= p <= infinity`.
+For windows of width K^delta with 1/6 < delta < 1/3, the signed
+trace has level factor mu(N) on the newspace and +1 on the full space.
+The remainder is O(K^(2/3-rho)) with rho = min(delta-1/6, 1/3-delta)/8.
+
+For every sufficiently large X, each space has at least a constant
+times X^(2/9-epsilon) even weights up to X for every epsilon > 0.
+At each such weight, discrepancy and both trace and angular Wasserstein
+distances are bounded below by a constant times k^(-1/3)/log k for all
+1 <= p <= infinity. The weights may differ between spaces. For the
+probability-normalized harmonic law against the semicircle the count
+is at least a constant times X^(1/3).
 
 For the bipartite LPS graph X^{5,13}, removing the two trivial eigenvalues
 reduces trace W_infinity from 0.347165 to 0.081589 while discrepancy
@@ -73,7 +81,7 @@ python -I -S -W error -B scripts/verify_certificates.py
 Expected output
 
 ```text
-PASS 903337 checks including 65 rejected mutations
+PASS 1036125 checks including 68 rejected mutations
 ```
 
 The script uses exact arithmetic for polynomial identities, quadrature
@@ -84,7 +92,10 @@ cases across all three cap regimes. Further checks cover saturation,
 the high-order optimizer, all three phase regimes, central-band Gaussian
 quadrature, quadrature midpoints through M = 1,000,000, 42 equal-weight
 constructions and odd-character traces. The script also checks the
-three-trace identities.
+three-trace identities, 34 single-window and 37 joint affine margins,
+61,878 non-nearest comparisons and the Jacobian in (34) on two grids.
+At delta = 0.19 all 45 signed differences have the predicted sign.
+Full-space coefficients agree with oldform multiplicities term by term.
 Level-one spectra give independent tests of the arithmetic bounds.
 These finite tests cannot establish asymptotic rates. Mutation
 tests run in memory and require the intended assertion to reject each change.
@@ -99,7 +110,10 @@ tectonic paper/main.tex
 tectonic paper/tlms-submission.tex
 ```
 
-The PDFs are written beside their TeX sources.
+The PDFs are written beside their TeX sources. Figure 1 uses TikZ
+when available. Cached Tectonic builds without PGF draw the same
+vector paths directly through the PDF backend. Run
+`node .github/check.mjs` for the complete offline release check.
 
 ## Classical inputs and AI assistance
 
