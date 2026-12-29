@@ -4,9 +4,9 @@ from cmath import exp as cexp
 from collections import Counter, deque
 from decimal import Decimal, localcontext
 from fractions import Fraction as F
-from functools import lru_cache
+from functools import cache, lru_cache
 from math import acos, atan2, comb, cos, cosh, exp, gcd, hypot, isqrt, pi, sin, sqrt
-from math import atanh, ceil, e, expm1, fsum, log, sinh, tan, tanh
+from math import atanh, ceil, floor, prod, e, expm1, fsum, log, sinh, tan, tanh
 from pathlib import Path
 
 
@@ -1896,12 +1896,276 @@ def check_two_point():
                 require(gap <= bound, "endpoint Holder")
 
 
+def add(*terms):
+    result = Counter()
+    for factor, poly in terms:
+        for degree, value in poly.items():
+            result[degree] += factor * value
+    return {d: v for d, v in result.items() if v}
+
+
+def shift(poly, step):
+    return {d + step: v for d, v in poly.items()}
+
+
+def algebra():
+    # Ordinary integer polynomials, and their Laurent images t=(z+1/z)/2.
+    u = [{0: 1}, {1: 2}]
+    for j in range(2, 101):
+        u.append(add((2, shift(u[-1], 1)), (-1, u[-2])))
+    laurent = [{0: 1}]
+    for j in range(1, 101):
+        prev = laurent[-1]
+        laurent.append(add((1, shift(prev, 1)), (1, shift(prev, -1)),
+                           (-1, laurent[-2] if j > 1 else {})))
+        require(laurent[j] == dict.fromkeys(range(-j, j + 1, 2), 1), j)
+    for j in range(4, 101):
+        m = j - 1
+        p = add((1, u[j]), (-2, u[j-2]), (1, u[j-4]))
+        require(p == add((4, shift(u[j-2], 2)), (-4, u[j-2])), ("P", j))
+        dp = {d-1: d*v for d, v in p.items() if d}
+        require(dp == add((4, shift(u[m-1], 1)), (2*m, u[m]),
+                        (-2*m, u[m-2])), ("derivative", j))
+        dz = add((2, shift(laurent[m-1], 1)), (2, shift(laurent[m-1], -1)),
+                 (2*m, laurent[m]), (-2*m, laurent[m-2]))
+        require(sum(map(abs, dz.values())) == sum(dz.values()) == 8*m, ("sharp derivative", j))
+        angular = add((1, laurent[j]), (-2, laurent[j-2]), (1, laurent[j-4]))
+        require(angular == {j: 1, -j: 1, j-2: -1, 2-j: -1}, ("Laurent", j))
+        require(sum(abs(d*v) for d, v in angular.items()) <= 4*j, j)
+        for ell in (2, 3, 5, 7, 11):
+            b = F(1, ell)
+            a = [F(sum(ell**d for d in range(j-2*h+1)), ell**(j-h))
+                 for h in range(3)]
+            require(a[0]-2*a[1]+a[2] == (1-b)*(1-b**m), ("A", ell, j))
+            # Fourier coefficients of KM from the Poisson kernel in 2 theta.
+            def km_cos(d):
+                if not d:
+                    return 1
+                return 0 if d % 2 else (b-1)*b**(abs(d)//2-1)/2
+            moment = sum(v*km_cos(d) for d, v in angular.items())
+            u_mean = sum(km_cos(d) for d in laurent[j])
+            require(u_mean == (0 if j % 2 else b**(j//2)), ("KM U", ell, j))
+            require(moment == (0 if j % 2 else b**(j//2)*(ell-1)**2), j)
+    print("PASS exact polynomial, derivative, A and KM checks, 4 <= j <= 100")
+
+
+def exponents():
+    # All bounds are affine except for one convex quadratic (large l tail),
+    # for which endpoint checks remain sufficient.
+    for delta in (F(1, 5), F(1, 3)):
+        g = (5*delta-1)/4
+        alpha = (1+3*delta)/2
+        theta = F(1, 3)+g/2
+        eta = 1-3*delta+g/4
+        b0 = (F(1, 3)-delta)/8
+        require((-alpha+theta-delta)/2 == -F(1, 3)-3*g/4, "harmonic exponent")
+        require(eta+delta-1+alpha/2 == -3*g/4, "near off-diagonal")
+        require(delta-F(1, 3)+2*b0 <= -2*b0 and -F(2, 3)+6*b0 <= -2*b0,
+              "cubic Bessel exponent")
+        eps = g/20
+        require((alpha-2)/2+(alpha+4)*eps < -g/2, "large l tail")
+        require(delta-1 < -F(1, 3)-g/2, "denominator replacement")
+    print("PASS power-saving exponent checks on [1/5, 1/3]")
+
+
+def gcd_sums():
+    # A strict upper enclosure for each radical, in units of 2**(-64).
+    # Squared comparisons on integers certify every prefix, without floats.
+    scale = 1 << 64
+    count = 0
+    for ell in (2, 3, 5, 7):
+        for r in (0, 1, 2, 3, 6, 11, 24, 50):
+            power = ell**r
+            groups = Counter()
+            total = 0
+            for x in range(1, 8193):
+                a, y = 0, x
+                while y % ell == 0:
+                    y //= ell
+                    a += 1
+                g = gcd(x*x, power)
+                require(g == ell**min(2*a, r), ("valuation", ell, r, x))
+                term = isqrt((g*scale**2)//x) + 1
+                groups[a] += term
+                total += term
+                require(groups[a]**2 <= 4*x*scale**2, ("group", ell, r, x))
+                require(total**2 <= 4*x*(len(groups)*scale)**2, (ell, r, x))
+                count += 1
+            require(sum(groups.values()) == total, "valuation partition")
+    print("PASS exact upper enclosures for", count, "gcd sums and valuation groups")
+
+
+@cache
+def primes(n):
+    return tuple(p for p in range(2, n+1) if n % p == 0 and
+                 all(p % d for d in range(2, isqrt(p)+1)))
+
+
+@cache
+def local(level, g, t, n):
+    # Newspace inversion multiplies by the full local factor minus 2.
+    # Count residues modulo p only once, even for a test modulo p^2.
+    value = 1
+    for p in primes(level):
+        lifted = g % p == 0
+        modulus = p*p if lifted else p
+        roots = sum((x*x-t*x+n) % modulus == 0 for x in range(1, p))
+        value *= (p+1 if lifted else 1)*roots - 2
+    return value
+
+
+@cache
+def class_sums(n, level):
+    """Return six times the elliptic class sums for t>=0, before pairing."""
+    require(gcd(n, level) == 1 and prod(primes(level)) == level, "ES domain")
+    stop = isqrt(4*n-1) + 1
+    sums = [0]*stop
+    # Enumerate reduced forms [a,+/-b,c], including content f. For each a,
+    # index b by the residue t^2 = b^2+4n mod 4a, of period 2a in t.
+    # Coefficients need only gcd(f,level) and t,n modulo level^2.
+    q = level**2
+    factors = {g: [local(level, g, t, n % q) for t in range(q)]
+               for g in range(1, level+1) if level % g == 0}
+    for a in range(1, isqrt(4*n//3)+1):
+        modulus = 4*a
+        rows = {}
+        for b in range(a+1):
+            v = b*b + 4*n
+            rows.setdefault(v % modulus, []).append((b, v, gcd(a, b, level)))
+        for t0 in range(min(2*a, stop)):
+            matches = rows.get(t0*t0 % modulus)
+            if not matches:
+                continue
+            for b, v, ab in matches:
+                for t in range(t0, stop, 2*a):
+                    c = (v-t*t)//modulus
+                    if c < a:
+                        break
+                    # The two boundary identifications and the two stabilizers.
+                    if a == c:
+                        w = 2 if b == a else (3 if b == 0 else 6)
+                    else:
+                        w = 6 if b == 0 or b == a else 12
+                    sums[t] += w*factors[gcd(ab, c)][t % q]
+    return sums
+
+
+def exact_trace(n, level, k):
+    # Small k reference, multiplied throughout by 12.
+    total = 0
+    if isqrt(n)**2 == n:
+        total = (k-1)*phi(level)*n**(k//2-1)
+    for t, value in enumerate(class_sums(n, level)):
+        prev, cur = 0, 1
+        for _ in range(k-2):
+            prev, cur = cur, t*cur-n*prev
+        total -= (2 if t else 1)*cur*value
+    if level == 1:
+        total -= 6*sum(min(d, n//d)**(k-1) for d in range(1, n+1) if n % d == 0)
+    require(total % 12 == 0, ("integrality", n, level, k))
+    return total//12
+
+
+def normalized_trace(n, level, k):
+    root = sqrt(n)
+    scalar = 0
+    if isqrt(n)**2 == n:
+        scalar = (k-1)*phi(level)/(12*root)
+    hyper = 0
+    if level == 1:
+        hyper = fsum((0.5 if d*d == n else 1)*(d/root)**(k-1)
+                     for d in range(1, isqrt(n)+1) if n % d == 0)
+    # sin((k-1)*theta)/(2*sqrt(n)*sin(theta)) = sin(...)/sqrt(4*n-t^2).
+    return scalar - hyper - fsum(
+        (2 if t else 1)*value*sin((k-1)*acos(t/(2*root)))/sqrt(4*n-t*t)
+        for t, value in enumerate(class_sums(n, level)) if value)/6
+
+
+def small_traces():
+    # Four one-dimensional spaces generated by eta products.
+    for level, k, exponent in ((1, 12, 24), (2, 8, 8), (3, 6, 6), (6, 4, 2)):
+        coeff = eta_product({d: exponent for d in divisors(level)}, 64)[1:]
+        for n, expected in enumerate(coeff, 1):
+            if gcd(n, level) == 1:
+                require(exact_trace(n, level, k) == expected, ("eta trace", n, level, k))
+                observed = normalized_trace(n, level, k)
+                require(abs(observed-expected/n**((k-1)/2)) < 1e-10, (level, n))
+    print("PASS integer and floating Eichler-Selberg vs eta products, N=1,2,3,6")
+
+
+def bump(x):
+    return exp(-1/(1-x*x)) if abs(x) < 1 else 0
+
+
+def bessel(order, x, factor=4):
+    # Midpoint trapezoid on [0,pi], first aliased order >= 7*order.
+    size = factor*order
+    return fsum(cos(order*t-x*sin(t))
+                for t in ((i+0.5)*pi/size for i in range(size)))/size
+
+
+def experiment(ell, j, level, delta=0.30):
+    n = ell**j
+    x = 4*pi*sqrt(n)
+    K = floor(x)
+    H = K**delta
+    norm = fsum(bump(i/4096) for i in range(-4096, 4097))/4096
+    window = [(k, (-1)**(k//2)*bump((k-1-K)/H)/(norm*H))
+              for k in range(ceil(K+1-H), floor(K+1+H)+1) if k % 2 == 0]
+    jk = bessel(K, x)
+    require(jk > 0 and abs(jk-bessel(K, x, 8)) < 1e-11, ("Bessel", K))
+    main = K*jk/(2*pi)
+    values = [fsum(w*normalized_trace(n//ell**(2*h), level, k)
+                   for k, w in window)/main for h in range(3)]
+    observed = values[0] - 2*values[1] + values[2]
+    mu = mobius(level)
+    predicted = mu*(1-1/ell)*(1-ell**(1-j))
+    print(f"{level:2} {ell:3} {j:3} {K:7} {len(window):3} "
+          + " ".join(f"{v:9.5f}" for v in values)
+          + f" {observed:9.5f} {predicted:9.5f} {observed/predicted:8.4f}",
+          flush=True)
+    require(all(mu*v > 0 for v in values), ("trace sign", ell, j, level))
+    require(mu*observed > 0, ("second difference sign", ell, j, level))
+    return abs(observed/predicted-1)
+
+
+def check_three_traces():
+    algebra()
+    exponents()
+    gcd_sums()
+    small_traces()
+    print("Signed smoothed traces divided by K J_K(x)/(2 pi)")
+    print(" N ell   j       K   #       h=0       h=1       h=2    second    target    ratio")
+    families = ((2, range(13, 21), (1, 3)), (3, range(8, 14), (1, 2)),
+                (5, range(6, 10), (6,)))
+    all_errors, last_two = [], []
+    for ell, js, levels in families:
+        for level in levels:
+            errors = [experiment(ell, j, level) for j in js]
+            all_errors.extend(errors)
+            last_two.extend(errors[-2:])
+            # Empirical regression tolerances only. Keep the small windows.
+            require(max(errors) < 0.40, ("finite range", ell, level, errors))
+            require(max(errors[-2:]) < 0.10, ("last two", ell, level, errors))
+    print(f"PASS {len(all_errors)} signs, max relative deviation {max(all_errors):.2%}, "
+          f"max over last two per family {max(last_two):.2%}")
+
+
 # Mutation cases
 # Each replacement must be unique in the implementation. Recompile in a
 # separate namespace so cached traces and the baseline counter stay isolated.
 def mutation_tests():
     source = Path(__file__).read_text(encoding="ascii").split("# Mutation cases")[0]
     cases = [
+        ("(-2, u[j-2])", "(-1, u[j-2])", algebra, "P"),
+        ("(2*m, u[m])", "(m, u[m])", algebra, "derivative"),
+        ("== 8*m,", "== 7*m,", algebra, "sharp derivative"),
+        ("(1-b)*(1-b**m)", "(1-b)*(1+b**m)", algebra, "A"),
+        ("eta = 1-3*delta+g/4", "eta = 1-3*delta+g/2", exponents, "near off-diagonal"),
+        ("(alpha+4)*eps", "(alpha+60)*eps", exponents, "large l tail"),
+        ("ell**min(2*a, r)", "ell**min(a, r)", gcd_sums, "valuation"),
+        ("4*x*scale**2", "x*scale**2", gcd_sums, "group"),
+        ("return total//12", "return total//12+1", small_traces, "eta trace"),
         ("total -= gegenbauer", "total += gegenbauer", check_hecke, "fractional trace"),
         ("2 if a == b else 1", "1", check_hecke, "fractional trace"),
         ("total += sum(divisors(m))", "total += 0", check_hecke, "eta coefficient"),
@@ -2033,6 +2297,7 @@ def run_serial():
     check_odd()
     check_arithmetic()
     check_two_point()
+    check_three_traces()
     return mutation_tests()
 
 

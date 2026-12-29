@@ -1,12 +1,12 @@
 # Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra
 
-Paper 21 by omoriray. Preprint v3.0.0, 2026-12-29. [MIT license](LICENSE).
+Paper 21 by omoriray. Preprint v4.0.0, 2026-12-29. [MIT license](LICENSE).
 
 [Main edition](paper/main.pdf) | [Submission edition](paper/tlms-submission.pdf)
 
-Each edition has 34 pages.
+Each edition has 46 pages.
 
-## Results in v3.0.0 (Theorems A--F)
+## Results in v4.0.0 (Theorems A--G)
 
 For laws supported on the spectral core, matching Kesten-McKay moments
 through degree M gives sharp worst-case Wasserstein distance of order
@@ -49,12 +49,13 @@ The tail exceeds the core constant pi for c above the crossing.
 For good Hecke operators at prime ell, the normalized upper bound on
 nonempty full and new spaces is O(min(1, log(ell)/log(kN))) in weight k
 and level N. This includes odd k >= 3 with chi(-1) = -1. At fixed
-squarefree level and trivial character, a trace estimate of Jung-Sardari
-gives newspace lower bounds for the full range of fixed orders from 1
-through infinity along a common subsequence of even weights. At the
-critical orders, the bounds have size
-`k^(-1/3)/(log k (log log k)^a)`, with a = 1/3 for angles at p = 3/2
-and a = 2/3 for traces at p = 3.
+squarefree level and trivial character, **Theorem G** combines three
+shifted Hecke traces before selecting an even weight k. The second
+difference `U_j - 2 U_{j-2} + U_{j-4}` has derivative norm `8(j-1)`
+and retains a moment discrepancy of at least order `k^(-1/3)`.
+On one common subsequence of weights, newspace discrepancy and both
+trace and angular Wasserstein distances are therefore bounded below by
+a constant times `k^(-1/3)/log k`, uniformly for `1 <= p <= infinity`.
 
 For the bipartite LPS graph X^{5,13}, removing the two trivial eigenvalues
 reduces trace W_infinity from 0.347165 to 0.081589 while discrepancy
@@ -72,7 +73,7 @@ python -I -S -W error -B scripts/verify_certificates.py
 Expected output
 
 ```text
-PASS 114004 checks including 56 rejected mutations
+PASS 903337 checks including 65 rejected mutations
 ```
 
 The script uses exact arithmetic for polynomial identities, quadrature
@@ -82,7 +83,8 @@ At 76-digit precision it tests 264 original tail cases and 576 constrained
 cases across all three cap regimes. Further checks cover saturation,
 the high-order optimizer, all three phase regimes, central-band Gaussian
 quadrature, quadrature midpoints through M = 1,000,000, 42 equal-weight
-constructions and odd-character traces.
+constructions and odd-character traces. The script also checks the
+three-trace identities.
 Level-one spectra give independent tests of the arithmetic bounds.
 These finite tests cannot establish asymptotic rates. Mutation
 tests run in memory and require the intended assertion to reject each change.

@@ -16,7 +16,7 @@
 \hypersetup{pdftitle={\papertitle},pdfauthor={omoriray}}
 \title[Kesten-McKay moment bounds and Wasserstein transport]{\papertitle}
 \author{omoriray}
-\date{December 29, 2026 (v3.0.0)}
+\date{December 29, 2026 (v4.0.0)}
 \subjclass[2020]{Primary 60B10; Secondary 05C50, 11F25, 11F72, 41A55, 49Q22}
 \keywords{Kesten-McKay distribution, Wasserstein distance, non-backtracking polynomials, Ramanujan graphs, Moore bound, Hecke operators, Eichler-Selberg trace formula}
 \begin{document}
@@ -42,7 +42,14 @@ We give sharp rates for three moment error profiles, the uniform
 equal-weight quadrature size, and sharp discrepancy and quantization
 bounds. Applications separate girth from outliers in regular graphs
 and give all-order bounds for good Hecke spectra in weights $k\ge2$,
-with subsequence lower bounds from large traces of Jung and Sardari.
+including the following lower bounds. For fixed squarefree level
+$N\ge1$, trivial character, a prime $\ell\nmid N$ and even weights
+$k\ge4$, we prove a shifted three-trace asymptotic with remainder
+$O(K^{2/3-\rho})$, $\rho>0$, at weight scale $K$. On one subsequence
+the newspace distances in trace and angle for every $1\le p\le\infty$
+and the Kolmogorov distance are all $\gg k^{-1/3}/\log k$.
+This saves a logarithm over the discrepancy bound of Jung and Sardari.
+The same rate holds for normalized harmonic weights against the semicircle.
 \end{abstract}
 \maketitle
 
@@ -190,31 +197,25 @@ convolution in Cason, Jim, Medlock, Ross, Vilardi and Xue
 \cite{Deligne,Serre}, Theorem~\ref{thm:F} gives
 $O(\min(1,\log\ell/\log(kN)))$ through $p=\infty$ in both
 metrics on nonempty full and new spaces, for even and odd
-$k\ge2$ with $\chi(-1)=(-1)^k$. In the reverse direction we
-use the large trace in the proof of Jung and Sardari's discrepancy
-theorem \cite[Theorem 1.1]{JS}. At fixed squarefree level and
-trivial character we obtain along one even-weight subsequence
-$W_1^{\mathrm{ang}}\gg k^{-1/3}/(\log k)^2$ and
-$W_1^{\mathrm{tr}}\gg k^{-1/3}/(\log k)^3$.
-Above the respective critical orders $3/2$ and $3$ both lower
-bounds improve to $k^{-1/3}/\log k$. At equality this last
-expression acquires the factors $(\log\log k)^{-1/3}$ in angle
-and $(\log\log k)^{-2/3}$ in trace.
-
-Section~\ref{sec:arithmetic} derives these estimates for a common
-sequence of weights. The coincidence of the two critical orders with those in
-Theorem~\ref{thm:D} has a local explanation. The large trace
-tests a Chebyshev polynomial of degree $j\asymp\log k$.
-Its variation between two angles can be bounded by their distance
-times a factor of size $O(j/\sin\theta)$ evaluated at the
-reference angle alone. In trace one loses a further sine.
-Integrating the conjugate power against the reference density
-therefore leads at criticality to the integral of $dr/r$ from
-$1/j$ to a fixed radius. This argument allows the empirical
-measure to have atoms arbitrarily close to either endpoint.
-The resulting logarithms are sharp for the single test over
-general comparison laws. The gap to the upper bound remains
-open for actual spectra.
+$k\ge2$ with $\chi(-1)=(-1)^k$.
+For fixed squarefree $N\ge1$, trivial character, a fixed prime
+$\ell\nmid N$ and even $k\ge4$, Theorem~\ref{thm:G} treats three
+prime powers $\ell^j,\ell^{j-2},\ell^{j-4}$ in the same window
+about $K=\lfloor4\pi\ell^{j/2}\rfloor$. Each signed average has
+a main term of order $K^{2/3}$ and remainder $O(K^{2/3-\rho})$
+for some $\rho>0$. The second difference preserves the main order
+while cancelling the endpoint growth of the individual tests.
+On one subsequence of actual newspace laws, uniformly in $1\le p\le\infty$,
+\[
+ \min\{W_p^{\rm tr},W_p^{\rm ang},D\}(\lambda_k,\mu_{{\rm KM},\ell})
+ \gg_{N,\ell} k^{-1/3}/\log k .
+\]
+This improves the published discrepancy lower bound
+$k^{-1/3}/(\log k)^2$ of Jung and Sardari \cite[Theorem 1.1]{JS}
+by a factor $\log k$. For the probability-normalized harmonic law
+$\nu_{k,N}^*$ against the semicircle we obtain the same logarithmic
+improvement throughout the short window. The gap to the upper
+bound for actual spectra remains open.
 
 \subsection{Reference measure and transport}
 Write CDF for cumulative distribution function and KM for Kesten-McKay.
@@ -1935,23 +1936,6 @@ at $q=\ell$, satisfies
 If $v_2(N)=v_2(F)+1$ and $v_2(F)\ge2$, the newspace is zero.
 No spectral probability is assigned to an empty space.
 
-Fix squarefree $N\ge1$ and a prime $\ell\nmid N$. Use trivial
-character, $\xi=1$, and the unweighted newspace empirical law
-$\lambda_k$ in $t$. There are even weights $k=k_j\asymp\ell^{j/2}$
-tending to infinity such that the following entries are lower bounds
-for the distances to KM up to positive constants depending on $N,\ell,p$,
-where $L=\log k$.
-\[
-\begin{array}{c|ccc}
- &1\le p<p_0 &p=p_0 & p_0<p\le\infty\\ \hline
- W_p^{\mathrm{ang}},\ p_0=3/2 &
- k^{-1/3}L^{1-3/p} & k^{-1/3}/(L(\log L)^{1/3}) & k^{-1/3}/L\\
- W_p^{\mathrm{tr}},\ p_0=3 &
- k^{-1/3}L^{-3/p} & k^{-1/3}/(L(\log L)^{2/3}) & k^{-1/3}/L
-\end{array}
-\]
-The same sequence works for all fixed orders, including infinity.
-At $N=1$ this is also the full space.
 \end{theorem}
 
 \subsection{Trace inputs and the exceptional family}\label{sec:oldforms}
@@ -2152,95 +2136,959 @@ convergence when $\log\ell=o(\log(kN))$. It does not assert a
 horizontal Sato-Tate theorem for a fixed form. Without the phase
 choice a nonreal nebentypus need not give a real spectral law.
 
-\subsection{Lower bounds on a common subsequence}
-\textbf{Moment input.} Jung and Sardari \cite[Theorem 1.1]{JS} state an interval discrepancy
-result. The input needed here occurs in its proof \cite[\S3.3]{JS},
-before integration by parts. To spell out the deduction, use the
-large-trace consequence immediately following \cite[Theorem 1.2]{JS}
-with $n=\ell^j$, $K=\lfloor4\pi\sqrt n\rfloor$ and
-$1/5<\delta<1/3$. Then $K-4\pi\sqrt n=o(n^{1/6})$ and some even
-$|k_j-K|\le K^\delta$ has normalized new trace of modulus
-$\gg_N k_j^{2/3}$. In particular this is within the wider
-$n^{1/6}$ window of \cite[\S3.3]{JS} for large $j$. Their coordinate
-$x=\lambda_f(\ell)$ is our $y$, their starred probability counts
-newforms with equal weights, and the test is $U_j(x/2)$.
-The recurrence above and $D_S\asymp_N k_j$ show
-$|\lambda_k U_j|\gg k^{-1/3}$. The reference moment is zero or
-$\ell^{-j/2}=O(k^{-1})$. Thus
-\begin{equation}\label{eq:B5}
- |\int U_j\,d(\lambda_k-\mu)|\gg k^{-1/3},\qquad j\asymp L.
+\subsection{Three shifted traces at a common weight}
+Throughout the rest of this section all weights are even, $k\ge4$.
+Fix squarefree $N\ge 1$, trivial character, a prime $\ell\nmid N$, a
+nonnegative integer $h$, and $1/5<\delta<1/3$. Let
+$\psi\in C_c^\infty(\mathbb R)$ be nonnegative, supported on $[-1,1]$,
+with integral one. As the integer $j$ tends to infinity, put
+\[
+ r=j-2h,\quad n=n_h=\ell^r,\; R=R_h=\ell^h,\;
+ x_0=4\pi\ell^{j/2}=4\pi R\sqrt n,\quad
+ K=\lfloor x_0\rfloor,\; H=K^\delta.
+\]
+We always take $j$ large enough that $r>0$. Write $\mu$ for the
+arithmetic M\"obius function, $\tau$ for divisor count, and
+$\sigma_1(n)=\sum_{d\mid n}d$. The normalized newspace trace is
+\[
+ B_k(n)=\operatorname{Tr}\big(n^{-(k-1)/2}T_n\mid S_k(N)^*\big)
+       =\sum_{f\in\mathcal B_k^*(N)}\lambda_f(n).
+\]
+Here $\mathcal B_k^*(N)$ is an orthonormal Hecke basis of newforms,
+with one term per complex eigenline. Write
+\[
+ \langle b_k\rangle=H^{-1}\sum_{k\in 2\mathbb N}
+       \psi((k-1-K)/H)b_k,\qquad
+ A_h=R^{-1}\frac{\sigma_1(n)}n,\qquad g=\frac{5\delta-1}{4}.
+\]
+
+\begin{theorem}[Shifted traces and transport]\label{thm:G}
+With
+$\rho=\min\{g/2,(1/3-\delta)/4\}>0$, one has
+\begin{equation}\label{eq:G1}
+ \boxed{\displaystyle
+ \langle(-1)^{k/2}B_k(n_h)\rangle
+ =\frac{\mu(N) K}{2\pi} A_h J_K(x_0)+O(K^{2/3-\rho}).}
 \end{equation}
-Replacing $U_j$ by $X_j$ here would introduce an uncontrolled second
-trace. No harmonic weighting or inference from discrepancy is used.
+In particular $J_K(x_0)\sim C_0 K^{-1/3}$, where
+$C_0=6^{1/3}\Gamma(1/3)\cos(\pi/6)/(3\pi)>0$.
+Constants may depend on all fixed data. The result is simultaneous
+for any fixed finite list of shifts. There is no uniformity asserted
+as $h$ grows.
 
-\textbf{Two-point estimate.} Put $J=j+1$ and $g(\theta)=U_j(\cos\theta)$.
-The expansion $g=\sum_{h=0}^j\exp(\mathrm i(j-2h)\theta)$ gives
-$|g|\le J$, $|g'|\le\sum |j-2h|=\lfloor J^2/2\rfloor$.
-Pair opposite frequencies and use $|\sin(d\theta)|\le |d|\sin\theta$
-for integral $d$ (by the geometric sum). It follows that
+Put $t_f=\lambda_f(\ell)/2$,
+$D_k=\dim S_k(N)^*$, $\lambda_k=D_k^{-1}\sum_f\delta_{t_f}$, and
+$\mu_{\rm KM}=\mu_{{\rm KM},\ell}$ on $[-1,1]$. Use the coordinates
+$t$ and $\theta=\arccos t$ for trace and angular transport.
+For every sufficiently large $j$ there is an even
+$k_j\in[K-H,K+H]$ such that, with $U_d$ the second-kind Chebyshev
+polynomial and $P_j=U_j-2U_{j-2}+U_{j-4}$,
 \[
- \|U_j'\|_\infty=\sum_{h=0}^j(j-2h)^2=j(j+1)(j+2)/3,
+ \left|\int P_j\,d(\lambda_{k_j}-\mu_{\rm KM})\right|
+ \gg_{N,\ell} k_j^{-1/3}.
 \]
-with equality by the limit at one. In particular the global trace
-derivative is of cubic size, so the last derivative estimate printed
-in \cite[\S3.3]{JS} cannot be used as a uniform trace bound.
-These Lipschitz estimates and \eqref{eq:B5} give the two order-one conclusions.
-
-For every reference angle $0<\theta<\pi$ and \textbf{any}
-$0\le\phi\le\pi$, including endpoints, the exact identity
-\[
- \sin\theta\,(g(\theta)-g(\phi))
- =\sin(J\theta)-\sin(J\phi)+(\sin\phi-\sin\theta)g(\phi)
-\]
-bounds the right side by $2J|\theta-\phi|$. Also by concavity of sine
-\[
- |\cos\theta-\cos\phi|\ge
- |\theta-\phi|(\sin\theta+\sin\phi)/2.
-\]
-Combining with the global bounds gives, for $a=1$ (angle) or $a=2$
-(trace), with $d_a$ the respective distance,
-\begin{equation}\label{eq:B6}
- |g(\theta)-g(\phi)|\le 4J d_a(\theta,\phi)
-        \min(J,1/\sin\theta)^a.
+For every $1\le p\le\infty$ on these same weights,
+\begin{equation}\label{eq:G2}
+ \boxed{\displaystyle
+ \min\{W_p^{\rm tr},W_p^{\rm ang},D\}(\lambda_{k_j},\mu_{\rm KM})
+       \gg_{N,\ell} k_j^{-1/3}/\log k_j.}
 \end{equation}
-Only the reference coordinate occurs in the singular factor.
-Use any optimal coupling with first marginal $f(\theta)d\theta$.
-For $p>1$, $s=p/(p-1)$ (one at infinity), H\"older bounds the
-moment difference by
-\[
- C J W_p\left(\int_0^{\pi/2}\min(J,1/r)^{as} r^2\,dr\right)^{1/s},
-\]
-since $q=\ell\ge2$. Splitting at $1/J$ gives a factor after $J W_p$
-of order $1$, $(\log J)^{1/s}$, or $J^{a-3/s}$ according as
-$as<3$, $as=3$, or $as>3$. Below $p_0=3/(3-a)$ this gives
-$W_p\gg k^{-1/3}L^{2-a-3/p}$, in agreement at $p=1$ with the
-global bounds. At $p_0$ we have $1/s=a/3$, and above it the
-factor is bounded. This proves all entries of Theorem~\ref{thm:F}.
+Here $D$ is Kolmogorov distance. The constant is independent of $p$.
 
-\textbf{Meaning of sharpness at criticality.} The critical logarithms
-are necessary for this one-moment estimate over unrestricted comparison
-laws. They are not asserted to be optimal for Hecke spectra. Here is
-a direct verification. In the angle or trace coordinate let $h$ be
-the corresponding test function and $\rho$ the reference distribution.
-At $s=3/a$, \eqref{eq:B6} gives $\|h'\|_{L^s(\rho)}\ll J(\log J)^{1/s}$.
-On $C/J\le\theta\le\pi/4$ with $|\cos(J\theta)|\ge1/2$,
-differentiating the quotient gives
-$|g'|\ge J/(2\sin\theta)-1/\sin^2\theta\gg J/\theta$ for
-large absolute $C$, with one more sine divisor in trace. On each
-full period in that range the selected set occupies a fixed fraction
-and the largest and smallest angles are comparable. Summing the
-integrals of $d\theta/\theta$ over those portions gives
-$\gg\log J$ by the harmonic sum. This proves the reverse norm bound
-even on the indicated compact subinterval for each $J$. Restrict
-$V=\operatorname{sgn}(h')|h'|^{s-1}$ to that subinterval in the
-chosen coordinate, zero elsewhere. Push $\rho$ forward by
-$x\mapsto x+\epsilon V(x)$, admissible for small positive $\epsilon$
-at fixed $J$. The transport cost is at most $\epsilon\|V\|_p$,
-and the moment change divided by $\epsilon$ tends by bounded
-convergence to $\int h'V\,d\rho$. Their ratio is thus at least,
-in the limit inferior, the restricted derivative norm. This proves
-sharpness of the coefficient. The subsequence bounds still leave
-a gap to the logarithmic arithmetic upper bound.
+At $N=1$ this includes the full space. For every even $k$ in
+the same window and $j$ sufficiently large, \eqref{eq:G2} also
+holds with $k$ in place of $k_j$ and the pair replaced by
+$(\nu_{k,N}^*,\mu_{\rm sc})$, where $\mu_{\rm sc}$ is the semicircle
+law and $\nu_{k,N}^*$ gives each eigenline mass proportional to
+$|\rho_f(1)|^2$ in the orthonormal basis.
+\end{theorem}
+
+For comparison, pairing opposite frequencies in
+$U_j(\cos\theta)=\sum_{a=0}^j e^{i(j-2a)\theta}$ and using
+$|\sin(d\theta)|\le |d|\sin\theta$ for integral $d$ gives
+$\|U_j'\|_\infty=\sum_{a=0}^j(j-2a)^2=j(j+1)(j+2)/3$,
+with equality at one. The second difference has derivative norm
+$8(j-1)$. The essential arithmetic point is to take the difference
+before selecting a weight.
+
+\subsection{Newform normalization and projection}
+We follow Jung and Sardari \cite[\S\S2--3]{JS} (JS).
+For $h>0$ the transition center for $n_h$ alone would be $x_0/R$.
+We keep the larger center $x_0$ and identify the new resonance below.
+
+For trivial character and even $k\ge4$ we use classical newform
+theory \cite{AL,Deligne}, including
+  $\rho_f(a)=\rho_f(1)\lambda_f(a)$ with real normalized eigenvalues
+  at every index for trivial character, the good-prime Hecke recursion,
+  Deligne's bound $|\lambda_f(m)|\le\tau(m)$ and the squarefree
+  bad-prime rule $\lambda_f(p^a)=\lambda_f(p)^a$ with
+  $\lambda_f(p)^2=1/p$ at $p\mid N$. Use the fixed-level dimension
+  formula $\dim S_k(M)=(k-1)I(M)/12+O_M(1)$, where
+  $I(M)=M\prod_{p\mid M}(1+1/p)$. Newforms of level $M\mid N$
+  have multiplicity $\tau(N/M)$ in the full space. Local inversion
+  replaces $p+1$ by $p+1-2=p-1$, so
+  $D_k=(k-1)\varphi(N)/12+O_N(1)$.
+
+We use the residue $3/(\pi I(N))$ of the width-one Eisenstein
+series at infinity at $s=1$ and the newform projection of
+Iwaniec, Luo and Sarnak (ILS) \cite[(2.53)--(2.55), Proposition 2.8]{ILS}.
+For the symmetric-square continuation and functional equation see
+\cite[(3.14)--(3.18)]{ILS}. The completion is entire of order one
+by the Gelbart--Jacquet lift \cite{GJ} and the standard order theorem
+for cuspidal $L$-functions \cite[\S2.2, p.~12]{BCZ}.
+Indeed a nontrivial quadratic self-twist would ramify at some finite
+prime. There the original representation is unramified or an
+unramified twist of Steinberg, whereas twisting by a ramified
+character gives conductor exponent at least two. Thus the lift
+is cuspidal. Polynomial bounds for $L_f$ in weight and height
+follow by absolute convergence on the right, the functional equation
+and Stirling on the left, and Phragm\'en--Lindel\"of in between
+(finite order suffices, after division by a sufficiently large
+power of $k+C+s$ with $C$ to the right of the reflected strip).
+
+We use Weil's bound
+  $|S(a,b;c)|\le\tau(c)c^{1/2}(a,b,c)^{1/2}$, the divisor bound,
+  Poisson and Mellin inversion, Stirling's formula, classical Bessel
+  integral representations, the first and second derivative tests
+  for oscillatory integrals and one-dimensional nondegenerate
+  stationary phase with smooth compactly supported amplitude. The
+  stationary phase version used below has remainder $O(x^{-3/2})$
+  after the leading term at frequency $x$, uniformly on smooth
+  compact parameter families with separated nondegenerate critical
+  points. Other oscillatory estimates needed here are proved below.
+
+
+Write $e(z)=\exp(2\pi i z)$ and
+$f(z)=\sum_{a\ge1}\rho_f(a)a^{(k-1)/2}e(az)$, with Petersson measure
+$y^k\,dx\,dy/y^2$ and no division by volume. For a newform put
+\[
+ \omega_f=\frac{\Gamma(k-1)}{(4\pi)^{k-1}}|\rho_f(1)|^2,
+ \quad Z(s,f)=\sum_{m\ge1}\lambda_f(m^2)m^{-s},
+\]
+\[
+ Z^N(s,f)=\sum_{(m,N)=1}\lambda_f(m^2)m^{-s},\quad
+ \zeta_N(s)=\prod_{p\mid N}(1-p^{-s})^{-1}.
+\]
+The series initially have $\Re s>1$. At bad primes the local factor
+of $Z$ is $(1-p^{-s-1})^{-1}$, so $Z=Z^N\zeta_N(s+1)$.
+The Hecke identity $\lambda_f(p^a)^2=\sum_{b=0}^a\lambda_f(p^{2b})$
+at good primes and the bad-prime rule give
+$\sum |\lambda_f(m)|^2m^{-s}=\zeta(s)Z(s,f)/\zeta_N(s)$.
+Unfolding the Eisenstein series against $y^k|f|^2$ gives this last
+series times $|\rho_f(1)|^2\Gamma(k+s-1)/(4\pi)^{k+s-1}$.
+Taking the residue for a norm-one form yields
+\begin{equation}\label{eq:G3}
+ \omega_f=\frac{12\zeta_N(1)}{(k-1)I(N)Z(1,f)}
+          =\frac{12}{(k-1)N Z^N(1,f)},
+\end{equation}
+since $\zeta_N(1)/I(N)=\zeta_N(2)/N$.
+
+Define $\Delta_{k,M}(a,b)$ by summing
+$\Gamma(k-1)(4\pi)^{1-k}\rho_f(a)\overline{\rho_f(b)}$ over
+a full orthonormal basis at level $M$. With
+$S(a,b;c)=\sum_{d\bmod c}^* e((ad+b\bar d)/c)$, including $S(a,b;1)=1$,
+\begin{equation}\label{eq:G4}
+ \Delta_{k,M}(a,b)=\mathbf1_{a=b}
+ +2\pi i^{-k}\sum_{M\mid c}\frac{S(a,b;c)}c
+                         J_{k-1}(4\pi\sqrt{ab}/c).
+\end{equation}
+Here $k\ge4$ is even and all moduli are positive. For a sign and scale check,
+unfold the even weight $k\ge4$ Poincare series of seed $e(az)$. Pairing with
+a cusp form gives its conjugate ordinary coefficient at $a$ times
+$\Gamma(k-1)/(4\pi a)^{k-1}$, for the inner product linear in the
+first entry. Thus its ordinary coefficient at $b$ is
+$(b/a)^{(k-1)/2}\Delta_{k,M}(b,a)$. For $c>0$ group the bottom rows
+$(c,d)$ by $d\bmod c$ and translate by $d/c$. The phase outside is
+$e((a\bar d+bd)/c)$ and the remaining integral is
+\[
+ c^{-k}\int_{\mathbb R+iy} z^{-k} e(-a/(c^2z)-bz)\,dz .
+\]
+Expand the first exponential on this line, where the series is
+dominated by a constant times $|z|^{-k}$. The integral of
+$z^{-q}e(-bz)$ is $(-2\pi i)^q b^{q-1}/(q-1)!$ by closing below.
+The resulting series is
+\[
+ c^{-k}(-2\pi i)^k b^{k-1}
+ \sum_{v\ge0}\frac{(-4\pi^2 ab/c^2)^v}{v!(k-1+v)!}
+ =(b/a)^{(k-1)/2}\frac{2\pi i^{-k}}c J_{k-1}(4\pi\sqrt{ab}/c).
+\]
+The identity row supplies the diagonal. Interchanging $a,b$ in the
+Kloosterman sum is inversion of units. This gives \eqref{eq:G4}.
+
+For $(ab,N)=1$, ILS (2.55) has factor $(k-1)M/12$ multiplying
+$\mu(L)/l$ for $LM=N,\ l\mid L^\infty$, with spectral weight
+$Z_N(1,f)/Z(1,f)=1/Z^N(1,f)$ in ILS notation. Multiply by
+$12/((k-1)N)$ and use \eqref{eq:G3} to obtain
+\begin{equation}\label{eq:G5}
+ \Delta_{k,N}^*(a,b):=\sum_{f\in\mathcal B_k^*(N)}
+        \omega_f\lambda_f(a)\lambda_f(b)
+ =\sum_{LM=N}\frac{\mu(L)}L\sum_{l\mid L^\infty}
+                  \frac1l\Delta_{k,M}(al^2,b).
+\end{equation}
+The letter $l$ denotes a positive integer supported on primes of $L$.
+In particular it is coprime to the fixed prime $\ell$.
+
+\subsection{Bessel estimates and the two weight averages}
+
+Write $q=k-1\asymp K$ throughout a short window. For integer $q>0$,
+\begin{equation}\label{eq:G6}
+ J_q(x)=\frac1{2\pi}\int_{-\pi}^{\pi} e^{i(x\sin v-qv)}\,dv,\qquad
+ |J_q(x)|\le (x/2)^q/q!\le (ex/(2q))^q\quad(x\ge0).
+\end{equation}
+The inequality follows by taking absolute values in the Poisson
+integral with density proportional to $(1-t^2)^{q-1/2}$ on $[-1,1]$,
+whose total mass after the Bessel prefactor is $(x/2)^q/q!$.
+Uniformly for all $x\ge0$, $|J_q(x)|\ll q^{-1/3}$. Indeed, for
+$x<q/2$ the phase derivative has size at least $q/2$ and is monotone
+on each half. Otherwise remove intervals of radius $q^{-1/3}$ around
+$0,\pm\pi$. On the remaining pieces $|x\sin v|\gg q^{2/3}$ and
+the second derivative test suffices.
+
+Let $b_0=(1/3-\delta)/8$ and $V=K^{b_0}$. Uniformly for
+$|q-K|\le H$ (also for $q=K$), change variables $v=K^{-1/3}z$
+near zero. On $|z|\le V$ the phase is
+\[
+ -z^3/6+O((H+1)K^{-1/3}|z|+K^{-2/3}(|z|^3+|z|^5)).
+\]
+In scaled units the integral error is
+$O(K^{\delta-1/3}V^2+K^{-2/3}V^6)=O(V^{-2})$.
+Outside, $q-x_0\cos v\gg K^{1/3}V^2$ by
+$1-\cos v\gg v^2$ on $[-\pi,\pi]$. Monotonicity on the two halves
+bounds the unscaled tails by $O(K^{-1/3}V^{-2})$. The cubic integral
+has tails $O(V^{-2})$ by the same test. Hence
+\[
+ J_q(x_0)=K^{-1/3}(C_0+O(K^{-2b_0})),\qquad
+ C_0=\frac1\pi\int_0^\infty\cos(z^3/6)\,dz .
+\]
+Substitution $w=z^3/6$ and the gamma integral with damping
+$e^{-\epsilon w}$ followed by $\epsilon\downarrow0$ give the value in
+Theorem~\ref{thm:G} (the damped tails are uniform by monotonicity). Only the
+regime $(x_0-q)/q^{1/3}=o(1)$ is used. A positive lower bound across
+the entire interval of scaled shifts $|a|<2$ would run into an Airy zero.
+
+For a smooth compactly supported $F$ put
+$\widehat F(u)=\int F(v)e(-uv)\,dv$. For $Y=o(K)$ tending to infinity
+and a fixed shift $s$ we have
+\begin{equation}\label{eq:G7}
+ \begin{split}
+ &\frac1Y\sum_{q\ {\rm odd}}F((q-K)/Y)e^{-iqs}J_q(x)\\
+ &=\frac12\int_{\mathbb R}\widehat F(u)e(-Ku/Y)
+   \left[\exp(ix\sin(2\pi u/Y-s))-
+         \exp(-ix\sin(2\pi u/Y-s))\right]du .
+ \end{split}
+\end{equation}
+All contributing orders are positive. For all integers $q$, insert
+\eqref{eq:G6} and sum the weights times $e^{-iq(v+s)}$ by Poisson. After
+division by $Y$ the result inside is
+$\sum_{a\in\mathbb Z}\widehat F(Yz_a)e(-Kz_a)$,
+$z_a=(v+s)/(2\pi)+a$. Unfold with $u=Yz_a$.
+Projecting to odd $q$ subtracts the formula with $s+\pi$ and halves
+the answer. In particular the mass alone, by the same lattice
+summation, is $\widehat F(0)/2+O_A(Y^{-A})$ for every $A>0$.
+Thus for $\mathcal J(x)=\langle J_{k-1}(x)\rangle$,
+\begin{equation}\label{eq:G8}
+ \mathcal J(x_0)=\tfrac12 J_K(x_0)+O(K^{-1/3-2b_0}),\qquad
+ |\mathcal J(x)|\ll K^{-1/3}.
+\end{equation}
+No evenness of $\psi$ is required.
+
+For the signed trace the factor $i^k$ cancels $i^{-k}$ in \eqref{eq:G4}, so
+the relevant version of \eqref{eq:G7} has $s=0$, $Y=H$ and $F=\psi$. Put
+\[
+ \eta=1-3\delta+g/4,\qquad E=K^{\eta+\delta-1}=K^{-2\delta+g/4}.
+\]
+Then for every $A>0$
+\begin{equation}\label{eq:G9}
+ |x-K|>K^{\eta+\delta},\quad x>0
+ \quad\Longrightarrow\quad \mathcal J(x)\ll_A K^{-A}.
+\end{equation}
+Choose $0<\kappa<\min(\delta,g/8)$ and use a smooth cutoff equal
+to one on $|u|\le K^\kappa$ and zero outside $|u|\le2K^\kappa$.
+Schwartz decay gives a negligible discarded integral. The phase
+derivatives divided by $2\pi$ are
+$(-K\pm x\cos(2\pi u/H))/H$. For $x\le 2K$ the error from replacing
+cosine by one is $O(K^{1-3\delta+2\kappa})=o(K^\eta)$.
+Derivatives of orders two and three or higher are respectively
+$O(K^{1-3\delta+\kappa})$ and $O_d(K^{1-3\delta})$.
+For $x>2K$ the first derivatives have size $\gg x/H$ and all
+higher ones are $O_d(x/H)$. In each case the reciprocal first
+derivative and all its fixed-order derivatives are $O_d(K^{-\eta})$,
+by differentiating the reciprocal. The cutoff amplitude has bounded
+derivative $L^1$ norms of every fixed order. Repeated integration by
+parts now proves \eqref{eq:G9}.
+
+We also need the average in \eqref{eq:G4} without an extra sign. Fix
+$1/3<\vartheta<1$, $G=K^\vartheta$ and small $0<\xi<1/100$.
+For fixed smooth compactly supported $F$, uniformly for
+$0<x\ll KG K^{-\xi}$,
+\begin{equation}\label{eq:G10}
+ G^{-1}\sum_{k\in2\mathbb N} F((k-1-K)/G)i^{-k}J_{k-1}(x)
+       \ll_A K^{-A}.
+\end{equation}
+Use $-i$ times \eqref{eq:G7} with $s=\pi/2$ and $Y=G$.
+On $|u|\le2K^{\xi/2}$ the perturbation to $-2\pi K/G$ in the
+first derivative is $O(xK^{\xi/2}/G^2)=o(K/G)$.
+All higher derivatives are $O_d(x/G^2)\ll K/G$. The same cutoff
+and integration argument gives arbitrary decay since $K/G$ grows
+as a positive power.
+
+\subsection{A fixed-level harmonic mean bound}
+
+For a fixed nonnegative smooth compactly supported $F$ equal to one
+on $[-1,1]$, define the positive sum
+\[
+ \mathcal E B=\frac1G\sum_{k\in2\mathbb N}F((k-1-K)/G)
+                  \sum_{f\in\mathcal B_k^*(N)}\omega_f B(k,f).
+\]
+At each weight $\sum_f\omega_f\le\Delta_{k,N}(1,1)\ll1$ by
+orthogonal projection and \eqref{eq:G4}, \eqref{eq:G6}, using $|S|/c\le1$ and
+$\sum c^{-q}\ll1$. In particular $\mathcal E 1\ll1$.
+We prove for arbitrarily small $\epsilon>0$, with
+$b=\epsilon/20$ and $s=1/2+\epsilon/20+it$, that
+\begin{equation}\label{eq:G11}
+ \mathcal E |L(s,\operatorname{sym}^2 f)|^2\ll_\epsilon K^\epsilon
+             \qquad (|t|\le(\log K)^2).
+\end{equation}
+The parameter $\vartheta$ is fixed. We first establish a polynomial
+estimate which also explains the threshold $1/3$.
+
+\subsubsection{Smooth dyadic polynomials}
+
+Take $0<\xi<\min(1/100,(3\vartheta-1)/10,\epsilon/100)$.
+Let $1/2\le X\le K^{1+\xi}$ and let $W$ be smooth supported in
+$[1/2,2]$, with each derivative of fixed order bounded by a fixed
+power of $\log K$. We claim
+\begin{equation}\label{eq:G12}
+ \mathcal E\left|\sum_m m^{-1/2} W(m/X)\lambda_f(m^2)\right|^2
+       \ll_\epsilon K^{\epsilon/4}.
+\end{equation}
+The constants in the derivative bounds are fixed for this assertion,
+and $W$ is independent of $k,f$. For $a_m=m^{-1/2}W(m/X)$, extend
+the newforms to a full orthonormal basis at level $N$. Positivity gives
+\[
+ \sum_{f\ \mathrm{new}}\omega_f\left|\sum_m a_m\lambda_f(m^2)\right|^2
+ \le \frac{\Gamma(k-1)}{(4\pi)^{k-1}}
+       \sum_{f\ \mathrm{full}}\left|\sum_m a_m\rho_f(m^2)\right|^2
+ =\sum_{m,d}a_m\overline{a_d}\Delta_{k,N}(m^2,d^2).
+\]
+No coprimality is needed.
+The diagonal in \eqref{eq:G4} is at most a power of $\log K$.
+In what follows $(\log K)^{O(1)}$ denotes a fixed power, which can
+depend on the number of integrations by parts.
+
+Set
+\[
+ C=\frac{X^2 K^\xi}{KG},\qquad x=4\pi md/c.
+\]
+The range $C<c\le K^4$ is negligible by \eqref{eq:G10}, since the coefficients
+are independent of $k$, $x\le16\pi KG K^{-\xi}$ and there are only
+polynomially many terms. For $c>K^4$, \eqref{eq:G6} and the integral test
+give the bound $O(X(\log K)^{O(1)}K^4(C_1 X^2/K^5)^q)$
+with an absolute constant $C_1$. This too is negligible. If $C<1$
+there are no further terms.
+
+For $c\le C$, $x\gg KG K^{-\xi}$ and $q=k-1\asymp K$. We may bound
+each weight separately after the preceding truncation. Stationary
+phase in \eqref{eq:G6} at $v=\pm\arccos(q/x)$ gives
+\[
+ J_q(x)=\frac{(1-(q/x)^2)^{-1/4}}{\sqrt{2\pi x}}
+ \sum_{\sigma=\pm1}\exp\left(i\sigma
+  [x-\pi q/2-\pi/4+P_q(x)]\right)+O(x^{-3/2}),
+\]
+where $P_q(x)=\sqrt{x^2-q^2}-x+q\arcsin(q/x)$.
+Indeed $q/x=o(1)$, so the two stationary points stay separated
+with second derivative of the scaled phase bounded away from zero.
+Use a periodic partition away from them (the integrand is periodic
+for integer $q$). The total remainder by $|S|/c\le1$ is
+\[
+ \ll (\log K)^{O(1)} XC (KG K^{-\xi})^{-3/2}
+ \ll(\log K)^{O(1)} K^{1/2-5\vartheta/2+11\xi/2}=o(1).
+\]
+
+For either sign the exponential from $x$ is $e(2\sigma md/c)$.
+To see the two-dimensional Poisson normalization, for a smooth
+compactly supported amplitude $A$ on the positive quadrant (extended
+by zero) and a $c$-periodic factor $P$ in both integer variables, use
+\[
+ \sum_{m,d}P(m,d)A(m,d)
+ =\frac1{c^2}\sum_{a,b'\in\mathbb Z}\widehat A(a/c,b'/c)
+     \sum_{m,d\bmod c}P(m,d)e((am+b'd)/c).
+\]
+This follows by splitting into residue classes and applying Poisson
+on each translated lattice. With
+$P(m,d)=S(m^2,d^2;c)e(2\sigma md/c)$ the complete sums are
+\[
+ \mathcal G(a,b';c)=\sum_{z\bmod c}^*\sum_{m,d\bmod c}
+ e\left(\frac{z(m+\sigma\bar z d)^2+am+b'd}{c}\right).
+\]
+Substitute $m'=m+\sigma\bar z d$. The $d$ sum forces
+$b'z\equiv\sigma a\bmod c$ and then contributes $c$. There are
+at most $(a,b',c)$ choices of $z$ (zero if $(b',c)\nmid a$).
+For each, the remaining quadratic sum has modulus at most $\sqrt{2c}$.
+Squaring and differencing by $v$ leaves an inner linear sum zero
+unless $c\mid 2zv$, with at most two such $v$. Thus, including even
+moduli and zero frequencies,
+\[
+ |\mathcal G(a,b';c)|\le\sqrt2\,c^{3/2}(a,b',c).
+\]
+
+Put $m=Xu,d=Xv$ in the continuous transform and write
+$\Lambda=K^2c/X^2,\ Y=1+\Lambda$. Apart from constant phases its
+remaining integral is
+\[
+ \mathcal I(a,b')=\int B(u,v)\exp(i\sigma P_q(4\pi X^2uv/c))
+            e(-X(au+b'v)/c)\,du\,dv ,
+\]
+where, up to absolute constants, $B$ is
+$W(u)\overline{W(v)}(uv)^{-1}(1-(qc/(4\pi X^2uv))^2)^{-1/4}$.
+It has polylogarithmic derivative bounds on $[1/2,2]^2$ since
+$Kc/X^2\ll K^\xi/G=o(1)$. The factor removed from the integral,
+including the two Poisson factors, $1/c$ in \eqref{eq:G4}, the Jacobian,
+the coefficients and
+$x^{-1/2}$, has size
+$c^{-2}c^{-1}X^2 X^{-1}(\sqrt c/X)=c^{-5/2}$.
+Hence the complete sum and this factor together cost
+$O((a,b',c)/c)$.
+
+We give the uniform transform bound, with $B_*=\max(|a|,|b'|)$,
+\begin{equation}\label{eq:G13}
+ |\mathcal I(a,b')|\ll(\log K)^{O(1)}Y^{-1}
+             (1+B_*X/(cY))^{-4}.
+\end{equation}
+On the box, $\Phi=P_q(4\pi X^2uv/c)/\Lambda$ equals
+$(q/K)^2/(8\pi uv)+O((Kc/X^2)^2)$ with the same error in every
+fixed derivative. This follows by expanding
+$\sqrt{1-z^2}-1+z\arcsin z=z^2/2+O(z^4)$ at $z=q/x$.
+The Hessian of $1/(uv)$ has positive first diagonal entry and
+determinant $3/(u^4v^4)$, so $\Phi$ has uniformly positive definite
+Hessian on the box for large $K$. For $\Lambda\ge1$, square the
+integral and integrate first in the base point $y=(u,v)$ for a
+fixed difference $w$ between the two points. The linear phase
+difference is constant in $y$. The derivative along $w/|w|$ of
+$\Phi(y+w)-\Phi(y)$ is $\gg |w|$ by the Hessian bound on the segment.
+All positive-order derivatives are $O_d(|w|)$. Integrating by parts
+three times, or using the trivial bound, gives
+$(\log K)^{O(1)}(1+\Lambda|w|)^{-3}$ for the inner integral.
+Its integral over $w\in\mathbb R^2$ is
+$O((\log K)^{O(1)}\Lambda^{-2})$. For $\Lambda<1$ use the trivial
+bound. Finally if $B_*X/c$ exceeds a sufficiently large constant
+times $Y$, five integrations in the coordinate of largest frequency
+give $O((\log K)^{O(1)}(B_*X/c)^{-5})$. This proves \eqref{eq:G13}.
+
+The zero frequency costs $O((\log K)^{O(1)}/Y)$ per modulus
+because $(0,0,c)=c$.
+For $U>0$ the sum of $(a,b',c)$ over $0<B_*\le U$ is at most
+\[
+ \sum_{d\mid c,\ d\le U} d\big((2\lfloor U/d\rfloor+1)^2-1\big)
+ \le 8 U^2\tau(c).
+\]
+Sum \eqref{eq:G13} over the box of radius $cY/X$ and successive doubled boxes.
+The nonzero frequencies cost
+$O((\log K)^{O(1)}\tau(c)cY/X^2)$ per modulus. Dropping $N\mid c$
+in these positive majorants and using $\tau(c)\ll_\xi K^\xi$
+for $c\le C<K$, the total is bounded by
+\[
+ (\log K)^{O(1)}K^\xi
+ \left(\frac{X^2}{K^2}\log(2C)+\frac{C^2}{X^2}
+                  +\frac{K^2 C^3}{X^4}\right).
+\]
+Here $\sum_{c\le C}Y^{-1}\le (X^2/K^2)\sum_{c\le C}1/c$
+and $cY/X^2=c/X^2+K^2c^2/X^4$. The three terms in parentheses are
+$O(K^{2\xi}\log K)$, $O(K^{4\xi-2\vartheta})$ and
+$O(K^{1-3\vartheta+5\xi})$, respectively. This proves \eqref{eq:G12}.
+
+\subsubsection{Passage to the symmetric-square function}
+
+Write $L_f(z)=L(z,\operatorname{sym}^2 f)$ and
+$\zeta^{(N)}(z)=\zeta(z)/\zeta_N(z)$. The symmetric-square formulas of ILS give
+\[
+ L_f(z)=\zeta^{(N)}(2z)Z(z,f),\qquad Q_k(z)L_f(z)=Q_k(1-z)L_f(1-z),
+\]
+\[
+ Q_k(z)=N^z\pi^{-3z/2}
+ \Gamma((z+1)/2)\Gamma((z+k-1)/2)\Gamma((z+k)/2).
+\]
+Apply the residue theorem to $L_f(s+w)K^w e^{w^2}/w$ between the
+lines $2$ and $-2$. The only possible pole is at zero. Change $w$ to $-w$
+in the second line and use the functional equation. This yields
+\begin{equation}\label{eq:G14}
+ L_f(s)=\frac1{2\pi i}\int_{(2)}
+ \left[K^w L_f(s+w)+
+ K^{-w}\frac{Q_k(1-s+w)}{Q_k(s-w)} L_f(1-s+w)\right]
+ e^{w^2}\frac{dw}{w}.
+\end{equation}
+For $w=u+iv$ and $2b\le u\le D$ with $D\ge2$ fixed, the two
+multipliers in brackets, excluding $L_f$, are bounded by
+$O_{D,b,N}(K^u(1+|t|+|v|)^{O_D(1)})$. Indeed in the gamma ratio
+the imaginary parts have opposite signs, the real shifts differ by
+$u-b$ in each gamma pair, and each large pair contributes
+$O((k+|t-v|)^{u-b})$. The small pair is polynomial by Stirling
+and bounded on compact sets since the numerator has positive real
+argument and reciprocal gamma is entire. Multiplication by $K^{-u}$
+gives the stated bound.
+
+On $(2)$ expand both Dirichlet series, writing the factors as
+$\zeta^{(N)}(2(s'+w))$ times the $m$ series, $s'=s$ or $1-s$.
+Partition the latter by $V_0(m/X)$ for dyadic $X\ge1$, with fixed
+smooth $V_0$ supported on $[1/2,2]$. Such a partition follows by
+telescoping $V_0(u)=\chi(u)-\chi(2u)$ with $\chi=1$ up to one
+and zero from two onwards. Absolute convergence permits termwise
+integration over blocks. For $X>K^{1+\xi}$ move each block to $(D)$.
+By Deligne and the divisor bound its integral is
+$\ll (\log K)^{O_D(1)} K^D X^{1/2+b+1/10-D}$.
+Summing dyadically gives $O(K^{-10})$ for $D>20/\xi$.
+For smaller blocks move to $(2b)$. There are no poles since
+$\Re(s'+w)\ge1/2+b$ there and throughout these moves, so the
+zeta factor converges absolutely. The preceding multiplier estimates
+and $|e^{w^2}|=e^{u^2-v^2}$ justify the moves and permit
+$|v|\le(\log K)^2$ with negligible error, even by trivial bounds.
+
+Extract $X^{1/2-s'-w}$ from each block. Its modulus is at most one.
+The remaining polynomial is exactly of type \eqref{eq:G12} with
+$W(y)=V_0(y)y^{1/2-s'-w}$, independent of $k,f$ at fixed $s',w$.
+The residual gamma multiplier may depend on $k$, so take its uniform
+bound after taking the absolute value of the polynomial.
+Minkowski's inequality for the $L^2(\mathcal E)$ norm now gives
+\[
+ \|L_f(s)\|_{L^2(\mathcal E)}
+ \ll K^{-10}+(\log K)^{O(1)}K^{2b+\epsilon/8},
+\]
+including the $O(\log K)$ blocks. Since $4b+\epsilon/4<\epsilon$,
+this proves \eqref{eq:G11}.
+
+\subsection{Removing the harmonic weights}
+
+Fix the remaining parameters
+\[
+ \alpha=(1+3\delta)/2,\qquad T=K^\alpha,\qquad
+ \vartheta=1/3+g/2,\qquad \beta=2.
+\]
+In particular $0<\alpha<1$ and $\delta<1/3<\vartheta<1$.
+Consider
+\[
+ S_k=\sum_{(m,N)=1}\frac{e^{-m/T}}m\Delta_{k,N}^*(m^2,n).
+\]
+For each form the weighted $m$ series with $\lambda_f(m^2)$ equals
+\[
+ \frac1{2\pi i}\int_{(2)} Z^N(1+z,f)T^z\Gamma(z)\,dz
+ = Z^N(1,f)+\frac1{2\pi i}\int_{(-1/2+b)}
+                       Z^N(1+z,f)T^z\Gamma(z)\,dz .
+\]
+Mellin inversion on $(2)$ is termwise by absolute convergence and
+the integrability of gamma there. For the move of contour, use
+$Z^N(s,f)=L_f(s)/(\zeta^{(N)}(2s)\zeta_N(s+1))$.
+For $\Re s\ge1/2+b$ the reciprocal Euler factors are uniformly
+bounded by constants depending on $N,b$. Only the simple gamma
+pole at zero is crossed. The polynomial bounds above and
+Stirling justify the horizontal limits and make the shifted integral
+over $|\Im z|>(\log K)^2$ smaller than any inverse power of $K$,
+uniformly for the weights in question. The term at zero gives
+$12B_k(n)/((k-1)N)$ by \eqref{eq:G3}.
+
+To estimate the error, $\tau(n)=r+1\ll_\ell\log K$ bounds
+$|\lambda_f(n)|$. At any remaining height, Cauchy-Schwarz, the
+bounded mass per weight, $H<G$ and \eqref{eq:G11} imply
+\[
+ \frac1H\sum_{|k-1-K|\le H}\sum_f\omega_f |L_f(1/2+b+it)|
+   \ll (G/H)^{1/2}K^{\epsilon/2}.
+\]
+Sums in $k$ here and below use even weights. The gamma factor on
+the shifted line has bounded $L^1$ norm. Using the free small
+$\epsilon$ of \eqref{eq:G11} and absorbing $T^b$ and logs into an arbitrarily
+small new $\epsilon$, we get
+\begin{equation}\label{eq:G15}
+\begin{split}
+ \left\langle i^k S_k\right\rangle
+ &=\frac{12}N\left\langle\frac{i^k B_k(n)}{k-1}\right\rangle
+ +O_\epsilon(K^{-\alpha/2+(\vartheta-\delta)/2+\epsilon})\\
+ &=\frac{12}N\left\langle\frac{i^k B_k(n)}{k-1}\right\rangle
+ +O_\epsilon(K^{-1/3-3g/4+\epsilon}).
+\end{split}
+\end{equation}
+The harmonic mean estimate has no $n$ dependence. In \eqref{eq:G15} the
+entire loss from the shifted prime power is bounded by $O(\log K)$.
+
+\subsection{Geometry, truncations and the shifted resonance}
+
+Apply \eqref{eq:G5} and \eqref{eq:G4}, put $u=ml$, and keep the full exponential weight.
+The diagonal $m^2l^2=n$ forces $l=1$, $m=\sqrt n$ because $(n,N)=1$.
+It equals
+\[
+ \mathbf1_{2\mid j}\frac{\varphi(N)}{N\sqrt n}\exp(-\sqrt n/T)
+\]
+in $S_k$, since $\sum_{L\mid N}\mu(L)/L=\varphi(N)/N$.
+For even $j$ this is $O_A(K^{-A})$ for all $A$ because
+$\sqrt n/T\asymp_R K^{1-\alpha}$. In the remaining terms
+$i^k i^{-k}=1$. Thus up to this negligible diagonal
+$\langle i^k S_k\rangle$ equals
+\begin{equation}\label{eq:G16}
+ 2\pi\sum_{LM=N}\frac{\mu(L)}L
+ \sum_{l\mid L^\infty}\sum_{(m,N)=1}\frac{e^{-m/T}}{u}
+ \sum_{M\mid c}\frac{S(u^2,n;c)}c\,
+                  \mathcal J\left(x_0\frac{u}{Rc}\right).
+\end{equation}
+
+\subsubsection{Absolute convergence and the two tails}
+
+For any $Y>0$ and $0<\epsilon<1/4$ we have
+\begin{equation}\label{eq:G17}
+ \begin{split}
+ \sum_{c\le Y}\frac{|S(u^2,n;c)|}c
+ &\ll_\epsilon\sum_{c\le Y}c^{-1/2+\epsilon}(n,c)^{1/2}\\
+ &\le\sum_{d\mid n}d^\epsilon
+                 \sum_{a\le Y/d}a^{-1/2+\epsilon}
+ \ll_\epsilon Y^{1/2+\epsilon}\sum_{d\mid n}d^{-1/2}
+ \ll_{\epsilon,\ell} Y^{1/2+\epsilon}.
+ \end{split}
+\end{equation}
+Here the exact Weil factor has only been increased, and the last
+divisor sum is at most $(1-\ell^{-1/2})^{-1}$, also valid for $n=1$.
+
+Set $B=2u/R$. For $2^a B<c\le2^{a+1}B$ with $a\ge0$ the argument
+is below $x_0/2^{a+1}$. By \eqref{eq:G6},
+\[
+ |J_q(x_0 u/(Rc))|\le(e x_0/(4q))^q 2^{-aq}
+                      \le (3/4)^q 2^{-aq}
+\]
+for large $K$, since $q/K\to1$ uniformly. This is the threshold
+$c>2u/R$, including the case $2u/R<1$. Apply \eqref{eq:G17} on each block
+and sum the geometric series. The tail per $u$ is
+$\ll e^{-a_0 K}u^{1/2+\epsilon}$ for some $a_0>0$. On $c\le B$
+use \eqref{eq:G17} and $|J_q|\ll K^{-1/3}$. These bounds precede the weight
+average and prove absolute convergence of \eqref{eq:G16}, since
+\[
+ \sum_{m\ge1}e^{-m/T}m^{-1/2+\epsilon}\ll_\epsilon T^{1/2+\epsilon},
+ \quad
+ \sum_{l\mid N^\infty}l^{-a}=\prod_{p\mid N}(1-p^{-a})^{-1}<\infty
+ \quad(a>0).
+\]
+The first bound follows by comparison with the integral from zero.
+In particular the whole $c>B$ tail is exponentially small up to a
+factor $T^{1/2+\epsilon}$. For $l>K^\beta$ use
+$l^{-1/2+\epsilon}\le K^{-\beta(1/2-2\epsilon)}l^{-\epsilon}$.
+The tail including the outer $1/u$ is
+\[
+ \ll K^{-1/3} T^{1/2+\epsilon} K^{-\beta(1/2-2\epsilon)}
+ =K^{-1/3+(\alpha-\beta)/2+(\alpha+2\beta)\epsilon}
+\]
+up to constants. With $\beta=2$ this has ample saving. No sharp
+cutoff in $m$ is needed. If one restricts to $m>T(\log K)^2$,
+extracting $e^{-(\log K)^2/2}$ leaves the same bound for the full
+sum with $2T$ instead of $T$, hence this range is negligible too.
+
+\subsubsection{Exact resonance and removal of the cutoff there}
+
+Separate $u=Rc$ in the full sum \eqref{eq:G16}. As $(l,R)=1$ we have
+$m=Rv$, $c=vl$, $(v,N)=1$. No prime of $M$ divides $vl$, by
+squarefreeness of $N=LM$ and $l\mid L^\infty$. Since $M\mid c$,
+this forces $M=1,L=N$. Conversely each $c$ has exactly one
+decomposition $vl$ with $l\mid N^\infty$ and $(v,N)=1$.
+Here $1/(uc)=1/(Rc^2)$ and
+\[
+ S(u^2,n;c)=S(0,n;c)=\sum_{d\mid(c,n)}d\mu(c/d).
+\]
+Indeed inversion permutes the units, and expanding their indicator
+by M\"obius inversion gives the displayed divisor sum by additive
+orthogonality. If a prime $p\mid N$ occurs in $l$ to exponent at
+least two, every $\mu(c/d)$ vanishes. Thus the nonzero resonant
+terms have $l\mid N$, so for large $K$ the $l$ tail cannot remove any.
+
+Write $v(c)$ for the prime-to-$N$ part of $c$. Without the weight,
+absolute convergence and $c=da$ give
+\begin{equation}\label{eq:G18}
+ \frac1R\sum_{c\ge1}\frac{S(0,n;c)}{c^2}
+ =\frac1R\sum_{d\mid n}\frac1d\sum_{a\ge1}\frac{\mu(a)}{a^2}
+ =\frac{A_h}{\zeta(2)}.
+\end{equation}
+For the change from $e^{-Rv(c)/T}$ to 1 use $v(c)\le c$. The
+absolute error is at most
+\[
+ \frac1R\sum_{d\mid n}\frac1d
+ \sum_{a\ge1}\frac{\min(1,Rda/T)}{a^2}
+ \ll \frac{\tau(n)\log(2T)}{T}.
+\]
+For $Rd\le T$ split at $a=T/(Rd)$, using the harmonic sum on the
+first part and the integral test on the second. For $Rd>T$ use
+$\zeta(2)\ll Rd/T$. This accounts for the shift in the cutoff.
+By \eqref{eq:G8}, the resonance contributes to \eqref{eq:G16}
+\begin{equation}\label{eq:G19}
+ \frac{\pi\mu(N)}{N\zeta(2)} A_h J_K(x_0)
+ +O\left(K^{-1/3-2b_0}+K^{-1/3}T^{-1}\log^2 K\right).
+\end{equation}
+In particular the arithmetic sum in JS Section 3 is
+$\sum_{d\mid n}1/d=\sigma_1(n)/n$. Substituting $\tau(n)/n$ for
+this quantity would change its order of magnitude.
+
+\subsubsection{Nonstationary and near-transition off-diagonal terms}
+
+On $c\le 2u/R$ and $|u/(Rc)-1|>2E$,
+\[
+ |x_0 u/(Rc)-K|\ge x_0|u/(Rc)-1|-|x_0-K|
+                  >2K^{\eta+\delta}-1>K^{\eta+\delta}.
+\]
+Thus \eqref{eq:G9} and \eqref{eq:G17} bound the total by
+$O_A(K^{-A}T^{1/2+\epsilon})$, negligible for arbitrary $A$.
+The equality $c=2u/R$ belongs to this range when integral and $K$
+is large.
+
+It remains to bound
+$0<|u-Rc|\le 2E Rc$. Since $E=o(1)$, $c\asymp_R u$ and
+$1\le |u-Rc|\le4Eu$ for large $K$. The map $c\mapsto u-Rc$
+is injective into the nonzero integers of that interval in absolute
+value. There are at most $2\lfloor4Eu\rfloor\le8Eu$ possibilities,
+including when $R\nmid u$. An added 1 in this count would lose
+the saving. Weil's bound here is exactly
+\[
+ \frac{|S(u^2,n;c)|}c
+ \le \tau(c)c^{-1/2}(m^2,n,c)^{1/2}
+ \ll_{\epsilon,R} u^{-1/2+\epsilon}(m^2,n)^{1/2},
+\]
+since $(l,n)=1$. In particular replacing $m^2$ inside the gcd by
+$m$ is unjustified.
+
+For every real $X\ge1$, partition by $a=v_\ell(m)$. On the group
+$m=\ell^a d$, $(d,\ell)=1$, its contribution to
+$\sum_{m\le X}(m^2,\ell^r)^{1/2}/\sqrt m$ is at most
+\[
+ \ell^{\min(2a,r)/2-a/2}\sum_{d\le X/\ell^a}d^{-1/2}
+ \le 2\sqrt X\,\ell^{\min(2a,r)/2-a}\le2\sqrt X .
+\]
+The integral from zero bounds the last power sum. Hence the exact
+uniform inequality is
+\begin{equation}\label{eq:G20}
+ \sum_{m\le X}\frac{(m^2,\ell^r)^{1/2}}{\sqrt m}
+ \le 2\sqrt X(1+\lfloor\log_\ell X\rfloor).
+\end{equation}
+On $m\le T$ and on $2^aT<m\le2^{a+1}T$ for $a\ge0$, use \eqref{eq:G20}
+at the upper endpoint, extracting $e^{-2^a}$ on the latter blocks.
+The sum with extra factor $e^{-m/T}m^\epsilon$ is therefore
+$\ll_\epsilon T^{1/2+\epsilon}\log(2T)$ since
+$\sum_{a\ge0}(a+1)2^{(a+1)(1/2+\epsilon)}e^{-2^a}<\infty$.
+
+Multiplying the count, Weil bound, $1/u$ and \eqref{eq:G8}, the near
+off-diagonal is at most a constant times
+\begin{equation}\label{eq:G21}
+ \begin{split}
+ K^{-1/3}E
+ \sum_{l\mid N^\infty}l^{-1/2+\epsilon}
+ \sum_m e^{-m/T}m^{-1/2+\epsilon}(m^2,n)^{1/2}
+ &\ll K^{-1/3+\eta+\delta-1}T^{1/2+\epsilon}\log(2T)\\
+ &= K^{-1/3-3g/4+\alpha\epsilon}\log(2T).
+ \end{split}
+\end{equation}
+In the last step $\eta+\delta-1+\alpha/2=-2\delta+g/4+
+(1+3\delta)/4=-3g/4$. Extending the $l$ sum in this positive
+majorant introduces no factor $K^\beta$.
+
+\subsubsection{Collecting the errors and the constant}
+
+For clarity, before multiplying by $K$, the bounds just proved are
+as follows. The symbol $\epsilon$ can be chosen arbitrarily small.
+
+\begin{center}
+\begin{tabular}{ll}
+Source & Bound\\
+Removing harmonic weights & $K^{-1/3-3g/4+\epsilon}$\\
+Diagonal, large $c$, nonstationary terms & $O_A(K^{-A})$\\
+$l>K^\beta$ & $K^{-1/3+(\alpha-\beta)/2+(\alpha+2\beta)\epsilon}$\\
+Resonant cutoff & $K^{-1/3-\alpha}\log^2 K$\\
+Averaging the resonant Bessel function & $K^{-1/3-2b_0}$\\
+Near off-diagonal & $K^{-1/3-3g/4+\alpha\epsilon}\log(2T)$\\
+Replacing the denominator & $K^{\delta-1}\log K$\\
+\end{tabular}
+\end{center}
+For the last line, $|1/(k-1)-1/K|\ll H/K^2$ and
+$|B_k(n)|\le D_k(r+1)\ll K\log K$. The averaging mass is bounded.
+All lines are $O(K^{-1/3-\rho})$ on choosing, for example,
+$\epsilon<g/20$ in the displayed bounds, since $\beta=2$,
+$0<g<1/6$, $\alpha<1$ and $\rho=\min(g/2,2b_0)$.
+Consequently \eqref{eq:G15}-\eqref{eq:G21} give
+\[
+ \frac{12}{NK}\langle i^k B_k(n)\rangle
+ =\frac{\pi\mu(N)}{N\zeta(2)} A_h J_K(x_0)+O(K^{-1/3-\rho}).
+\]
+The coefficient after multiplication by $NK/12$ is
+$\mu(N)K\pi/(12\zeta(2))=\mu(N)K/(2\pi)$ by $\zeta(2)=\pi^2/6$.
+As $i^k=(-1)^{k/2}$ this proves \eqref{eq:G1}, including the sign.
+
+\subsection{The common witness and all orders}
+
+\subsubsection{Polynomial and reference moments}
+
+For $j\ge4$ put $m=j-1$. From
+$U_d(\cos\theta)=\sin((d+1)\theta)/\sin\theta$,
+\[
+ \begin{split}
+ P_j(\cos\theta)
+ &=2\cos(j\theta)-2\cos((j-2)\theta)\\
+ &=-4\sin\theta\sin(m\theta)=4(t^2-1)U_{m-1}(t).
+ \end{split}
+\]
+The formulas extend continuously to the endpoints. The angular
+derivative has norm at most $2j+2(j-2)\le4j$. Differentiating
+the sine product and dividing by $-\sin\theta$ in the interior gives
+\[
+ P_j'(t)=4(tU_{m-1}(t)+m\cos(m\theta)).
+\]
+Since $U_{m-1}$ is a sum of $m$ complex exponentials of modulus
+one, continuity gives $\|P_j'\|_\infty\le8m$ on $[-1,1]$,
+with equality at $t=1$.
+
+Let $b=1/\ell$. The KM angle density is
+\[
+ \frac{2(1+b)}{\pi}\frac{\sin^2\theta}{1-2b\cos(2\theta)+b^2}
+ \quad(0\le\theta\le\pi).
+\]
+The geometric series gives
+$(1-b^2)/(1-2b\cos(2\theta)+b^2)=
+1+2\sum_{a\ge1}b^a\cos(2a\theta)$, absolutely uniformly.
+Multiply the density by $U_d$ and use
+$2\sin\theta\sin((d+1)\theta)=\cos(d\theta)-\cos((d+2)\theta)$.
+Cosine orthogonality gives zero for odd $d$, and for $d=2a$ gives
+$(b^a-b^{a+1})/(1-b)=b^a$, including $d=0$. Therefore
+\begin{equation}\label{eq:G22}
+ \mu_{\rm KM}(P_j)=\mathbf1_{2\mid j}\ell^{-j/2}(\ell-1)^2
+                 =O_\ell(K^{-1}).
+\end{equation}
+
+\subsubsection{Keeping one weight for the three traces}
+
+The eigenvalues at good prime powers obey
+$\lambda_f(\ell^a)=U_a(t_f)$ by the Hecke recursion with initial
+values $1,2t_f$. Thus
+\[
+ B_k(n_0)-2B_k(n_1)+B_k(n_2)=D_k\,\lambda_k(P_j).
+\]
+Writing $A_h=b^h(1-b^{j-2h+1})/(1-b)$ gives
+\begin{equation}\label{eq:G23}
+ A_0-2A_1+A_2
+ =\frac{1-2b+b^2-b^{j-1}(b^2-2b+1)}{1-b}
+ =(1-\ell^{-1})(1-\ell^{1-j}).
+\end{equation}
+To respect the precise interval in Theorem~\ref{thm:G}, apply \eqref{eq:G1} with
+$\psi_0(v)=2\psi(2v)$ in all three averages. This is permissible
+for every original $\psi$. The support now has
+$|k-K|\le H/2+1\le H$ for large $K$. Denote this average by
+$\langle\cdot\rangle_0$. By \eqref{eq:G1}, \eqref{eq:G22}, \eqref{eq:G23} and $D_k\ll_N K$,
+\[
+ \left\langle i^k D_k(\lambda_k-\mu_{\rm KM})(P_j)\right\rangle_0
+ =\left(\frac{\mu(N) C_0(1-\ell^{-1})}{2\pi}+o(1)\right)K^{2/3}.
+\]
+Subtracting the reference cost only $O_{N,\ell}(1)$ here.
+The absolute value of the average is at most
+$\langle D_k\rangle_0$ times the largest absolute centered moment
+on its support. The mass is $1/2+o(1)$, so
+$\langle D_k\rangle_0\sim K\varphi(N)/24$.
+Squarefreeness gives $|\mu(N)|=1$. The largest centered moment is
+therefore at least
+\[
+ \left(\frac{12 C_0(1-\ell^{-1})}{\pi\varphi(N)}+o(1)\right)K^{-1/3}.
+\]
+Choose an even maximizer $k_j$. The implied positive lower constant
+can depend only on $N,\ell$, though the starting index can depend
+on $\delta,\psi$. Since $k_j\sim K$ and the ratio of successive
+centers tends to $\sqrt\ell>1$, the sequence is eventually increasing
+and $j=(2/\log\ell)\log k_j+O_\ell(1)$.
+
+\subsubsection{Transport and discrepancy}
+
+For any coupling of probability measures and any Lipschitz function
+$F$, the absolute difference of its means is at most
+$\operatorname{Lip}(F)$ times the mean coordinate distance, hence
+at most that constant times its $L^p$ norm, also at infinity.
+Taking the infimum in each coordinate and using the two derivative
+bounds proves both transport inequalities of \eqref{eq:G2} with no dependence
+on $p$.
+
+For probability laws on $[-1,1]$ with CDFs $F_1,F_2$,
+\[
+ W_1^{\rm tr}=\int_{-1}^1 |F_1(t)-F_2(t)|\,dt
+              \le 2\|F_1-F_2\|_\infty=2D.
+\]
+Indeed $|x-y|$ is the integral of
+$|\mathbf1_{x\le t}-\mathbf1_{y\le t}|$. Take expectations for
+the lower bound and use the two generalized inverse CDFs of one
+uniform random variable for equality, since the events at each
+$t$ are nested. Opposite endpoint atoms attain $W_1=2$ and $D=1$,
+so the constant is sharp. This proves the discrepancy assertion.
+JS use a supremum over intervals in the coordinate $2t$.
+Intervals starting at the left endpoint include every CDF test,
+and positive dilation preserves interval discrepancies. Thus \eqref{eq:G2}
+improves the lower bound of JS Theorem 1.1 by a factor $\log k$.
+
+\subsection{Harmonic weights and the absent shifted resonances}
+
+The harmonic measure compatible with $\Delta^*$ is
+$\widetilde\nu_k=\sum_f\omega_f\delta_{t_f}$ with \eqref{eq:G3}.
+Use $\nu_k=\nu_{k,N}^*=\widetilde\nu_k/\Delta_{k,N}^*(1,1)$ for a probability.
+The reference is the semicircle law with density
+$(2/\pi)\sqrt{1-t^2}$ on $[-1,1]$. Its $U_d$ moments for $d>0$
+vanish by sine orthogonality. The total mass before normalization depends on the level.
+
+We show uniformly for every even $k$ with $|k-K|\le H$ that
+\begin{equation}\label{eq:G24}
+ \Delta_{k,N}^*(1,n_h)
+ =\mathbf1_{h=0}\,2\pi i^{-k}\frac{\mu(N)}{N}
+   \prod_{p\mid N}(1-p^{-2})J_{k-1}(x_0)+O_{N,\ell,h}(K^{-1/2}).
+\end{equation}
+The Bessel calculation at $x_0$ above is unchanged with $H+1$ in
+place of $H$. Formula \eqref{eq:G5} now has $u=l$ with no $m$ sum. The
+diagonal is absent. A resonance would require $l=Rc$, impossible
+for $h\ge1$ because $(l,R)=1$. In particular the $l=1$ term would
+need $c=1/R$. For $h=0$ the resonance is $c=l$, $M=1,L=N$.
+Then $S(l^2,n_0;l)=\mu(l)$, and
+$\sum_{l\mid N^\infty}\mu(l)/l^2=\prod_{p\mid N}(1-p^{-2})$.
+This is the coefficient in \eqref{eq:G24}.
+
+For completeness, keep $\epsilon=1/32$ in \eqref{eq:G17}. The range $c>2l/R$
+is exponentially small as before. The range $l>K^{1/2}$ is
+$O(K^{-1/3-1/4+\epsilon})$ by the tail estimate following \eqref{eq:G17} with no $m$ sum.
+For $l\le K^{1/2}$, $c\le2l/R$ and $l\ne Rc$,
+\[
+ |x-q|\ge x_0/(Rc)-|x_0-q|\gg K/l,\qquad
+ x=x_0 l/(Rc),\quad q=k-1.
+\]
+If $x<q$, the first derivative test in \eqref{eq:G6} gives $O(l/K)$.
+If $x>q$, then $(x-q)/x\gg 1/l$ by the gap and $q\asymp K$.
+On $|v|\le c_0/\sqrt l$ with $c_0>0$ sufficiently small,
+$x\cos v-q\ge(x-q)/2$. Near $\pm\pi$ on the same length its
+absolute value is at least $q$. Use the first derivative test
+on the monotone halves of these intervals. Elsewhere
+$|x\sin v|\gg K/\sqrt l$ and the second derivative test applies.
+Together the bounds are $O(l/K+K^{-1/2}l^{1/4})$,
+which is $O(K^{-1/2}l^{1/4})$ since $l\le K^{1/2}$.
+With \eqref{eq:G17} and the outer $1/l$, the cost is
+$\ll K^{-1/2}\sum_{l\mid N^\infty} l^{-1/4+\epsilon}\ll_N K^{-1/2}$.
+This proves \eqref{eq:G24} without extrapolating a transition theorem to the
+two smaller prime powers.
+
+At $(1,1)$ the diagonal in \eqref{eq:G5} is $\varphi(N)/N$.
+For $l\le K^{1/2}$ use \eqref{eq:G6} with $x=4\pi l/c$ and sum
+$(O(K^{-1/2})/c)^q$. For larger $l$ the preceding tail proof
+applies with $R=1$ and $4\pi$ in place of $x_0$ (only an upper
+bound for it was needed). Thus
+$\Delta_{k,N}^*(1,1)=\varphi(N)/N+O_N(K^{-1/2})$.
+
+The missing shifted resonances help. For $j>4$ the semicircle
+mean of $P_j$ is zero, and \eqref{eq:G24} gives
+\[
+ \nu_k(P_j)=
+ 2\pi i^{-k}\frac{\mu(N)}{\varphi(N)}
+ \prod_{p\mid N}(1-p^{-2}) J_{k-1}(x_0)+O_{N,\ell}(K^{-1/2}).
+\]
+This gives the same all-order and discrepancy lower bounds against
+the semicircle for the probability $\nu_k$ at every even weight in
+this window. For the unnormalized measure at $N>1$ an interval
+containing the full support already detects the mass defect against
+a probability. Ordinary Wasserstein distances require equal masses.
+
+Taking first index $R_h^2$ instead would restore $c=l$ for each
+shift, with the same leading coefficient in all three terms.
+Indeed the argument then becomes $x_0l/c$ and the Kloosterman sum
+at $c=l$ is still $\mu(l)$. The preceding off-resonance estimates
+use only \eqref{eq:G17} and the argument, so they apply unchanged. These are
+moments of $U_{2h}U_{j-2h}$, and their leading terms cancel under
+$1,-2,1$. They do not represent the desired test $P_j$.
 
 \section{Numerical and Algebraic Verification}\label{sec:checks}
 Using rational arithmetic we checked 396 one-sided rules and
@@ -2403,21 +3251,96 @@ and with all 482 good indices through 125 across the six forms.
 Weight three was checked against $\eta(z)^3\eta(7z)^3$ at level
 seven and by conductor-four cancellation at level eight.
 Level-one prime-power traces at weights 48 and 100 agreed with
-independent Hecke matrices. Tests of the Jung--Sardari moment
-argument included endpoint atoms in \eqref{eq:B6} and the critical
-derivative norms. These finite checks do not certify continuum
-suprema or asymptotic statements.
+independent Hecke matrices. The single-moment comparisons included endpoint atoms
+and critical derivative norms.
+
+\subsection{Three-trace verification}
+For $4\le j\le100$ we checked the factorization and derivative
+of $P_j$ over the integers. Under $t=(z+z^{-1})/2$ the absolute
+Laurent coefficient sum for $P_j'$ was $8(j-1)$, attained at one.
+We checked angular derivatives and the rational identities
+\eqref{eq:G22}--\eqref{eq:G23} for $\ell=2,3,5,7,11$.
+For \eqref{eq:G20} we rounded each radical strictly upwards
+to the next multiple of $2^{-64}$ and compared squares as integers
+both within each valuation class and in total. All $262144$ prefixes
+passed for $1\le X\le8192$, $\ell=2,3,5,7$ and
+$r=0,1,2,3,6,11,24,50$.
+
+Independently of Petersson summation we used \eqref{eq:11}
+and \eqref{eq:12}. For $k\ge4$ even,
+$(n,N)=1$ and $N$ squarefree, write
+$\theta_t=\arccos(t/(2\sqrt n))$. The normalized trace used is
+\[
+ \begin{split}
+ B_k(n)={}&\mathbf1_{n=\square}(k-1)\varphi(N)/(12\sqrt n)\\
+ &-\sum_{0\le t<2\sqrt n}(2-\mathbf1_{t=0})H_N(t,n)
+          \frac{\sin((k-1)\theta_t)}{\sqrt{4n-t^2}}\\
+ &-\mathbf1_{N=1}\sum_{d\mid n,\ d\le\sqrt n}'(d/\sqrt n)^{k-1}.
+ \end{split}
+\]
+The prime gives half weight at equality. Pairing $t,-t$ uses even
+$k$ and negation of local roots. The hyperbolic coefficient vanishes
+at every prime of $N$ by $2-2=0$ under newspace inversion.
+For $H_N$ sum over reduced positive forms $[a,b,c]$ of discriminant
+$t^2-4n$, including imprimitive forms. With $f=(a,b,c)$ multiply
+the reciprocal stabilizer weight in $\mathrm{PSL}_2(\mathbb Z)$ by
+\[
+ \prod_{p\mid N}\left[
+ (p+1)^{\mathbf1_{p\mid f}}
+ \#\{x\bmod p:x^2-tx+n\equiv0\bmod p^{1+\mathbf1_{p\mid f}}\}
+ -2\right].
+\]
+Count residues modulo $p$ once, even for a test modulo $p^2$.
+For $p\mid f$ the discriminant is divisible by $p^2$, so a root
+has $p\mid 2x-t$ and every lift works if one does. The subtracted
+2 is the oldspace multiplicity. Reduction uses $|b|\le a\le c$,
+choosing $b\ge0$ on either equality, weights $1/3$ for
+$a=b=c$, $1/2$ for $a=c,b=0$ and one otherwise. This enumerates all contents.
+
+We summed six times the class weights as integers. At every good
+index through 64 the unnormalized traces agreed exactly with the
+coefficients of $\prod_{d\mid N}\eta(dz)^a$ for
+$(N,k,a)=(1,12,24),(2,8,8),(3,6,6),(6,4,2)$.
+
+With $\delta=0.30$ we normalized the bump
+$\exp(-1/(1-v^2))$ on $|v|<1$ (zero elsewhere) by quadrature.
+We divided the signed average of the second difference by
+$KJ_K(x_0)/(2\pi)$, using midpoint quadrature at $4K$ and $8K$
+points on $[0,\pi]$. The target is $\mu(N)$ times \eqref{eq:G23}.
+For $\ell=2,3,5$ we used $13\le j\le20$, $8\le j\le13$ and
+$6\le j\le9$, respectively. The final value for each pair follows.
+\[
+\begin{array}{rrrr|rrr}
+N&\ell&j&K&\text{Scaled difference}&\text{Target}&\text{Ratio}\\\hline
+1&2&20&12867&0.47934&0.50000&0.9587\\
+3&2&20&12867&-0.47912&-0.50000&0.9582\\
+1&3&13&15867&0.70821&0.66667&1.0623\\
+2&3&13&15867&-0.65080&-0.66667&0.9762\\
+6&5&9&17562&0.77509&0.80000&0.9689
+\end{array}
+\]
+All 32 differences had the predicted sign. The largest relative
+deviation was $33.69\%$ overall and $6.23\%$ over the final two
+values in each family. These floating-point comparisons carry
+no certified error bound.
 
 \begin{thebibliography}{99}
 \bibitem{AL} A. O. L. Atkin and J. Lehner,
 \emph{Hecke operators on $\Gamma_0(m)$}, Math. Ann. \textbf{185}
 (1970), 134--160.
+\bibitem{BCZ} D. Basak, C. Castillo and A. Zaharescu,
+\emph{Surfaces associated to zeros of automorphic $L$-functions},
+\href{https://ccasti30.web.illinois.edu/files/CorrelationSurfaces.pdf}{preprint}.
 \bibitem{C} W. Cason, A. Jim, C. Medlock, E. Ross, T. Vilardi and H. Xue,
 \emph{Nonvanishing of second coefficients of Hecke polynomials on the
 newspace}, Int. J. Number Theory \textbf{21} (2025), 1479--1512,
 arXiv:2407.11694v2.
 \bibitem{Deligne} P. Deligne, \emph{La conjecture de Weil. I},
 Publ. Math. IHES \textbf{43} (1974), 273--307.
+\bibitem{GJ} S. Gelbart and H. Jacquet,
+\emph{A relation between automorphic representations of
+$\mathrm{GL}(2)$ and $\mathrm{GL}(3)$},
+Ann. Sci. \'Ecole Norm. Sup. (4) \textbf{11} (1978), 471--542.
 \bibitem{GP15} S. Gilboa and R. Peled,
 \emph{A differential version of the Chebyshev--Markov--Stieltjes
 inequalities}, J. Approx. Theory \textbf{196} (2015), 13--54,
@@ -2430,6 +3353,9 @@ Constr. Approx. \textbf{45} (2017), 193--216, arXiv:1507.01505.
 polynomials, non-backtracking walks, and unitary-color extensions},
 arXiv:2406.05759 (2024), Math. Nachr. \textbf{298} (2025), 3417--3439,
 \href{https://doi.org/10.1002/mana.70046}{doi:10.1002/mana.70046}.
+\bibitem{ILS} H. Iwaniec, W. Luo and P. Sarnak,
+\emph{Low lying zeros of families of $L$-functions},
+Publ. Math. IHES \textbf{91} (2000), 55--131.
 \bibitem{JS} J. Jung and N. T. Sardari, with an appendix by S. Marshall,
 \emph{Asymptotic trace formula for the Hecke operators},
 Math. Ann. \textbf{378} (2020), 513--557, arXiv:1808.04015v3.

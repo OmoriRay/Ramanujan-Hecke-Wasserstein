@@ -8,8 +8,8 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const title = 'Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra';
 const author = 'omoriray';
-const pages = 34;
-const version = '3.0.0';
+const pages = 46;
+const version = '4.0.0';
 const date = '2026-12-29';
 const editions = ['main', 'tlms-submission'];
 const diagnostics = /(?:warning|error)(?:\s*\([^)]*\))?:|(?:LaTeX|Class \S+|Package \S+) Warning|Overfull|Underfull|Missing character|undefined (?:citations?|references?)|duplicate destination|^!/im;
@@ -50,15 +50,16 @@ for (const list of [labels, bib]) assert.equal(list.length, new Set(list).size);
 for (const key of values(/\\(?:eqref|ref)\*?\s*\{([^}]+)\}/g)) assert.ok(labels.includes(key), key);
 const cited = values(/\\cite\s*(?:\[[^\]]*\]\s*)?\{([^}]+)\}/g).flatMap(s => s.split(/\s*,\s*/));
 assert.deepEqual(new Set(cited), new Set(bib));
-for (const key of ['AL', 'C', 'Deligne', 'GP15', 'GP', 'GLL', 'JS', 'Kesten', 'LPS', 'McKay', 'MS', 'MMRS', 'Nilli', 'R1', 'R2', 'Serre', 'SHJK', 'S', 'ST', 'STcorr']) {
+for (const key of ['AL', 'BCZ', 'C', 'Deligne', 'GJ', 'GP15', 'GP', 'GLL', 'ILS', 'JS', 'Kesten', 'LPS', 'McKay', 'MS', 'MMRS', 'Nilli', 'R1', 'R2', 'Serre', 'SHJK', 'S', 'ST', 'STcorr']) {
   assert.ok(bib.includes(key), key);
 }
 assert.match(main, /\\renewcommand\s*\{\\thetheorem\}\s*\{\\Alph\{theorem\}\}/);
 const theorems = values(/\\begin\s*\{theorem\}(.*?)\\end\s*\{theorem\}/g);
 assert.deepEqual(theorems.map(body => body.match(/\\label\s*\{([^}]+)\}/)?.[1]),
-                 [...'ABCDEF'].map(letter => 'thm:' + letter));
+                 [...'ABCDEFG'].map(letter => 'thm:' + letter));
 
 const zen = JSON.parse(read('.zenodo.json'));
+assert.ok(zen.description.includes('v' + version + ' (' + pages + ' pages)'));
 assert.deepEqual(zen.creators, [{ name: author }]);
 assert.deepEqual([zen.title, zen.version, zen.publication_date, zen.license, zen.publication_type],
                  [title, version, date, 'MIT', 'preprint']);
@@ -69,7 +70,7 @@ for (const [index, section] of cff.entries()) {
   const fields = section.split('\n').map(line => line.trim());
   const expected = ['title: "' + title + '"', 'authors:', '- family-names: ' + author,
     'version: "' + version + '"', 'date-released: ' + date, 'license: MIT'];
-  if (index === 1) expected.push('type: unpublished', 'year: 2026', 'month: 12', 'notes: "Preprint"');
+  if (index === 1) expected.push('type: unpublished', 'year: 2026', 'month: 12', 'notes: "Preprint, ' + pages + ' pages"');
   else expected.push('type: software');
   const actual = fields.filter(line => /^(?:title|authors|version|date-released|license|type|year|month|notes|given-names|family-names|name):|^- /.test(line));
   assert.deepEqual(actual.sort(), expected.sort());
