@@ -6,7 +6,7 @@ from decimal import Decimal, localcontext
 from fractions import Fraction as F
 from functools import lru_cache
 from math import acos, atan2, comb, cos, cosh, exp, gcd, hypot, isqrt, pi, sin, sqrt
-from math import ceil, e, expm1, fsum, log, sinh, tan, tanh
+from math import atanh, ceil, e, expm1, fsum, log, sinh, tan, tanh
 from pathlib import Path
 
 
@@ -1140,6 +1140,12 @@ def tail(q, M, p):
     B = kernel(z)
     boundary = dot(kernel_coeffs(R, b, m), basis(R, b, m))
     require(abs(boundary-sum(q**i for i in range(m+1))) < Decimal("1e-58"), "boundary kernel")
+    xs, w = tail_rule(z, b, M, kernel, B)
+    return tail_bounds(z, R, p, b, coeff, kernel, B, xs, w)
+
+
+def tail_rule(z, b, M, kernel, B):
+    m = M//2
     roots = [Decimal(0)] if m % 2 else []
     left = Decimal("1e-15")
     for i in range(1, 129):
@@ -1162,6 +1168,10 @@ def tail(q, M, p):
         require(abs(dot(col, [a for _, a in signed])-int(j == 0)) < Decimal("1e-51"), "signed moments")
     deriv = sum((1/(z-x) for x, _ in signed if abs(x) < 1), Decimal(0))
     require(abs(2*deriv-slope(z, b, m)) < Decimal("1e-52"), "log derivative")
+    return xs, w
+
+
+def tail_bounds(z, R, p, b, coeff, kernel, B, xs, w):
     # Scaled by (R-1)^p so even near q=1 the LP has a useful objective.
     scale = R-1 if R > 1 else Decimal(1)
     top = ((z-1)/scale)**p
@@ -1187,6 +1197,105 @@ def check_tail():
                  for M in (1, 2, 3, 4, 6, 7, 8, 11, 12, 15, 16)
                  for p in ("1", "1.5", "3", "8")]
         require(len(cases) == 264 and sum(cases) == 81, "tail coverage")
+
+
+def capped_optimizer(b, m, Z, p):
+    threshold = (Z-1)*slope(Z, b, m)
+    if p >= threshold:
+        return Z
+    return bisect_root(lambda x: (x-1)*slope(x, b, m)-p, Decimal(1), Z)
+
+
+def constrained_grid(q, M, counts):
+    b, m = 1/q, M//2
+    R = (q+1)/(2*q.sqrt())
+    tol = Decimal("1e-46")
+
+    def diagonal(x):
+        return dot(kernel_coeffs(x, b, m), basis(x, b, m))
+
+    # Check the saturation threshold independently by differencing B.
+    sat = (R-1)*slope(R, b, m)
+    h = Decimal("1e-24")
+    numeric = (R-1)*(diagonal(R+h)-diagonal(R-h))/(2*h*diagonal(R))
+    require(abs(sat-numeric) < Decimal("1e-42"), "saturation derivative")
+    for order in (1, max(1, sat-h), max(1, sat), sat+1):
+        opt = capped_optimizer(b, m, R, order)
+        require((order < sat and 1 < opt < R and
+                 abs((opt-1)*slope(opt, b, m)-order) < tol) or
+                (order >= sat and opt == R), "saturation optimizer")
+
+    rules = {}
+    for Z in (R, (1+R)/2):
+        end = 1/diagonal(Z)
+        grid = [1+(Z-1)*i/64 for i in range(65)]
+        masses = [1/diagonal(x) for x in grid]
+        for p in (1, 2, 5):
+            z0 = capped_optimizer(b, m, Z, p)
+            free = 1/diagonal(z0)
+            for eps in (Decimal(0), end/2, end+(free-end)/2, Decimal(1)):
+                if eps <= end:
+                    kind, z, alpha = "radius", Z, Decimal(0)
+                elif eps >= free:
+                    kind, z, alpha = "inactive", z0, Decimal(1)
+                else:
+                    kind = "active"
+                    z = bisect_root(lambda x: eps*diagonal(x)-1, z0, Z)
+                    s = (z-1)*slope(z, b, m)
+                    alpha = p/s
+                    require(z0 < z < Z and s > p and 0 < alpha < 1 and
+                            abs(alpha*s-p) < tol, "weighted tangency")
+                counts[kind] += 1
+                coeff, B = kernel_coeffs(z, b, m), diagonal(z)
+
+                def kernel(x):
+                    return dot(coeff, basis(x, b, m))
+
+                if z not in rules:
+                    rules[z] = tail_rule(z, b, M, kernel, B)
+                xs, weights = rules[z]
+                # The remaining mass is mu, with zero tail and X_j mean [j=0].
+                mix = eps*B if kind == "radius" else Decimal(1)
+                require(0 <= mix <= 1+tol and mix*weights[-1] <= eps+tol
+                        and max(xs) <= Z, "cap feasibility")
+                cols = zip(*(basis(x, b, M) for x in xs))
+                require(all(abs(mix*dot(col, weights)+(1-mix)*int(j == 0)
+                                - int(j == 0)) < tol
+                            for j, col in enumerate(cols) if j % 2 == 0),
+                        "mixture moments")
+
+                # Normalize the objective by (z-1)^p. Check complementary
+                # slackness on the rule as well as domination off the nodes.
+                def cost(x):
+                    return (max(abs(x)-1, 0)/(z-1))**p
+
+                def majorant(x):
+                    return (1-alpha)*int(abs(x) > 1)+alpha*(kernel(x)/B)**2
+
+                require(all(abs(majorant(x)-cost(x)) < tol for x in xs),
+                        "dual contact")
+                probes = grid + [Decimal(i)/16 for i in range(16)]
+                require(all(majorant(t)+tol >= cost(t) for x in probes for t in (x, -x)),
+                        "constrained majorant")
+                norm2 = sum(c*c*(1+b if i else 1) for i, c in enumerate(coeff))/B**2
+                primal = mix*dot(weights, list(map(cost, xs)))
+                dual = (1-alpha)*eps+alpha*norm2
+                target = min(eps, 1/B)
+                require(abs(primal-target) < tol and abs(dual-target) < tol and
+                        all(cost(x)*min(eps, mass) <= target+tol
+                            for x, mass in zip(grid, masses)), "constrained equality")
+
+
+def check_constrained():
+    counts = Counter()
+    with localcontext() as ctx:
+        ctx.prec = 76
+        for q in ("100", "5", "2", "1.01"):
+            for M in (12, 2, 4, 7, 9, 11):
+                constrained_grid(Decimal(q), M, counts)
+    require(sum(counts.values()) == 576 and
+            tuple(counts[k] for k in ("radius", "inactive", "active")) == (388, 144, 44),
+            "cap coverage")
 
 
 def log_kernel(q, M, u):
@@ -1277,6 +1386,106 @@ def central_lower(q, M, c):
     mass = 1/(1+(d-1)*(1+1/q)/2)
     v = angle(q, .5+(1-1/p)*mass/2)
     return -M*cos(v)*exp(log(mass/p)/p)
+
+
+def check_uniform():
+    for J in (8, 400):
+        for p in (1, J/4, J-1, J, 2*J):
+            for U in (0., .01, 1., 10.):
+                u = min(U, 2*atanh(p/J)) if p < J else U
+
+                def envelope(v):
+                    return 2*sinh(v/2)**2*exp(-J*v/p)
+
+                require(0 <= u <= U and
+                        all(envelope(U*i/512) <= envelope(u)*(1+1e-13)
+                            for i in range(513)), "uniform optimizer")
+                require((u == U and J*tanh(u/2) <= p+1e-12) or
+                        (u < U and abs(J*tanh(u/2)-p) < 1e-12), "uniform slope")
+
+
+def check_phase():
+    for a in (2., 4., 8.):
+        if a <= sqrt(2*pi):
+            crossing = None
+        elif a < e*sqrt(2*pi):
+            crossing = a/log(a*a/(2*pi))
+        else:
+            crossing = e*sqrt(pi/2)
+        orders = (1., 4., 20.) if crossing is None else (
+            crossing, .9*crossing, 1.1*crossing)
+        for c in orders:
+            x = min(a, 2*c)
+            limit = x*x/2*exp(-x/c)
+            if crossing is None:
+                require(limit <= a*a/2 < pi, "core dominance")
+            elif c == crossing:
+                require(abs(limit-pi) < 1e-13, "phase crossing")
+            else:
+                require((limit-pi)*(c-crossing) > 0, "phase sides")
+            # Maximize the actual finite kernel objective in sqrt(M)*u.
+            previous = float("inf")
+            for M in (10000, 1000000, 100000000):
+                q, p = exp(2*a/sqrt(M)), c*sqrt(M)
+
+                def finite(v):
+                    u = v/sqrt(M)
+                    return 2*M*sinh(u/2)**2*exp(-log_kernel(q, M, u)/p)
+
+                lo, hi = 0., sqrt(M)*log(q)/2
+                for _ in range(70):
+                    step = (hi-lo)/3
+                    if finite(lo+step) < finite(hi-step):
+                        lo += step
+                    else:
+                        hi -= step
+                peak = finite((lo+hi)/2)
+                error = abs(peak/limit-1)
+                require(error < previous, "finite phase convergence")
+                previous = error
+            core = central_lower(q, M, c)
+            require(error < .002 and abs(hi-x) < .002 and
+                    abs(max(core, peak)/max(pi, limit)-1) < .003, "two parameter limit")
+
+
+def check_band():
+    M, p, delta = 400, 20, .25
+    d = M//2+1
+    for q in (1.01, 2, 5):
+        b = 1/q
+        nodes, weights = [], []
+        for i in range(d):
+            lo, hi = i*pi/d, (i+1)*pi/d
+            for _ in range(52):
+                v = (lo+hi)/2
+                if (-1)**i*mode(q, d, v) > 0:
+                    lo = v
+                else:
+                    hi = v
+            nodes.append(v)
+            vals = basis(cos(v), b, d)[1:d]
+            weights.append(1/(1+dot(vals, vals)/(1+b)))
+        require(abs(fsum(weights)-1) < 1e-12 and
+                all(abs(fsum(w*cos(j*v) for v, w in zip(nodes, weights))
+                        - cosine_mean(b, j)) < 1e-12 for j in range(1, M+1)),
+                "band Gaussian moments")
+        # On the middle 1/p of every complete angular gap, all trace
+        # nodes are separated by the cosine map's minimum slope in the band.
+        left, right = pi/2-delta, pi/2+delta
+        lower = mass = 0.
+        for v, w in zip(nodes, nodes[1:]):
+            if left <= v < w <= right:
+                gap = w-v
+                mid = (v+w)/2
+                a, r = mid-gap/(2*p), mid+gap/(2*p)
+                distance = cos(delta)*(1-1/p)*gap/2
+                require(min(cos(v)-cos(a), cos(r)-cos(w)) >= distance,
+                        "band midpoint")
+                prob = cdf(q, r)-cdf(q, a)
+                require(prob >= density(q, left)*gap/p, "band density")
+                mass += prob
+                lower += prob*(M*distance)**p
+        require(mass > .006 and lower**(1/p) > .68*pi, "band lower bound")
 
 
 def prescribed_nodes():
@@ -1746,6 +1955,13 @@ def mutation_tests():
         ("new_trace(k, 8, m, 4)", "trace(k, 8, m, 4)", check_odd, "odd cancellation"),
         ("factor = 4*J*min", "factor = .1*J*min", check_two_point, "two point"),
         ("exponent = a/3", "exponent = a/2", check_two_point, "critical logarithm"),
+        ("alpha = p/s", "alpha = p/(2*s)", check_constrained, "weighted tangency"),
+        ("threshold = (Z-1)*slope", "threshold = Z*slope", check_constrained, "saturation optimizer"),
+        ("(1-alpha)*int(abs(x) > 1)", "(1-alpha)", check_constrained, "dual contact"),
+        ("mix = eps*B", "mix = eps/B", check_constrained, "constrained equality"),
+        ("a/log(a*a/(2*pi))", "a/log(a*a/pi)", check_phase, "phase crossing"),
+        ("2*atanh(p/J)", "atanh(p/J)", check_uniform, "uniform optimizer"),
+        ("cos(delta)*(1-1/p)*gap/2", "cos(delta)*(1+1/p)*gap/2", check_band, "band midpoint"),
     ]
     for before, after, test, expected in cases:
         require(source.count(before) == 1 and before != after, ("mutation target", before))
@@ -1769,6 +1985,11 @@ def run_worker(task):
             for q in (1, 1.01, 1+1/M, 1.5, 2, 5, 13):
                 equal_weight_count += check_equal(M, q)
         require(equal_weight_count == 42, "equal-weight coverage")
+    elif task == "constrained":
+        check_constrained()
+        check_uniform()
+        check_phase()
+        check_band()
     elif task == "tail":
         check_tail()
         prescribed_nodes()
@@ -1787,8 +2008,8 @@ def worker_count(task):
 def main():
     from concurrent.futures import ThreadPoolExecutor
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
-        counts = pool.map(worker_count, ("2", "5", "13", "equal", "tail"))
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        counts = pool.map(worker_count, ("2", "5", "13", "equal", "tail", "constrained"))
         rejected = run_serial()
         total = checks+sum(counts)
     print(f"PASS {total} checks including {rejected} rejected mutations")

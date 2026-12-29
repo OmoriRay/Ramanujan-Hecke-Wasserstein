@@ -7,45 +7,42 @@
 \raggedbottom
 \setlength{\emergencystretch}{2em}
 \newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}[lemma]{Corollary}
 \newtheorem{theorem}{Theorem}
+\DeclareMathOperator{\artanh}{artanh}
 \renewcommand{\thetheorem}{\Alph{theorem}}
 \DeclareMathOperator{\arcosh}{arcosh}
 \newcommand{\papertitle}{Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra}
 \hypersetup{pdftitle={\papertitle},pdfauthor={omoriray}}
 \title[Kesten-McKay moment bounds and Wasserstein transport]{\papertitle}
 \author{omoriray}
-\date{December 29, 2026 (v2.0.0)}
+\date{December 29, 2026 (v3.0.0)}
 \subjclass[2020]{Primary 60B10; Secondary 05C50, 11F25, 11F72, 41A55, 49Q22}
 \keywords{Kesten-McKay distribution, Wasserstein distance, non-backtracking polynomials, Ramanujan graphs, Moore bound, Hecke operators, Eichler-Selberg trace formula}
 \begin{document}
 \begin{abstract}
 \normalsize
-We determine sharp Wasserstein bounds over Kesten-McKay moment
-classes, with separate applications to graph and Hecke spectra.
-Let $E_M$ consist of laws on $[-R,R]$, $R=(q+1)/(2\sqrt q)$,
-matching the reference law $\mu$ through degree $M$ in normalized
-trace. For fixed $q\ge2$ and $p_M/\sqrt M\to c\in(0,\infty)$,
+Let $E_M$ consist of laws on $[-\cosh U,\cosh U]$, $U=(\log q)/2$,
+matching the Kesten-McKay law $\mu$ on $[-1,1]$ through degree $M$.
+For arbitrary $q=q_M\ge1$ and $p=p_M\to\infty$, including infinite
+orders, we prove, with $J=2\lfloor M/2\rfloor$,
 \[
- \lim_{M\to\infty} M\sup_{\lambda\in E_M}
- W_{p_M}^{\mathrm{tr}}(\lambda,\mu)=\max\{\pi,2c^2/e^2\},
- \qquad c_*=e\sqrt{\pi/2}\simeq3.406861 .
+ \sup_{\lambda\in E_M}W_p^{\mathrm{tr}}(\lambda,\mu)
+ =(1+o(1))\max\left\{\frac{\pi}{M},
+ \max_{0\le u\le U}(\cosh u-1)e^{-Ju/p}\right\}.
 \]
-For $q\ge1$, $m=\lfloor M/2\rfloor$ and $1\le p<\infty$ the
-exterior gap norm satisfies the exact identity
-\[
- \sup_{\lambda\in E_M} T_p(\lambda)
- =\max_{1\le z\le R}\frac{z-1}{K_m^{[m]}(z,z)^{1/p}},
-\]
-where the kernel uses degrees of the parity of $m$.
-The minimum equal-weight size is uniformly
-$N_{\min}(M,q)\asymp M(1+\kappa M)^2$, $\kappa=1-1/q$.
-We give sharp rates for three moment error profiles through infinite
-order and separate the girth and outlier contributions for regular graphs.
-For good Hecke operators in all weights $k\ge2$ with compatible
-character we obtain $O(\min(1,\log\ell/\log(kN)))$ on full and new
-spaces. Large traces of Jung and Sardari give lower bounds along
-even-weight newform subsequences, of order at least
-$k^{-1/3}/\log k$ above orders $3/2$ in angle and $3$ in trace.
+When $\sqrt M U\to a\in[0,\infty]$ and $p/\sqrt M\to c\in(0,\infty)$, the
+scaled exterior term tends to $v^2e^{-v/c}/2$, $v=\min(a,2c)$.
+Its crossing with $\pi$ occurs at $c_*(a)=a/\log(a^2/(2\pi))$
+for $\sqrt{2\pi}<a<e\sqrt{2\pi}$ and at $e\sqrt{\pi/2}$ for
+$a\ge e\sqrt{2\pi}$. For $a\le\sqrt{2\pi}$ the core dominates.
+For finite orders we determine the exact exterior cost under joint
+upper bounds on mass and radius using a parity Christoffel kernel.
+We give sharp rates for three moment error profiles, the uniform
+equal-weight quadrature size, and sharp discrepancy and quantization
+bounds. Applications separate girth from outliers in regular graphs
+and give all-order bounds for good Hecke spectra in weights $k\ge2$,
+with subsequence lower bounds from large traces of Jung and Sardari.
 \end{abstract}
 \maketitle
 
@@ -93,38 +90,45 @@ probability in the trace variable $t$. Write $E_M$ for the
 probabilities on $[-R,R]$ integrating every polynomial of degree
 at most $M$ as $\mu$ does. Clamping $t$ to $[-1,1]$ gives a law
 $\lambda^c$ and leaves a gap of size $(|t|-1)_+$. Denote its
-$L^p(\lambda)$ norm by $T_p(\lambda)$. For fixed $q\ge2$ and
-$p_M/\sqrt M\to c\in(0,\infty)$, Theorem~\ref{thm:B} gives
+$L^p(\lambda)$ norm by $T_p(\lambda)$. With $J=2\lfloor M/2\rfloor$
+and $U=(\log q)/2$, Theorem~\ref{thm:C} identifies the worst trace
+distance, up to relative error $o(1)$, as the larger of
 \[
- \lim_{M\to\infty} M\sup_{\lambda\in E_M}
- W_{p_M}^{\mathrm{tr}}(\lambda,\mu)
- =\max\{\pi,2c^2/e^2\},\qquad
- c_*=e\sqrt{\pi/2}\simeq3.406861 .
+ \frac{\pi}{M}\qquad\text{and}\qquad
+ A_{M,p,q}=\max_{0\le u\le U}(\cosh u-1)e^{-Ju/p}.
 \]
-The first constant is a half-spacing. A positive quadrature rule
-through a prescribed interior point brackets the two possible
-distribution values there. To leading order the reference rank
-bisects the jump. The trace map $t=\cos\theta$ suppresses the
-larger angular uncertainty near the endpoints, and a Gaussian
-rule with a central atom realizes the constant.
+This holds along every sequence $p=p_M\to\infty$, even with terms
+$p_M=\infty$, and $q=q_M\ge1$. The interval may collapse to the core
+or grow without bound. If $\sqrt M U\to a$ and $p/\sqrt M\to c$
+with $0<c<\infty$, Corollary~\ref{cor:diagram} gives the full
+critical curve $c_*(a)$. For fixed $q>1$ the scaled limit is
+$\max\{\pi,2c^2/e^2\}$, with crossing at $e\sqrt{\pi/2}\simeq3.406861$.
 
-The second constant comes from an exact finite problem. With
-$m=\lfloor M/2\rfloor$ and $K_m^{[m]}$ the reproducing kernel
-of polynomials of degree at most $m$ and parity $m$ in $L^2(\mu)$,
+The first constant is half the local spacing in trace at the centre.
+In the classical Chebyshev--Markov--Stieltjes inequalities, canonical
+representations give both distribution envelopes and the largest
+possible atom at a prescribed point \cite[Sections 1--2]{GP15}.
+Here we need a comparison on the whole real line. A positive rule
+through an interior point brackets both step values, and to leading
+order the reference rank bisects the jump. The cosine map reduces
+the angular uncertainty near the edges. Gaussian nodes in a whole
+central band realize the half-spacing even for slowly growing orders.
+
+The second term comes from a finite extremum. Write $m=J/2$ and
+$B(z)=K_m^{[m]}(z,z)$ for the diagonal kernel using degrees of
+parity $m$ in $L^2(\mu)$ through $m$. For $1\le p<\infty$,
+Theorem~\ref{thm:B} gives the maximum of $T_p^p$ under the two caps
+$\lambda(|t|>1)\le\epsilon$ and $\operatorname{supp}\lambda
+\subseteq[-Z,Z]$, $1\le Z\le R$, as
 \[
- \sup_{\lambda\in E_M} T_p(\lambda)
- =\max_{1\le z\le R}\frac{z-1}{K_m^{[m]}(z,z)^{1/p}}
- \qquad(q\ge1,\ 1\le p<\infty).
+ \max_{1\le z\le Z}(z-1)^p\min\{\epsilon,1/B(z)\}.
 \]
-A single symmetric pair carries the entire exterior cost. The
-square of a kernel polynomial majorizes the cost simultaneously
-at all radii. In the transition range the optimal hyperbolic
-radius $\arcosh z$ is asymptotic to $2c/\sqrt M$. On ranks
-occupied by outliers the clamped trace displacement is only
-$O(M^{-2})$. This explains why the larger constant alone survives
-even at the crossing. The optimization is over moment classes.
-Realizing their extremizers by spectra would require additional
-structural information.
+One symmetric pair suffices to carry the exterior cost. A kernel
+square and the exterior indicator together bound it at all radii.
+On exterior ranks the clamped trace displacement is $O(M^{-2})$.
+Thus only the larger term survives at high orders, even at the
+crossing. Realization of moment extremizers by spectra would require
+additional structural information.
 
 \subsection{Moment errors, discrepancy and finite spectra}
 Theorem~\ref{thm:A} treats absolute moment errors bounded by
@@ -147,13 +151,13 @@ vanishes quadratically at the edge. Our estimates track the
 resulting singularity of the inverse distribution, the cutoff
 $M$ and outliers in the ambient interval.
 
-Theorem~\ref{thm:C} quantifies the loss in passing first to
+Theorem~\ref{thm:D} quantifies the loss in passing first to
 discrepancy. At $q\ge2$ its critical orders are $3/2$ in angle
 and $3$ in trace. These same exponents govern the best approximation
 by equal masses. Exact moments impose a separate size constraint.
 Gilboa and Peled \cite[Theorems 1.1 and 1.2]{GP} determine the
 order of Chebyshev quadrature sizes for doubling weights.
-Section~\ref{sec:finite} gives the uniform specialization
+Theorem~\ref{thm:A} gives the uniform specialization
 $N_{\min}(M,q)\asymp M(1+\kappa M)^2$, $\kappa=1-1/q$,
 by moving angular centroids within their cells. It also preserves
 the lower bounds for noisy moments.
@@ -161,7 +165,7 @@ the lower bounds for noisy moments.
 \subsection{Spectral applications}
 For regular graphs, Sodin \cite[Proposition 3.4]{S} records the
 inverse-girth Kolmogorov estimate of McKay and Li--Sol\'e.
-Theorem~\ref{thm:D} obtains the inverse-girth bound through
+Theorem~\ref{thm:E} obtains the inverse-girth bound through
 $W_\infty$ after clamping and allows any deletion of trivial
 eigenvalues. The surviving gaps give the additional trace cost.
 This connects the distribution problem to the spectral edge in
@@ -183,7 +187,7 @@ of the forced vanishing using two anticommuting involutions.
 Using the general Eichler--Selberg formula and restricted newspace
 convolution in Cason, Jim, Medlock, Ross, Vilardi and Xue
 \cite[Lemmas 2.2--2.3]{C}, together with the support theorem
-\cite{Deligne,Serre}, Theorem~\ref{thm:E} gives
+\cite{Deligne,Serre}, Theorem~\ref{thm:F} gives
 $O(\min(1,\log\ell/\log(kN)))$ through $p=\infty$ in both
 metrics on nonempty full and new spaces, for even and odd
 $k\ge2$ with $\chi(-1)=(-1)^k$. In the reverse direction we
@@ -197,8 +201,9 @@ bounds improve to $k^{-1/3}/\log k$. At equality this last
 expression acquires the factors $(\log\log k)^{-1/3}$ in angle
 and $(\log\log k)^{-2/3}$ in trace.
 
-The coincidence of the two critical orders with those in
-Theorem~\ref{thm:C} has a local explanation. The large trace
+Section~\ref{sec:arithmetic} derives these estimates for a common
+sequence of weights. The coincidence of the two critical orders with those in
+Theorem~\ref{thm:D} has a local explanation. The large trace
 tests a Chebyshev polynomial of degree $j\asymp\log k$.
 Its variation between two angles can be bounded by their distance
 times a factor of size $O(j/\sin\theta)$ evaluated at the
@@ -301,7 +306,9 @@ $u_a=\max(u_t,(\kappa\eta)^{1/3})$. Put
  E_p=J_p(\kappa\eta^3;\eta,\sqrt{\kappa\eta}),\qquad
  L_p(u)=\max(a,J_p(\eta^2;a,u)).
 \]
-\begin{theorem}[Core rates]\label{thm:A}
+Let $N_{\min}(M,q)$ be the least size of an equal-weight rule
+on distinct nodes in $(-1,1)$ exact for $\mu$ through degree $M$.
+\begin{theorem}[Core rates and equal weights]\label{thm:A}
 For $q\ge1$ and $1\le p\le\infty$, the three suprema are comparable
 to the entries below, uniformly in all parameters.
 \[
@@ -324,8 +331,13 @@ Adjoin to the uniform answer by maximum
 $H$ and $G[G V(G)^2]^{1/p}$. For $D$ adjoin trace $G$.
 If $\beta\ge\beta_0>0$ all answers simplify to $\max(h,H)$ with
 constants depending only on $\beta_0$. For tests at every degree
-take $h=0$. For finite $M$ the lower orders hold even on $N$
-distinct equally weighted nodes whenever $N\ge C M(1+\kappa M)^2$.
+take $h=0$. At exact matching and finite $M$ all three rates
+are $M^{-1}$, and uniformly for $q\ge1$,
+\[
+ N_{\min}(M,q)\asymp M(1+\kappa M)^2.
+\]
+Every integer $N\ge C M(1+\kappa M)^2$ works. At these sizes
+all the lower rates above persist on distinct equal-weight nodes.
 \end{theorem}
 
 \subsection{Reading the rates}
@@ -543,7 +555,7 @@ $r(w)\ge d_0/2$, $r(w)\asymp r(v)+d_0$ and
 $|F(w)|\gtrsim d_0 A(r(w))^2$ by rank ordering and Section~\ref{sec:intro}.
 The probability of test points in a set is at most $C\int A(r)^2$
 over it, by the two translations. Take $K=\lceil C/d_0\rceil$
-with $C$ sufficiently large to absorb the deterministic term in \eqref{eq:2}.
+with $C$ sufficiently large to absorb the deterministic term of Lemma~\ref{lem:local} in \eqref{eq:2}.
 This works for $d_0\ge C' h$. For trace, $D_t>d_0$ implies
 $D_a>d_0$ and at the same test point $|F(w)|\gtrsim d_0 A(r(w))^2$
 but this alone loses a factor near an end. Instead use the following
@@ -607,24 +619,56 @@ After dividing distances by a sufficiently large absolute constant
 we therefore integrate at most
 $\min(1,\eta^2 e^{2\beta/s}/s)$ up to $G$. If $H$ or $G$ is
 bounded below by an absolute constant use the diameter and the
-corresponding lower witness. Otherwise start at
-$a=\max(\eta,8H)$, dropping the integral if $a\ge G$. For $p\ge2$
-the integrand against $d\log s$ apart from $p$ is
-$Y(s)=\eta^2 s^{p-1}e^{2\beta/s}$. Its logarithmic derivative is
-$p-1-2\beta/s$. Outside $1/2\le 2\beta/(s(p-1))\le2$ integrate
-from the appropriate endpoint using slope at least $(p-1)/2$
-in absolute value. The middle has log length at most $\log4$ and
-is bounded by the larger endpoint by convexity in $\log s$.
-Thus the norm is $O(\max(a,G[G V(G)^2]^{1/p}))$ since
-$\eta^2 e^{2\beta/a}/a\lesssim1$. For $p<2$ use the $p=2$
-bound on the auxiliary random variable with tail 1 below $a$,
-$\min(1,\eta^2 e^{2\beta/s}/s)$ from $a$ to $G$, and zero
-above $G$. This is a decreasing tail, so its quantile defines
-such a variable, independently of how exceptional sets move.
-Here $G\sqrt{G V(G)^2}\lesssim a$. If $G>8a$ then
-$G V(G)\le C\eta^{7/8}$ and $G\le C\eta^{7/16}$, giving the claim.
-For discrepancy use \eqref{eq:2} at $s$ a sufficiently large multiple of
-$\max(h,G_{\mathrm{tr}})$ so the extra linear sup is $O(s)$.
+corresponding lower witness. Otherwise apply Lemma~\ref{lem:exp} with
+$a=\max(\eta,8H)$. The contribution below $a$ is at most $a$ in
+norm, and $a\lesssim\max(B_p,H)$.
+
+\begin{lemma}[Exponential-budget integral]\label{lem:exp}
+Use $0<\eta<1$, $\beta\ge0$, $L,H,G,V$ as in
+Theorem~\ref{thm:A}, extending the root definition to $\beta=0$.
+Let $a=\max(\eta,8H)$ and assume $G<1$. Uniformly for $1\le p<\infty$,
+\[
+ \left(p\int_a^G s^{p-1}\min\{1,\eta^2 e^{2\beta/s}/s\}\,ds\right)^{1/p}
+ \lesssim\max\{a,G[G V(G)^2]^{1/p}\},
+\]
+where an empty range contributes zero.
+\end{lemma}
+\begin{proof}
+Assume $a<G$, so $\beta/a\le L/8$. For $p\ge2$ the integral
+including its prefactor is bounded by $p\int_a^G Y(s)\,d\log s$,
+where $Y(s)=\eta^2s^{p-1}e^{2\beta/s}$. Its logarithmic derivative
+$p-1-2\beta/s$ increases weakly. On the parts where
+$2\beta/s$ exceeds $2(p-1)$ or falls below $(p-1)/2$, integrate
+from the left or right endpoint respectively, using absolute slope
+at least $(p-1)/2$ for $\log Y$. The two integrals before multiplication
+by $p$ total at most $2(Y(a)+Y(G))/(p-1)$. The intervening range
+has logarithmic length at most $\log4$, and convexity of $\log Y$
+in $\log s$ bounds $Y$ there by its larger endpoint value on $[a,G]$.
+At $\beta=0$ only the increasing part occurs. Now
+\[
+ Y(a)/a^p\le\eta e^{L/4}\le e^{1/4},\qquad
+ Y(G)=G^p G V(G)^2
+\]
+by the root equation. Taking roots gives the claim since $p^{1/p}$
+is bounded.
+
+For $1\le p<2$ use a nonnegative variable with survival probability
+one below $a$, the displayed minimum on $[a,G)$ and zero thereafter.
+This function is nonincreasing and right continuous. Its $p$-norm
+bounds the left side by layer integration and is at most its
+second norm, hence $O(a+G^{3/2}V(G))$. For $G\le8a$ this suffices.
+Otherwise $G V(G)=\eta e^{\beta/G}\le e^{1/8}\eta^{7/8}$
+and $G^2/2\le G V(G)$, whence
+$G^{3/2}V(G)\lesssim\eta^{35/32}\le a$. All constants remain
+bounded as $\beta\downarrow0$.
+\end{proof}
+
+For discrepancy use \eqref{eq:2} with $s=1/K$ comparable to a
+sufficiently large multiple of $\max(h,G_{\mathrm{tr}})$, using the
+diameter bound if this is too large. Then $C_*K\le1/G_{\mathrm{tr}}$,
+so the additional linear term has supremum
+$O(\eta e^{\beta/G_{\mathrm{tr}}})=O(G_{\mathrm{tr}})$.
+The uniform part contributes $O(s+B_\infty)$ as before.
 
 \section{Core witnesses}\label{sec:witnesses}
 
@@ -751,8 +795,6 @@ the interval mass bound at length $c'/K$.
 
 \section{Finite equal weights}\label{sec:finite}
 
-Let $N_{\min}(M,q)$ be the least number of distinct nodes in
-$(-1,1)$ of an equal-weight rule for $\mu$ exact through $M$.
 \begin{lemma}[Uniform quadrature size]\label{lem:size}
 With absolute constants, for $M\ge1$, $q\ge1$,
 \[
@@ -852,29 +894,37 @@ For $P$ the sum of these $X_i$,
 This proves the claim, with bounded $M$ absorbed by $N\ge1$.
 \end{proof}
 
-\section{The ambient theorem}\label{sec:ambient}
+\section{Exterior mass, transport and the high-order transition}\label{sec:ambient}
 
 \begin{theorem}[Exterior mass and transport]\label{thm:B}
-For finite $M$ and any nonnegative nondecreasing budget, the supremum of the
-closed-tail mass at $\cosh u$ has order \eqref{eq:6}. At exact matching,
+For finite $M$ and any nonnegative nondecreasing budget, the supremum
+of $\lambda(|t|\ge\cosh u)$ has order $H_*(u)$ from \eqref{eq:6}
+for $0\le u\le U$. At exact matching,
 with $m=\lfloor M/2\rfloor$, it equals the reciprocal diagonal
 of the parity kernel in \eqref{eq:8a}. The one-sided endpoint maxima are
 $1/K_m(R,R)$ for even $M$ and half the two-sided maximum for odd
-$M$, giving the two Moore bounds below. The supremum of the gap
+$M$, giving the two Moore bounds in \eqref{eq:moore}. The supremum of the gap
 norm is comparable to \eqref{eq:9}. Thus the ambient trace rates for the
 budgets of Theorem~\ref{thm:A} are the maxima of the core rates
-and \eqref{eq:9}. For exact moments, $M\ge1$, $q\ge1$,
+and \eqref{eq:9}.
+
+For exact matching write $B(z)=K_m^{[m]}(z,z)$. For $q\ge1$,
+$M\ge1$ and $1\le p<\infty$,
 \begin{equation}\label{eq:tail}
  \sup_{\lambda\in E_M} T_p(\lambda)
- =\max_{1\le z\le R}\frac{z-1}{K_m^{[m]}(z,z)^{1/p}},
- \qquad 1\le p<\infty.
+ =\max_{1\le z\le R}\frac{z-1}{B(z)^{1/p}}.
 \end{equation}
-For fixed $q\ge2$ and $p_M/\sqrt M\to c\in(0,\infty)$,
-\begin{equation}\label{eq:phase}
- \lim_{M\to\infty}M\sup_{\lambda\in E_M}
- W_{p_M}^{\mathrm{tr}}(\lambda,\mu)=\max\{\pi,2c^2/e^2\}.
+More generally let $E_M(\epsilon,Z)$ consist of those $\lambda\in E_M$
+with $\lambda(|t|>1)\le\epsilon$ and
+$\operatorname{supp}\lambda\subseteq[-Z,Z]$. For $\epsilon\ge0$,
+$1\le Z\le R$,
+\begin{equation}\label{eq:capped}
+ \sup_{\lambda\in E_M(\epsilon,Z)} T_p(\lambda)^p
+ =\max_{1\le z\le Z}(z-1)^p\min\{\epsilon,1/B(z)\}.
 \end{equation}
-The transition occurs at $c_*=e\sqrt{\pi/2}\simeq3.406861$.
+Both suprema are attained. These are upper caps. Prescribing both
+quantities with equality is a separate problem
+(Section~\ref{sec:caps}).
 \end{theorem}
 
 \subsection{Individual comparison}
@@ -974,7 +1024,7 @@ $j$, giving \eqref{eq:7}.
 
 For equal weights replace $\epsilon$ by
 $2\lfloor N\epsilon/2\rfloor/N$, place half of these points at
-each end and use Section~\ref{sec:finite} for the normalized core density.
+each end and use Lemma~\ref{lem:size} for the normalized core density.
 It suffices that $N\ge C\max(M(1+\kappa M)^2,1/H_*(u))$. Repetitions are
 allowed as in a spectrum. For distinct exterior points use distinct
 parameters just to the left of $u>0$ and their reflections, averaging
@@ -987,7 +1037,10 @@ no strict exterior mass.
 
 \subsection{Exact constants at zero error}
 
-There is a stronger statement than \eqref{eq:7}. Set $m=\lfloor M/2\rfloor$,
+In the classical interval problem the jump between the two
+distribution envelopes is the maximal atom mass \cite{GP15}.
+For a symmetric tail we instead prescribe a node after folding by
+$t\mapsto t^2$. This also treats nodes outside the reference support. Set $m=\lfloor M/2\rfloor$,
 $1\le z\le R$, and
 \[
  K_m^{[m]}(z,t)=\sum_{\substack{0\le i\le m\\ i\equiv m\bmod2}}
@@ -1059,14 +1112,16 @@ $(q+1)q^{i-1}$ for $i\ge1$. The parity sum is
 $\sum_{i=0}^m q^i$ by grouping consecutive powers. In particular
 for the full graph in Section~\ref{sec:graphs}, the single $+d$ of mass at
 least $1/n$ forces the exact Moore bounds
-\[
+\begin{equation}\label{eq:moore}
  n\ge 1+(q+1)\sum_{i=0}^{m-1}q^i\quad(g=2m+1),\qquad
  n\ge 2\sum_{i=0}^m q^i\quad(g=2m+2).
-\]
+\end{equation}
 The combined mass at the two endpoints obeys \eqref{eq:8a}, so one can
 also use the actual number of connected and bipartite components.
 
 \subsection{Exact exterior cost}
+The prescribed-node construction parallels canonical representations
+\cite{GP15}. We also need a majorant for a cost varying with the radius.
 Put $K=K_m^{[m]}$, $B(z)=K(z,z)$ and $P_z(t)=K(z,t)/B(z)$.
 By uniqueness in the norm minimization for \eqref{eq:8a},
 $P_z$ is the normalized $t^eP(t^2)$ constructed there. Its
@@ -1097,38 +1152,119 @@ global polynomial majorant
 Its integral is fixed by degree $2m\le M$, and equality holds at every
 node of the constructed rule at $z_*$. This proves \eqref{eq:tail}.
 
-For computation, $B(1+y)$ is a polynomial with nonnegative
+\begin{corollary}[Endpoint saturation]\label{cor:sat}
+For finite $p\ge1$ put
+\[
+ p_{\mathrm{sat}}(M,q)=(R-1)B'(R)/B(R).
+\]
+The unique maximizer $z_*$ in \eqref{eq:tail} belongs to $(1,R)$
+if and only if $p<p_{\mathrm{sat}}(M,q)$, and equals $R$ if and
+only if $p\ge p_{\mathrm{sat}}(M,q)$. The same criterion holds
+with $R$ replaced throughout by any radius cap $Z\in[1,R]$
+when the mass is unrestricted.
+\end{corollary}
+\begin{proof}
+The singleton case is immediate. The function $B(1+y)$ is a polynomial with nonnegative
 coefficients. Indeed each $X_i(1+y)$ is a positive leading coefficient
 times a product of factors $y+1-\rho$ with $\rho\in(-1,1)$ by
 orthogonality and the sign-change argument. If $B(1+y)=\sum b_jy^j$,
 then $yB'(1+y)/B(1+y)$ is the mean of $j$ with probabilities
 $b_j y^j/B(1+y)$, and its derivative in $\log y$ is the variance.
-For $m>0$ this is positive when $y>0$. Hence if
-$(R-1)B'(R)/B(R)>p$ the optimizer is the unique interior solution
-of $(z-1)B'(z)=pB(z)$, and otherwise it is $R$.
+For $m>0$ this variance is positive when $y>0$ since the
+constant and leading coefficients are positive. Thus
+$S(z)=(z-1)B'(z)/B(z)$ increases strictly from zero, and the
+logarithmic slope of $(z-1)^p/B(z)$ in $z-1$ is $p-S(z)$.
+This proves the criterion, including equality at the endpoint.
+When $m=0$, $S=0$ and the objective increases strictly.
+\end{proof}
 
-\subsection{The transition constant}\label{sec:phase}
-\textbf{Exterior asymptotics.}
-Fix $q\ge2$ and write $p=p_M$ as in Theorem~\ref{thm:B}.
-By \eqref{eq:7} and \eqref{eq:8a}, for $J=2m=M+O(1)$,
-\[
- B(\cosh u)\asymp_q e^{Ju}(u+1/J)^{-3},\qquad 0\le u\le U .
-\]
-Since $\sup_{[0,U]}|\log(u+1/J)|=O_q(\log M)$, the factor
-$(u+1/J)^{3/p}$ tends uniformly to one. Thus on writing $x=\sqrt M u$
-the scaled objective is
-\[
- (1+o(1))M(\cosh u-1)e^{-Ju/p}\longrightarrow
- (x^2/2)e^{-x/c}
-\]
-locally uniformly. It is bounded by $C_q x^2 e^{-x/(2c)}$ for all
-large $M$ throughout the expanding domain, by boundedness of
-$(\cosh u-1)/u^2$. The maximum therefore converges to the value at
-$x=2c$, namely $2c^2/e^2$. Uniqueness of this maximum and the
-uniform tail bound force every maximizing $\sqrt M u$ to tend to $2c$.
+\begin{proof}[Proof of \eqref{eq:capped}]
+For $Z=1$ both sides vanish. Otherwise let $z_0$ maximize
+$(z-1)^p/B(z)$ on $[1,Z]$. The proof of \eqref{eq:tail} applies
+unchanged on this interval. Let $\nu_z$ be the positive
+quadrature rule at $z$ from \eqref{eq:8a}. For $1<z\le Z$
+it has exterior mass $1/B(z)$, all at radius $z$. Taking
+$\gamma=\min(1,\epsilon B(z))$, the law
+$\gamma\nu_z+(1-\gamma)\mu$ realizes the corresponding term
+in \eqref{eq:capped}. This proves the lower bound.
 
-\textbf{Distribution bounds from positive rules.} We give the details since clamping need not preserve any of the
-moments. For a positive rule with $d$ distinct real nodes $x_1<\cdots<x_d$
+If $\epsilon\ge1/B(z_0)$, dropping the mass cap gives the matching
+upper bound at $z_0$. If $\epsilon\le1/B(Z)$, the total exterior
+cost is at most $\epsilon(Z-1)^p$, attained by the mixture at $Z$.
+
+It remains that $1/B(Z)<\epsilon<1/B(z_0)$. Then $m>0$,
+$1<z_0<Z$, and strict increase of $B$ gives a unique
+$z_\epsilon\in(z_0,Z)$ with $1/B(z_\epsilon)=\epsilon$.
+By Corollary~\ref{cor:sat} and its proof,
+$s=S(z_\epsilon)>S(z_0)=p$. Set $\alpha=p/s\in(0,1)$.
+The kernel majorant proved above, now at order $s$ with optimizer
+$z_\epsilon$, gives on $1<|t|\le Z$, by weighted AM--GM,
+\[
+ \left(\frac{|t|-1}{z_\epsilon-1}\right)^p
+ \le |P_{z_\epsilon}(t)|^{2\alpha}
+ \le (1-\alpha)+\alpha P_{z_\epsilon}(t)^2 .
+\]
+On $|t|\le1$ the cost vanishes. Thus on the full interval
+\[
+ \left(\frac{(|t|-1)_+}{z_\epsilon-1}\right)^p
+ \le (1-\alpha){\bf1}_{|t|>1}+\alpha P_{z_\epsilon}(t)^2 .
+\]
+Integrating gives at most $(1-\alpha)\epsilon+\alpha/B(z_\epsilon)
+=\epsilon$ by exactness. The rule $\nu_{z_\epsilon}$ attains
+this bound, completing the three cases.
+\end{proof}
+
+\subsection{The uniform high-order transition}\label{sec:phase}
+
+\begin{theorem}[Uniform high-order phase transition]\label{thm:C}
+Let $M\to\infty$, $q=q_M\ge1$ be arbitrary and $p=p_M\to\infty$
+in $[1,\infty]$, with $1/\infty=0$. Put $J=2\lfloor M/2\rfloor$,
+$U=U_M=(\log q)/2$ and
+\[
+ A_{M,p,q}=\max_{0\le u\le U}(\cosh u-1)e^{-Ju/p}.
+\]
+Then
+\begin{equation}\label{eq:phase}
+ \sup_{\lambda\in E_M} W_p^{\mathrm{tr}}(\lambda,\mu)
+ =(1+o(1))\max\{\pi/M,A_{M,p,q}\}.
+\end{equation}
+The maximizing point for $A_{M,p,q}$ is
+\[
+ u_{\mathrm{opt}}=
+ \begin{cases}
+ \min\{U,2\artanh(p/J)\},&p<J,\\
+ U,&p\ge J .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+\textbf{Exterior cost.}
+For $u>0$ the logarithmic derivative of the objective is
+$\coth(u/2)-J/p$, giving the formula, with the singleton $U=0$
+immediate. For all $u\ge0$ and all $q\ge1$ we have
+\begin{equation}\label{eq:kernel-uniform}
+ c_0 e^{Ju}\le B(\cosh u)\le C_0 M^3 e^{Ju}.
+\end{equation}
+Indeed $X_m(\cosh u)\ge e^{mu}/2$ by the hyperbolic formula for
+$m\ge1$, and $X_0=1$. Also $0\le X_i(\cosh u)\le U_i(\cosh u)
+\le(i+1)e^{iu}$ by the sum of real exponentials. Use the last
+square for the lower bound and sum all squares for the upper bound,
+since $1\le\|X_i\|_2^2\le2$. Hence by \eqref{eq:tail}, writing
+$A=A_{M,p,q}$,
+\[
+ (C_0M^3)^{-1/p}A\le\sup_{E_M}T_p\le c_0^{-1/p}A.
+\]
+At infinity the two bounds coincide by the rule at $R$.
+For $p\ge(\log M)^2$ both factors are $1+o(1)$ uniformly.
+For $p<(\log M)^2$ and large $M$, $u_{\mathrm{opt}}\le4p/J$
+so $A=O(p^2/M^2)=o(M^{-1})$, as is the tail supremum.
+
+\textbf{Distribution bounds from positive rules.}
+The classical distribution envelopes \cite{GP15} suggest bracketing
+a step with a rule through its jump. We prove the version needed
+here because the competitor may have exterior mass and clamping
+may change its moments.
+For a positive rule with $d$ distinct real nodes $x_1<\cdots<x_d$
 and weights $w_i$, exact through $2d-2$, any probability $\sigma$
 sharing those moments satisfies
 \begin{equation}\label{eq:B1}
@@ -1179,7 +1315,11 @@ uniformly in $q\ge1$, even for $M=1$,
 For large $n$ choose $l\in\{n,n-1\}$ maximizing $|X_l(\cos v)|$.
 It is bounded below by a positive constant depending on $\delta$,
 since $|\sin v|\le|\cos A|+|\cos(A-v)|$ with $A=nv-\alpha(v)$.
-Hence $\tau=X_{l+1}(\cos v)/X_l(\cos v)$ is uniformly bounded.
+On $I=[\delta/2,\pi-\delta/2]$, $H$ and $f$ are bounded above
+and away from zero, and their first two derivatives and those of
+$\alpha$ are bounded, uniformly for $0\le b\le1$. Indeed
+$H\ge1$ and $\kappa^2+4b\sin^2\theta=H^2\sin^2\theta$ there.
+Hence $\tau=X_{l+1}(\cos v)/X_l(\cos v)=O_\delta(1)$.
 Use all roots of
 \[
  D(t)=X_{l+1}(t)-\tau X_l(t).
@@ -1202,7 +1342,7 @@ Indeed the full reproducing kernel at $x$, integrated against each
 cardinal polynomial by this rule, reproduces its value at $x$.
 For either parity of $M$, $2l\le M$ and $l=M/2+O(1)$.
 
-On $I=[\delta/2,\pi-\delta/2]$ the root equation is
+On $I$ the root equation is
 \[
  l\theta-\alpha(\theta)+\arg(e^{\mathrm i\theta}-\tau)
        \in\pi/2+\pi\mathbb Z.
@@ -1218,7 +1358,8 @@ sum. As $2(1+b)/H^2=\pi f$, the local weights satisfy
 \begin{equation}\label{eq:B3}
  w(\cos\theta)=\pi f(\theta)/n+O_\delta(n^{-2}).
 \end{equation}
-All these estimates are uniform in $v$ and in the selected rule.
+All these estimates are uniform in $v$, in the selected rule and
+in $q\ge1$, including the limit $b\downarrow0$.
 
 \textbf{The half-weight term.} Let $F$ denote the angular CDF of $\mu$, $G$ that of $\lambda^c$.
 We claim, uniformly for the above $v$, for both one-sided values,
@@ -1230,10 +1371,13 @@ prescribed rule, counting $t>\cos v$ or $t\ge\cos v$ on the real
 line. Use $0<\epsilon<\delta/8$ fixed. Smooth the step in angle by
 $S(\theta)=\eta((\theta-v)/\epsilon)$ with a fixed smooth decreasing
 cutoff, one on $(-\infty,-1]$ and zero on $[1,\infty)$. In $t$ extend
-$S(\arccos t)$ by constants beyond the endpoints. On $[-L,L]$
-containing all the rules and the ambient support this is smooth with
-derivatives of every fixed order bounded uniformly in $v$ for fixed
-$\delta,\epsilon$. Composing with $L\cos u$ gives an even smooth
+$S(\arccos t)$ by constants beyond the endpoints. Choose $L=L(\delta)>1$ by the row sum bound above so that
+$[-L,L]$ contains $[-1,1]$ and all auxiliary nodes. Only the
+reference and the auxiliary rule enter this smoothing step.
+The competitor has already been bracketed globally by \eqref{eq:B1},
+so $L$ is independent of $R$. On this interval the extension is
+smooth with derivatives of every fixed order bounded uniformly in
+$v,q$ for fixed $\delta,\epsilon$. Composing with $L\cos u$ gives an even smooth
 periodic function. Four integrations by parts bound its Fourier
 coefficients by $O_{\delta,\epsilon,L}((1+|j|)^{-4})$. Truncation at
 $2l$ is a polynomial in $t$ with uniform error $O_{\delta,\epsilon,L}(n^{-3})$.
@@ -1270,34 +1414,84 @@ absolute constant by integrating the sine. Taking the limsup and
 then letting $\delta$ decrease proves
 $\limsup M\sup_{E_M} W_\infty^{\mathrm{tr}}(\lambda^c,\mu)\le\pi$.
 
-\textbf{Central atom and separation of costs.} Choose the least odd $d\ge n+1$. The Gaussian rule is in $E_M$ since
-$2d-1\ge2n+1\ge M$, and $d=M/2+O(1)$. It is symmetric by uniqueness
-of the interpolatory weights and has the node zero. By the kernel
-formula with $l=d-1$ its central atom has mass
+\textbf{Lower bound on a central band.}
+Take the Gaussian rule of degree of exactness $2d-1$ with $d=n+1$,
+so it belongs to $E_M$. Fix $0<\delta<\pi/4$ and $0<\epsilon<1$.
+On $[\pi/2-\delta,\pi/2+\delta]$ the phase $d\theta-\alpha(\theta)$
+has derivative $d+O(1)$ uniformly in $q$. There are
+$2\delta d/\pi+O(1)$ complete gaps between consecutive nodes in
+this band, by counting half-integral multiples of $\pi$. Each gap
+has length $h_i=\pi/d+O(d^{-2})=2\pi/M+O(M^{-2})$.
+Keep the middle fraction $\epsilon$ of each gap. Their union has
+reference mass at least $c_1\epsilon\delta$ for all sufficiently
+large $M$, since $f$ is uniformly bounded below on the band.
+Every retained point is separated in trace from \emph{every} node
+by at least $(1-\epsilon)\cos(\delta)h_i/2$. Indeed the nearest
+trace node is one of the two adjacent nodes, and the absolute
+cosine derivative between them is at least $\cos\delta$.
+This applies to every coupling. Thus the scaled core norm for
+this rule is at least
 \[
- w_0=[1+(d-1)(1+b)/2]^{-1}\sim 2\pi f(\pi/2)/M.
+ (c_1\epsilon\delta)^{1/p}(1-\epsilon)\cos\delta
+ \bigl(\pi-O(M^{-1})\bigr).
 \]
-This occupies the central rank interval of length $w_0$.
-On the outermost fraction $\eta\in(0,1)$ of either half, the absolute
-trace of the reference quantile is at least
-$(1-\eta)w_0/(2f(\pi/2))+O(w_0^2)$ by local inversion.
-The union has mass $\eta w_0$, whose $1/p$ power tends to one.
-Letting $\eta\downarrow0$ proves the clamped limit $\pi$ for $W_p$.
+For any $p_M\to\infty$ the first factor tends to one. Sending
+$\epsilon,\delta$ to zero after the limit proves
+$\sup_{E_M}C_p=(\pi+o(1))/M$, uniformly along the stated sequences.
 
+\textbf{Separation of costs.}
 In common trace ranks let $E$ be the ranks with $|Q_\lambda|>1$.
 The clamped quantile is the clamp of $Q_\lambda$ almost everywhere,
 by monotonicity. On $E$ its angular coordinate is an endpoint.
 By \eqref{eq:B2} its trace displacement from the reference is at most
 $2\pi^2/(n+1)^2=:a_M$. Off $E$ the cost agrees with the clamped
-one. Therefore with $C_p=W_p^{\mathrm{tr}}(\lambda^c,\mu)$,
+one. Minkowski's inequality restricted to $E$ therefore gives for finite $p$
 \[
  \max(C_p,T_p)\le W_p^{\mathrm{tr}}(\lambda,\mu)
- \le [C_p^p+(T_p+a_M)^p]^{1/p}.
+ \le [C_p^p+(T_p+a_M)^p]^{1/p}
+ \le 2^{1/p}\max(C_p,T_p+a_M).
 \]
-The left inequality is pointwise before taking norms, and the right
-uses Minkowski only on $E$. Taking suprema, using $Ma_M\to0$ and
-$2^{1/p}\to1$, gives \eqref{eq:phase}. No simultaneous maximizer
-of the two contributions is required.
+The outer inequalities hold at infinity by essential suprema.
+Taking suprema preserves maxima. Since $a_M=O(M^{-2})$,
+$2^{1/p}\to1$ and the comparison scale is at least $\pi/M$,
+the exterior estimates from \eqref{eq:kernel-uniform} and the core limit give \eqref{eq:phase}.
+\end{proof}
+
+\begin{corollary}[Two-parameter phase diagram]\label{cor:diagram}
+If $\sqrt M U_M\to a\in[0,\infty]$ and
+$p_M/\sqrt M\to c\in(0,\infty)$, then with $v=\min(a,2c)$,
+\begin{equation}\label{eq:diagram}
+ \lim_{M\to\infty}M\sup_{\lambda\in E_M}
+ W_{p_M}^{\mathrm{tr}}(\lambda,\mu)
+ =\max\{\pi,(v^2/2)e^{-v/c}\}.
+\end{equation}
+For $a\le\sqrt{2\pi}$ the core dominates at every finite $c$.
+Otherwise the exterior term overtakes it at
+\[
+ c_*(a)=
+ \begin{cases}
+ a/\log(a^2/(2\pi)),&\sqrt{2\pi}<a<e\sqrt{2\pi},\\
+ e\sqrt{\pi/2}\simeq3.406861,&e\sqrt{2\pi}\le a\le\infty .
+ \end{cases}
+\]
+For $2c\le a$ the limit is $\max\{\pi,2c^2/e^2\}$, in particular
+for every finite $c$ if $q>1$ is fixed. For finite $a$ and $2c>a$
+the exterior term is $(a^2/2)e^{-a/c}$ even when the threshold
+is universal.
+\end{corollary}
+\begin{proof}
+Eventually $p_M<J$ and $\sqrt M\,2\artanh(p_M/J)\to2c$.
+Thus $\sqrt M u_{\mathrm{opt}}\to v$,
+$M(\cosh u_{\mathrm{opt}}-1)\to v^2/2$ and
+$Ju_{\mathrm{opt}}/p_M\to v/c$. Apply Theorem~\ref{thm:C}.
+For $a=0$ the exterior term vanishes. For $0<a<\infty$ it
+increases strictly with $c$, first as $2c^2/e^2$ up to $a/2$,
+then as $(a^2/2)e^{-a/c}$ towards $a^2/2$. Its value at the join
+is $a^2/(2e^2)$. Comparing this and the limiting value with $\pi$
+and solving on the appropriate branch gives the stated cases.
+At $a=\infty$ only the first branch occurs.
+\end{proof}
+
 \subsection{Sharp all-order ambient cost}
 
 Adjoin to the trace row by maximum
@@ -1356,7 +1550,7 @@ or at exact matching $Ju+3\log(1/\min(1,u+1/J))\le\log(n/m)+O(1)$.
 Equations \eqref{eq:5a},\eqref{eq:6},\eqref{eq:9} are also explicit crossover tests for noisy
 budgets with arbitrary relative parameter growth.
 
-\subsection{Prescribed caps and an exact finite optimization}
+\subsection{Prescribed caps and an exact finite optimization}\label{sec:caps}
 
 For an upper bound $\epsilon$ on strict exterior mass and gap cap
 $\delta$ in $t$, replace $U$ in \eqref{eq:9} by
@@ -1452,7 +1646,7 @@ and repeat. Passing to arbitrarily fine meshes proves \eqref{eq:9a}.
 
 \section{What comparison with discrepancy means}\label{sec:discrepancy}
 
-\begin{theorem}[Discrepancy and quantization]\label{thm:C}
+\begin{theorem}[Discrepancy and quantization]\label{thm:D}
 Let $q\ge2$. On the core, the supremum under discrepancy at most
 $D$ is comparable to the right side of \eqref{eq:10}, with critical orders
 $3/2$ in angle and $3$ in trace. The infimum over $N$ equal weights
@@ -1513,7 +1707,7 @@ available moment upper bound.
 \end{proof}
 \section{Regular graphs}\label{sec:graphs}
 
-\begin{theorem}[Regular spectra]\label{thm:D}
+\begin{theorem}[Regular spectra]\label{thm:E}
 For a simple $(q+1)$-regular graph of girth $g$, $q\ge2$, after
 any deletion of trivial eigenvalues the clamped angular and trace
 costs are $O(1/g)$ at every order. The actual normalized trace
@@ -1726,7 +1920,7 @@ does not assert a matching random-matrix lower rate.
 
 \section{Hecke spectra with nebentypus}\label{sec:arithmetic}
 
-\begin{theorem}[Good Hecke spectra]\label{thm:E}
+\begin{theorem}[Good Hecke spectra]\label{thm:F}
 Let $S$ be the full cusp space $S_k(\Gamma_0(N),\chi)$ or its
 newspace, for integral $k\ge2$, any level $N$ and character
 $\chi$ of conductor $F$ with $\chi(-1)=(-1)^k$. For a prime $\ell\nmid N$ and
@@ -1744,24 +1938,26 @@ No spectral probability is assigned to an empty space.
 Fix squarefree $N\ge1$ and a prime $\ell\nmid N$. Use trivial
 character, $\xi=1$, and the unweighted newspace empirical law
 $\lambda_k$ in $t$. There are even weights $k=k_j\asymp\ell^{j/2}$
-tending to infinity for which, writing $L=\log k$,
+tending to infinity such that the following entries are lower bounds
+for the distances to KM up to positive constants depending on $N,\ell,p$,
+where $L=\log k$.
 \[
 \begin{array}{c|ccc}
- &p=1 &p=p_0 & p>p_0\\ \hline
+ &1\le p<p_0 &p=p_0 & p_0<p\le\infty\\ \hline
  W_p^{\mathrm{ang}},\ p_0=3/2 &
- k^{-1/3}/L^2 & k^{-1/3}/(L(\log L)^{1/3}) & k^{-1/3}/L\\
+ k^{-1/3}L^{1-3/p} & k^{-1/3}/(L(\log L)^{1/3}) & k^{-1/3}/L\\
  W_p^{\mathrm{tr}},\ p_0=3 &
- k^{-1/3}/L^3 & k^{-1/3}/(L(\log L)^{2/3}) & k^{-1/3}/L
+ k^{-1/3}L^{-3/p} & k^{-1/3}/(L(\log L)^{2/3}) & k^{-1/3}/L
 \end{array}
 \]
-are lower bounds for the indicated distances to KM up to positive constants depending on $N,\ell,p$.
 The same sequence works for all fixed orders, including infinity.
 At $N=1$ this is also the full space.
 \end{theorem}
 
 \subsection{Trace inputs and the exceptional family}\label{sec:oldforms}
-Use \cite[Lemmas 2.2 and 2.3]{C} for the full trace and its
-newspace restriction. The first formula covers both compatible
+We use \cite[Lemmas 2.2 and 2.3]{C} for the full trace and its
+newspace restriction. Section~\ref{sec:spectral} converts the resulting
+moment estimates into \eqref{eq:14}. The first formula covers both compatible
 parities, including weight two. We need only $(m,N)=1$,
 $m\ge1$, throughout. For comparison at $k>2$ see
 \cite[Theorem 4 of the preprint]{ST} and the correction
@@ -1850,8 +2046,8 @@ is zero, hence their sum exhausts the space.
 
 \subsection{A uniform trace estimate}
 
-Let $S$ be the full space with the above character, or its
-newspace, with the restricted convolution in \eqref{eq:12}. Set $\Psi=\psi(N)$ or
+Let $S$ be the full space or its newspace with the character
+of Section~\ref{sec:oldforms}. For the latter use \eqref{eq:12}. Set $\Psi=\psi(N)$ or
 $(\mu_{\mathrm{ar}}*\mu_{\mathrm{ar}}*\psi_F)(N)$ respectively, where
 $\psi_F(L)=\mathrm{1}_{F\mid L}\psi(L)$. Put
 $D_S=\dim S$. Uniformly for $(m,N)=1$,
@@ -2016,8 +2212,10 @@ moment difference by
 \]
 since $q=\ell\ge2$. Splitting at $1/J$ gives a factor after $J W_p$
 of order $1$, $(\log J)^{1/s}$, or $J^{a-3/s}$ according as
-$as<3$, $as=3$, or $as>3$. This proves the table and also gives
-$W_p\gg k^{-1/3}L^{-(1+a-3/s)}$ below the critical order.
+$as<3$, $as=3$, or $as>3$. Below $p_0=3/(3-a)$ this gives
+$W_p\gg k^{-1/3}L^{2-a-3/p}$, in agreement at $p=1$ with the
+global bounds. At $p_0$ we have $1/s=a/3$, and above it the
+factor is bounded. This proves all entries of Theorem~\ref{thm:F}.
 
 \textbf{Meaning of sharpness at criticality.} The critical logarithms
 are necessary for this one-moment estimate over unrestricted comparison
@@ -2045,8 +2243,11 @@ sharpness of the coefficient. The subsequence bounds still leave
 a gap to the logarithmic arithmetic upper bound.
 
 \section{Numerical and Algebraic Verification}\label{sec:checks}
-We checked 396 one-sided and 396 parity rules. For $0<b<1$ the
-reference angular CDF used for quantile inversion is
+Using rational arithmetic we checked 396 one-sided rules and
+396 parity rules. For each $M$ from 1 to 18 and each
+$q\in\{1,2,4,5,9,13,16,25\}$ we took the distinct raw radii
+$r_0=\lceil20\sqrt q\rceil/10$, $(r_0+q+1)/2$ and $q+1$.
+For $0<b<1$ we inverted the reference angular CDF
 \[
  F_q(v)=\frac{(1+b)v-\kappa\operatorname{atan2}
  ((1+b)\sin v,\kappa\cos v)}{2\pi b}.
@@ -2069,14 +2270,96 @@ Bipartite $X^{5,13}$ &2184&6&8&1048320&4.249721\\
 \end{center}
 The first two rows attain the odd and even Moore bounds.
 
-For \eqref{eq:tail}, 264 cases at 76-digit working precision
-tested the contact rules, moments and dual majorants, including
-81 interior optima. Separate finite linear programs used grids
-augmented by the contact points. At $M=10^6$, $p=c_*\sqrt M$,
-the table gives the scaled optimal gap norm, a central-cell
-lower bound for scaled transport and a sampled approximation to
-the core constant. The last column maximizes the larger absolute
-step error times $M\sin v/f(v)$ over sampled interior nodes.
+\subsection{Exterior certificates}
+For \eqref{eq:tail} we took the Cartesian product
+\[
+ \begin{gathered}
+ q\in\{1,1.01,2,5,13,100\},\qquad p\in\{1,1.5,3,8\},\\
+ M\in\{1,2,3,4,6,7,8,11,12,15,16\}.
+ \end{gathered}
+\]
+Of 264 cases, 81 had interior optima. Both exterior experiments
+used 76 decimal digits and up to 212 bisections per bracketed root.
+For the kernel zeros we separated zero by parity and searched from
+$10^{-15}$ through $i/128$, $1\le i\le128$, checking the root count.
+We recovered pair weights by interpolation in the even $X_j$.
+Absolute tolerances for kernel zeros, the identity between pair
+mass and reciprocal diagonal (in product form), and signed moments
+through $M$ were $10^{-54},10^{-52},10^{-51}$, respectively.
+For the finite linear programs we checked primal and dual
+certificates on the nonnegative contact nodes augmented by
+\[
+ \{Ri/300:0\le i\le300\}\ \cup\
+ \{1+(R-1)i/100:0\le i\le100\}
+\]
+with reflection by symmetry. Dividing costs by $(R-1)^p$ (by one
+for $R=1$), we required absolute errors below $10^{-50}$ for both
+objectives against the predicted value and allowed $10^{-50}$
+slack in pointwise domination.
+
+For \eqref{eq:capped} we took
+\[
+ \begin{gathered}
+ q\in\{100,5,2,1.01\},\quad M\in\{12,2,4,7,9,11\},\\
+ Z\in\{R,(1+R)/2\},\quad p\in\{1,2,5\},\quad
+ \epsilon\in\{0,E/2,(E+F)/2,1\},
+ \end{gathered}
+\]
+where $E=1/B(Z)$ and $F=1/B(z_0)$ for the radius-only optimizer.
+Counting $\epsilon\le E$ first gave 388 mixtures at $Z$, 144
+remaining cases with $\epsilon\ge F$ and 44 intermediate cases,
+576 in total. At the selected radius $z$ we divided costs by
+$(z-1)^p$. We checked contact at the quadrature nodes, domination
+at both signs of $i/16$ for $0\le i<16$ and of
+$1+(Z-1)i/64$ for $0\le i\le64$, and the scalar maximum on the
+latter mesh. The tolerance for these comparisons, mixture moments,
+tangency and objective values was $10^{-46}$. For each $(q,M)$
+we checked $P=p_{\mathrm{sat}}(M,q)$ by replacing $B'(R)$ with a
+centred difference of step $h=10^{-24}$ (absolute threshold error
+below $10^{-42}$) and tested orders
+$1,\max(1,P-h),\max(1,P),P+1$.
+
+\subsection{High orders and the central band}
+For $q\in\{2,5,13\}$, $M\in\{10^4,10^6\}$ and
+$p=c\sqrt M$, $c\in\{2,c_*,5\}$, $c_*=e\sqrt{\pi/2}$,
+we evaluated the finite parity sum after factoring out $e^{Ju}$
+and summing geometric progressions. We used 64 ternary search
+steps in $\sqrt M u$ on $[0.001,\sqrt M U]$ and checked the
+crossing at $0.99c_*,1.01c_*$ for $M=10^6$.
+For the least odd $d\ge\lfloor M/2\rfloor+1$, the Gaussian
+rule has a central atom of mass $w_0=[1+(d-1)(1+b)/2]^{-1}$
+by evaluating $K_{d-1}(0,0)$. Symmetry puts this atom on the
+central rank interval. The outer fraction $1/p$ of each half
+has total mass $w_0/p$, giving the scaled lower bound
+\[
+ -M\cos\bigl(F_q^{-1}(1/2+(1-1/p)w_0/2)\bigr)(w_0/p)^{1/p}.
+\]
+We used 54 bisections for the inverse CDF.
+
+For the linearized core column set $l=\lfloor M/2\rfloor$.
+For each $\tau\in\{-0.7,0,0.6\}$ use all roots in angle of
+$X_{l+1}-\tau X_l$, in increasing angular order. With $w_i$
+their weights and $S_i=\sum_{j\le i}w_j$, $S_0=0$, take
+\[
+ \max_{\tau,i:\ 0.2<v_i<\pi-0.2}
+ \frac{M\sin v_i}{f(v_i)}
+ \max\{|S_i-F_q(v_i)|,|S_{i-1}-F_q(v_i)|\}.
+\]
+We used two Newton steps for the phase starting at
+$\pi(i-1/2)/(l+1)$, $1\le i\le l+1$, and compensated summation.
+With $\Phi(v)=l v-\alpha(v)+\arg(e^{\mathrm i v}-\tau)$ as in
+Section~\ref{sec:phase}, we used $w_i=\pi f(v_i)/\Phi'(v_i)$.
+Indeed for $D=X_{l+1}-\tau X_l$ and $x=\cos v_i$, telescoping
+the differentiated three-term recurrence gives
+$2(1+b)K_l(x,x)=D'(x)X_l(x)$.
+Since $D(\cos v)=H(v)|e^{\mathrm i v}-\tau|\cos\Phi(v)$ and
+$X_l(x)=H(v_i)\sin\Phi(v_i)\sin v_i/|e^{\mathrm i v_i}-\tau|$,
+the product equals $H(v_i)^2\Phi'(v_i)$.
+The phase residual was below $10^{-9}$ and the maximum midpoint
+CDF error below $50/M^2$. The linearized maximum differed from
+$\pi$ by less than $35/M$. We also tested $q=5$ at
+$M=9999,10001$ with $\tau=0.25$. The table uses $M=10^6$,
+$c=c_*$.
 \begin{center}
 \begin{tabular}{rrrr}
 \hline
@@ -2088,8 +2371,32 @@ $q$ & $M\sup T_p$ & Central lower bound & Linearized core\\
 \hline
 \end{tabular}
 \end{center}
-Forty-two equal-weight constructions tested cell margins, moments
-and witness preservation. For $\Delta$ and the weight-two eta
+
+The band test used $M=400$, $p=20$, $\delta=0.25$ and
+$q\in\{1.01,2,5\}$. The middle $1/p$ of every complete gap in
+the band gave combined mass above $0.006$ and a scaled lower bound
+above $0.68\pi$. For the optimizer of Theorem~\ref{thm:C} we
+compared against $u=Ui/512$, $0\le i\le512$, for $J\in\{8,400\}$,
+$p\in\{1,J/4,J-1,J,2J\}$ and $U\in\{0,0.01,1,10\}$.
+
+For \eqref{eq:diagram} we used $M=10^4,10^6,10^8$,
+$q=\exp(2a/\sqrt M)$ and $p=c\sqrt M$. At $a=2$ we took
+$c=1,4,20$. At $a=4,8$ we took $c/c_*(a)=1,0.9,1.1$.
+After 70 ternary steps on $[0,\sqrt M U]$ in the scaled variable,
+the relative error of the scaled finite tail maximum against
+$(v^2/2)e^{-v/c}$ decreased at each refinement. At $10^8$ both
+this error and the absolute error of the right search endpoint
+against $v$ were below $0.002$. The larger of the tail value
+and the scaled central lower bound had relative error below
+$0.003$ against the limit in \eqref{eq:diagram}.
+
+\subsection{Equal weights and arithmetic}
+Forty-two constructions used $M\in\{4,9,16\}$,
+$q\in\{1,1.01,1+1/M,1.5,2,5,13\}$ and
+$N=\lceil6M(1+\kappa M)^2\rceil$, with angular inputs
+$f+\xi\sin^2\theta\cos((M+3)\theta)$ for $\xi=0,0.08$.
+The nodes stayed inside their cells and cosine moment residuals
+were below $2\cdot10^{-13}$. For $\Delta$ and the weight-two eta
 products of levels $11,14,27,32,36$, \eqref{eq:11} and
 \eqref{eq:12} agreed with 183 selected Euler-product coefficients
 and with all 482 good indices through 125 across the six forms.
@@ -2111,6 +2418,10 @@ newspace}, Int. J. Number Theory \textbf{21} (2025), 1479--1512,
 arXiv:2407.11694v2.
 \bibitem{Deligne} P. Deligne, \emph{La conjecture de Weil. I},
 Publ. Math. IHES \textbf{43} (1974), 273--307.
+\bibitem{GP15} S. Gilboa and R. Peled,
+\emph{A differential version of the Chebyshev--Markov--Stieltjes
+inequalities}, J. Approx. Theory \textbf{196} (2015), 13--54,
+arXiv:1407.2467.
 \bibitem{GP} S. Gilboa and R. Peled,
 \emph{Chebyshev-type quadratures for doubling weights},
 Constr. Approx. \textbf{45} (2017), 193--216, arXiv:1507.01505.

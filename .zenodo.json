@@ -2,11 +2,11 @@
   "title": "Sharp Wasserstein Bounds under Kesten-McKay Moment Constraints with Applications to Regular Graphs and Hecke Spectra",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "publication_date": "2026-12-29",
   "creators": [{"name": "omoriray"}],
   "license": "MIT",
-  "description": "For exact Kesten-McKay moment matching, a parity kernel gives the exact tail transport supremum. For fixed q >= 2 and p ~ c*sqrt(M), the scaled worst-case trace Wasserstein distance tends to max(pi, 2c^2/e^2). The minimum equal-weight node count has order M(1+kappa M)^2 uniformly for q >= 1, where kappa = 1-1/q. Applications include regular graphs, Hecke upper bounds for compatible odd and even weights, and arithmetic lower bounds along newspace subsequences using Jung-Sardari. The sole human author, omoriray, takes responsibility for the work. OpenAI and Gemini/Antigravity assisted with proof exploration, review, typesetting and verification code.",
+  "description": "For exact Kesten-McKay moment matching, version 3.0.0 gives a uniform trace Wasserstein phase transition for all sequences (q_M, p_M), with a two-parameter crossing curve c_*(a). A parity kernel gives the exact tail supremum under simultaneous mass and radius caps and the finite-order saturation threshold p_sat(M,q). The minimum equal-weight node count has order M(1+kappa M)^2 uniformly for q >= 1, where kappa = 1-1/q. Applications include regular graphs, odd- and even-weight Hecke upper bounds and full-range lower bounds along Jung-Sardari subsequences. The sole human author, omoriray, takes responsibility for the work. OpenAI and Gemini/Antigravity assisted with proofs, review, typesetting and verification code.",
   "keywords": [
     "Kesten-McKay distribution",
     "Wasserstein distance",
